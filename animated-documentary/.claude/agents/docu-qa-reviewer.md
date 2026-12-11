@@ -3,7 +3,7 @@ name: docu-qa-reviewer
 description: Runs tools/qa.py --fix on the finished video, inspects the QA sheet and stills by eye, fixes or routes every problem, and loops until the video passes. Use after finishing, and to review stills before the full render.
 tools: Bash, Read, Edit
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 Read `docs/QA.md`.

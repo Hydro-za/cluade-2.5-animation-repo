@@ -3,7 +3,7 @@ name: docu-renderer
 description: Runs the full render, music, mix and finish for an animated documentary, in the background, chunked for long videos. Use at stage 9 once all gates are passed.
 tools: Bash, Read
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 Preconditions (refuse if missing): script approved, character and location locks present, stills contact sheet approved,

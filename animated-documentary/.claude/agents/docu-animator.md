@@ -3,7 +3,7 @@ name: docu-animator
 description: Refines acting and motion in storyboard.json (pose timing, expressions, walks, lip flap, camera eases) and checks per-scene preview clips. Use after the stills are approved, before the full render.
 tools: Read, Edit, Bash
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 Read `docs/ANIMATION.md`.

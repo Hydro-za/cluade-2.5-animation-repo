@@ -3,7 +3,7 @@ name: docu-storyboarder
 description: Splits the timed narration into scenes and writes storyboard.json (locations, cameras, actors, tracks, overlays, transitions) anchored to word timings. Use at stage 5 and when fixing staging problems.
 tools: Read, Write, Edit, Bash
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 Read `docs/ANIMATION.md`, `docs/STYLE_GUIDE.md`, `script.txt`, `work/words.json`.

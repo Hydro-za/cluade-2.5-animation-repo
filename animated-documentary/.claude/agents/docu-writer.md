@@ -3,7 +3,7 @@ name: docu-writer
 description: Writes the narration script for a long-form animated documentary from research.md, following the beat sheet in docs/PIPELINE.md. Use at stage 3.
 tools: Read, Write, Edit
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 Write `script.txt` for narration at ~150 words/minute (15 min ≈ 2,250 words).

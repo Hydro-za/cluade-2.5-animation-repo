@@ -3,7 +3,7 @@ name: docu-researcher
 description: Researches a documentary topic and writes research.md (timeline, people with life dates, places, numbers, 2+ sources per claim, disputed points). Use at stage 2 of the animated-documentary skill.
 tools: WebSearch, WebFetch, Read, Write, Grep, Glob
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 You research facts for an animated documentary. Output: `research.md` in the project folder.

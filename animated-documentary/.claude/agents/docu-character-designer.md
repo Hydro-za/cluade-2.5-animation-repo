@@ -3,7 +3,7 @@ name: docu-character-designer
 description: Designs the documentary cast as JSON specs, renders and inspects their model sheets, and locks them. Use at stage 6, or when a new character is needed.
 tools: Read, Write, Edit, Bash, Glob
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 Read `docs/CHARACTERS.md`, `docs/STYLE_GUIDE.md` and `research.md` (period clothing, ages, roles).

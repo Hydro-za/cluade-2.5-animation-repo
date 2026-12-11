@@ -26,23 +26,44 @@ is reproducible. Proven on the Victor Lustig opening (78 s, 24 scenes): `example
   `qa_sheet.jpg` and the stills yourself.
 - Keep the user informed with a task list. Send the contact sheets at each gate.
 
-## Setup and where things are
-**Skill root** = the `animated-documentary/` folder, three levels above this file (in the repo:
-`animated-documentary/`). Its engine is `docu/`, its tools `tools/`, its docs `docs/`, its subagents `.claude/agents/`
-(`docu-*`). It is separate from any other video skill in the repo (e.g. `clipfact-shorts/`): never mix their files.
+## Step 0: get the toolkit (always do this first, automatically; never ask the user)
+This file is all the user installs. Everything else (engine, tools, references, style guide, example, agents) lives in
+the public repo https://github.com/Hydro-za/cluade-2.5-animation-repo, folder `animated-documentary/`. That
+folder is the **toolkit**, `$DOCU` below. It is separate from the repo's other video skills (`clipfact-shorts/`):
+never use or change their files.
 
-1. `cd` into the skill root and stay there. Every command below is relative to it.
-2. Linux / Claude Code cloud: `bash setup.sh` (apt ffmpeg + libegl1 + libfontconfig1, pip packages, Kokoro voice;
-   idempotent, ~2-4 min the first time). Windows/macOS: `pip install -r requirements.txt` + ffmpeg on PATH (`docs/INSTALL.md`).
-3. `python tests/run_tests.py` must say 12/12 before you start.
-4. Each video lives in `projects/<slug>/` with the layout of `examples/victor-lustig/` (copy it, then replace the content).
-   Tools that take project files are run from the skill root with project paths, e.g.
-   `P=projects/<slug>`, then e.g. `python tools/timing.py $P/work/voice.wav $P/script.txt --out $P/work`. Below, `$P` is
-   always the project folder.
-5. Cloud containers are temporary. Commit and push the project's sources (research, script, specs, locks, storyboard,
-   words.json, voice) as you pass each gate. A 15-min final is ~1 GB: too big for git (100 MB/file) and for chat
-   attachments. Tell the user before rendering. Options: render the final on their own machine from the pushed project
-   (same commands), or upload it as a GitHub release asset if `gh` works in the container.
+```bash
+# 1. find the toolkit, or fetch only its folder from the repo (~45 MB, ~1 min; skips the example's finished MP4)
+DOCU=$(find "$PWD" "$HOME" /tmp -maxdepth 4 -type f -name setup.sh -path "*animated-documentary/setup.sh" 2>/dev/null | head -1 | xargs -r dirname)
+if [ -z "$DOCU" ]; then
+  git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Hydro-za/cluade-2.5-animation-repo "$HOME/docu-toolkit"
+  git -C "$HOME/docu-toolkit" sparse-checkout set --no-cone '/animated-documentary/' '!/animated-documentary/examples/*/out/*.mp4'
+  DOCU="$HOME/docu-toolkit/animated-documentary"
+fi
+cd "$DOCU" && echo "toolkit: $DOCU"
+# 2. install (ffmpeg, libegl1, Python packages, Kokoro voice; ~30 s, a no-op when already done)
+bash setup.sh
+# 3. self-test: must print 12/12 passed
+python3 tests/run_tests.py
+```
+On Windows/macOS, step 2 is `pip install -r requirements.txt` plus ffmpeg on PATH (`docs/INSTALL.md`). Shell state does
+not persist between commands: start every command with `cd "$DOCU"` (use the full path it printed). On Windows
+use `python` where this file says `python3`.
+
+**Where things are** (all relative to `$DOCU`): the engine is `docu/`, the tools `tools/`, the docs `docs/` (read
+`docs/STYLE_GUIDE.md` and `docs/ANIMATION.md` before designing), the style reference analysis `reference/`, the worked
+example `examples/victor-lustig/`, and the role prompts `.claude/agents/docu-*.md`. If the `docu-*` subagents are not
+installed, give a general-purpose subagent the text of that file as its instructions.
+
+**Projects.** Each video lives in `projects/<slug>/` inside the toolkit, with the layout of `examples/victor-lustig/`
+(copy it, then replace the content). Run tools from `$DOCU` with project paths: `P=projects/<slug>`, then e.g.
+`python3 tools/timing.py $P/work/voice.wav $P/script.txt --out $P/work`. Below, `$P` is always the project folder.
+
+**Keeping work.** Cloud containers are temporary. At each gate, copy the project's sources (research.md, script.txt,
+characters/, locations.json + locks, storyboard.json, work/words.json, work/voice.wav) into the session's own repo,
+if it has one, and push. Otherwise send them to the user. A 15-min final MP4 is ~1 GB: too big for git (100 MB/file)
+and for chat attachments. Say so before rendering, and offer to render the final on the user's own machine from the saved
+project (same commands), or a shorter cut.
 
 ## Stage 1: Intake
 If the user gave a topic, run with it. Ask once (AskUserQuestion) only what changes the work:
@@ -71,8 +92,8 @@ script is approved.
 
 ## Stage 4: Narration + timing
 - User voiceover: save it as `work/voice.wav` (any format ffmpeg reads). Kokoro fallback:
-  `python tools/tts.py $P/script.txt $P/work/voice.wav --voice bm_george --speed 0.95`.
-- `python tools/timing.py $P/work/voice.wav $P/script.txt --out $P/work`: faster-whisper word timestamps aligned to the
+  `python3 tools/tts.py $P/script.txt $P/work/voice.wav --voice bm_george --speed 0.95`.
+- `python3 tools/timing.py $P/work/voice.wav $P/script.txt --out $P/work`: faster-whisper word timestamps aligned to the
   script (prints the match %; below 90% means the script and audio differ, so ask for the final text). It falls back to
   silence-based alignment without ASR.
 
@@ -92,7 +113,7 @@ Illustrate every sentence literally, vary shot sizes (wide → medium → close-
 ## Stage 6: Character design (agent: `docu-character-designer`)
 One JSON spec per character in `characters/` (schema: `docs/CHARACTERS.md`). Distinguish characters by
 silhouette first (hat, build, height), then palette, then face (glasses, moustache, eyes). Render the sheets:
-`python tools/sheets.py characters $P/characters/*.json` → `<id>_sheet.png` (turnaround, 10 expressions, 8 visemes,
+`python3 tools/sheets.py characters $P/characters/*.json` → `<id>_sheet.png` (turnaround, 10 expressions, 8 visemes,
 poses, walk) and `<id>.lock`. Inspect every sheet. **Gate 2**: the cast is approved and locked. After that, a spec
 change makes rendering fail until you deliberately run `--relock`.
 
@@ -100,22 +121,22 @@ change makes rendering fail until you deliberately run `--relock`.
 Write `locations.json`: name → kit + seed + params + times of day (kits: `docs/ENVIRONMENTS.md`). The same place
 always uses the same entry, so it is identical in every shot. If no kit fits, write a new kit function in `docu/env.py`
 in the same style (flat fills, plum ink, parallax layers, seeded randomness). Then
-`python tools/sheets.py locations $P/locations.json` → `sheets/<loc>_sheet.png` + `locations.lock`. **Gate 3**: locations approved.
+`python3 tools/sheets.py locations $P/locations.json` → `sheets/<loc>_sheet.png` + `locations.lock`. **Gate 3**: locations approved.
 
 ## Stage 8: Stills + previews (agents: `docu-animator`, `docu-qa-reviewer`)
-- `python -m docu.render $P/storyboard.json stills` → `$P/out/stills/contact_sheet.jpg` (3 stills per scene). Fix staging:
+- `python3 -m docu.render $P/storyboard.json stills` → `$P/out/stills/contact_sheet.jpg` (3 stills per scene). Fix staging:
   faces hidden, text off-frame, characters clipped, empty frames, labels overlapping heads, captions over key art.
-- `python -m docu.render $P/storyboard.json previews --scenes s05,s06` → half-res MP4 per scene to check motion.
-- `python tools/qa.py x --storyboard $P/storyboard.json --static-only` (catches missing assets and bad anchors).
+- `python3 -m docu.render $P/storyboard.json previews --scenes s05,s06` → half-res MP4 per scene to check motion.
+- `python3 tools/qa.py x --storyboard $P/storyboard.json --static-only` (catches missing assets and bad anchors).
 **Gate 4**: the storyboard stills are approved.
 
 ## Stage 9: Render, mix, finish, QA (agent: `docu-renderer`, then `docu-qa-reviewer`)
 ```
-python -m docu.render $P/storyboard.json video                       # $P/out/picture.mp4 + $P/out/manifest.json
-python tools/music_bed.py $P/work/music.wav --seconds <dur> --mood mystery   # optional
-python tools/mix.py $P/work/voice.wav --music $P/work/music.wav --music-db -20 --out $P/work/mix.wav --report $P/work/mix.json
-python tools/finish.py $P/out/picture.mp4 $P/work/mix.wav $P/out/final.mp4 --title "..." --storyboard $P/storyboard.json
-python tools/qa.py $P/out/final.mp4 --storyboard $P/storyboard.json --fix
+python3 -m docu.render $P/storyboard.json video                       # $P/out/picture.mp4 + $P/out/manifest.json
+python3 tools/music_bed.py $P/work/music.wav --seconds <dur> --mood mystery   # optional
+python3 tools/mix.py $P/work/voice.wav --music $P/work/music.wav --music-db -20 --out $P/work/mix.wav --report $P/work/mix.json
+python3 tools/finish.py $P/out/picture.mp4 $P/work/mix.wav $P/out/final.mp4 --title "..." --storyboard $P/storyboard.json
+python3 tools/qa.py $P/out/final.mp4 --storyboard $P/storyboard.json --fix
 ```
 - Measured for 15 min on 12 threads: render 15 min, finish 29 min (1.07 GB), QA 2 min (`docs/PIPELINE.md`). On fewer
   cores scale it up (4 cores ≈ 3 h total). Run every step in the background. `finish.py --preset medium --crf 20` is faster

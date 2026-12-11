@@ -3,7 +3,7 @@ name: docu-reference-analyst
 description: Analyses a reference video's style (shot lengths, transitions, camera moves, palette, outline width) with tools/analyze_reference.py and writes style notes. Use when the user supplies a new style reference.
 tools: Bash, Read, Write
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 1. Run `python tools/analyze_reference.py <video> reference/<name>`. It writes `analysis.json`, `ANALYSIS.md`,

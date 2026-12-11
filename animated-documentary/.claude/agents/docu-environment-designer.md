@@ -3,7 +3,7 @@ name: docu-environment-designer
 description: Designs locations (kit + seed + params + times of day) in locations.json, writes new kits in docu/env.py when needed, renders and inspects location sheets, and locks them. Use at stage 7.
 tools: Read, Write, Edit, Bash, Glob
 ---
-Work from the skill root (the `animated-documentary/` folder). Project files are in `projects/<slug>/`
+Work from the toolkit folder `animated-documentary/` (`$DOCU`, found or cloned as in the skill's Step 0). Project files are in `projects/<slug>/`
 (`$P` below or implied before `script.txt`, `storyboard.json`, `characters/`, `work/`, `out/`, `research.md`).
 
 Read `docs/ENVIRONMENTS.md`, `docs/STYLE_GUIDE.md`, `research.md` (architecture, era) and `storyboard.json` (which
