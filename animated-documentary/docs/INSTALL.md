@@ -37,7 +37,10 @@ If you regenerate the voice, the words timing changes slightly, and all anchors 
 
 ## Linux / Claude Code cloud
 `bash setup.sh` installs ffmpeg, libegl1 and libfontconfig1 (apt), the Python packages, and the Kokoro voice models.
-It is safe to re-run. `.claude/settings.json` in this folder runs it automatically (SessionStart hook, cloud only) when
+It is safe to re-run.
+**Verified on Linux** by `.github/workflows/animated-documentary.yml` (Ubuntu, system Python, the same steps as a cloud
+container): setup.sh 27 s (re-run 1 s), 12/12 tests, then the whole example pipeline (Kokoro TTS, faster-whisper
+timing, stills, render, music, mix, finish, QA PASS) in 2.6 min. It re-runs on every change to `animated-documentary/`. `.claude/settings.json` in this folder runs it automatically (SessionStart hook, cloud only) when
 a session's project is this folder. When the session is on the whole repo, the skill runs it as its first step.
 Network: the model downloads need github.com (Kokoro) and huggingface.co (faster-whisper). If huggingface is
 blocked, `timing.py --no-asr` still works (silence-based, ~0.25 s accuracy). Cloud disks are temporary: push your project.
