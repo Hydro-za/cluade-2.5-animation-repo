@@ -23,7 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import cfcommon as cf  # noqa: E402
 
 FONT_CANDIDATES = [  # first hit wins; Poppins if the project ships it, then common system bold sans
-    "assets/fonts/Poppins-Bold.ttf", "Poppins-Bold.ttf",
+    "assets/fonts/Montserrat-ExtraBold.ttf", "assets/fonts/Montserrat-Black.ttf",   # refs: Montserrat ExtraBold/Black class
+    "assets/fonts/Poppins-Bold.ttf", "Poppins-Bold.ttf", "C:/Windows/Fonts/ariblk.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
     "C:/Windows/Fonts/arialbd.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
@@ -85,18 +86,22 @@ def draw_caption(img: Image.Image, card, cap: dict, font_path: str | None, t: fl
     """card: a chunks() card (word-by-word: only words already spoken at time t show; hl words in yellow) or plain text.
     The layout is computed for the whole card, so words never shift as they appear. y overrides the height fraction."""
     h = img.height
-    size = int(round(cap.get("size_px", 66) * h / 1920))
-    stroke = max(1, int(round(cap.get("stroke_px", 3) * h / 1920)))
+    size = int(round(cap.get("size_px", 72) * h / 1920))               # refs: cap height ~50 px at 1080x1920
+    stroke = max(1, int(round(cap.get("stroke_px", 6) * h / 1920)))
+    shadow = int(round(cap.get("shadow_px", 7) * h / 1920))            # refs: hard drop shadow straight down, no blur
     font = ImageFont.truetype(font_path, size) if font_path else ImageFont.load_default(size=size)
     words = card["words"] if isinstance(card, dict) else [{"w": w, "t": -1e9, "hl": False} for w in str(card).split()]
     d = ImageDraw.Draw(img)
     space = d.textlength(" ", font=font)
     widths = [d.textlength(w["w"], font=font) for w in words]
     x = img.width / 2 - (sum(widths) + space * (len(words) - 1)) / 2
-    cy = h * (y if y is not None else cap.get("y_fraction", 0.703))
+    cy = h * (y if y is not None else cap.get("y_fraction", 0.705))
+    hl = cap.get("highlight", True)                                    # owner brief; the refs never highlight
     for w, wd in zip(words, widths):
         if t is None or not cap.get("word_by_word", True) or w["t"] <= t + 1e-6:
-            d.text((x, cy), w["w"], font=font, anchor="lm", fill=HILITE if w["hl"] else WHITE,
+            if shadow:
+                d.text((x, cy + shadow), w["w"], font=font, anchor="lm", fill=STROKE, stroke_width=stroke, stroke_fill=STROKE)
+            d.text((x, cy), w["w"], font=font, anchor="lm", fill=HILITE if (w["hl"] and hl) else WHITE,
                    stroke_width=stroke, stroke_fill=STROKE)
         x += wd + space
     return img
@@ -133,7 +138,7 @@ def selftest():
     assert 0.68 < k < 0.76, k                                   # corner/centre ~0.72 (reference 0.7-0.8)
     black = np.asarray(grade(Image.new("RGB", (8, 8)), g))[4, 4]
     assert tuple(black) == (13, 8, 11), black                   # lifted violet black, never #000
-    im = draw_caption(Image.new("RGB", (360, 640)), "HELLO THERE", {"size_px": 66}, find_font(None, None))
+    im = draw_caption(Image.new("RGB", (360, 640)), "HELLO THERE", {"size_px": 72}, find_font(None, None))
     assert np.asarray(im).max() > 200
     w[1]["hl"] = True
     card = chunks(w, 3)[0]

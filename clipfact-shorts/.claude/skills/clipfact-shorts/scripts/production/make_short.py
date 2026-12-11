@@ -4,9 +4,9 @@
                          [--stage all|render|grade|edit|mix] [--shots s01,s02]
 
 Inputs (productions/<slug>/):
-  shots/*.json        shot specs, cut in filename order. Extra keys read here: "dissolve_in" (frames overlapped with the
-                      previous shot, reference 10-15; default 0 = hard cut), "caption_y" (caption height fraction for
-                      this shot, to keep words off the characters)
+  shots/*.json        shot specs, cut in filename order. Extra keys read here: "transition" (how this shot comes in:
+                      "dissolve" default, "whip", "cut"), "dissolve_in" (overlap frames; refs: dissolve 6-8, whip 6),
+                      "caption_y" (caption height fraction for this shot, to keep words off the characters)
   audio/voice.wav     voiceover (required for mix)          audio/words.json  word timings (captions, lip-sync)
   audio/music.wav     optional music bed, ducked under the voice
 Outputs: renders/<profile>/<shot>/ (raw) -> <shot>_graded/ -> edit/<profile>/frames/ -> out/<slug>_<profile>.mp4
@@ -38,12 +38,27 @@ def timeline(shot_files, fps):
         s = json.loads(f.read_text(encoding="utf-8"))
         f0, f1 = s.get("frames", [0, 95])
         n = f1 - f0 + 1
-        dis = min(int(s.get("dissolve_in", 0)), n // 2) if out else 0
+        tr = s.get("transition", "dissolve")
+        dis = 0 if tr == "cut" else int(s.get("dissolve_in", 6 if tr == "whip" else 7))   # refs: mostly 6-8 f dissolves
+        dis = min(dis, n // 2) if out else 0
         start = cursor - dis
         out.append({"id": s["id"], "file": f, "n": n, "start": start, "dissolve": dis, "t0": start / fps,
-                    "caption_y": s.get("caption_y")})
+                    "caption_y": s.get("caption_y"), "transition": tr})
         cursor = start + n
     return out, cursor
+
+
+def whip(im: Image.Image, s: float, direction: int) -> Image.Image:
+    """Whip-pan smear: horizontal box blur up to 14 % of the width plus a shift, s in 0..1."""
+    if s <= 0:
+        return im
+    a = np.asarray(im, dtype=np.float32)
+    w = a.shape[1]
+    r = max(1, int(w * 0.14 * s))
+    c = np.cumsum(np.pad(a, ((0, 0), (r + 1, r), (0, 0)), mode="edge"), axis=1)
+    a = (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+    a = np.roll(a, int(direction * w * 0.25 * s * s), axis=1)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
 def render(prod, shots, profile, engine, cfg, log):
@@ -97,8 +112,11 @@ def edit(prod, shots, total, profile, cfg, voice_s):
         im = frame_of(cur, Fc - cur["start"])
         if len(live) > 1 and cur["dissolve"]:
             prev = live[-2]
-            u = (Fc - cur["start"] + 1) / (cur["dissolve"] + 1)
-            im = Image.blend(frame_of(prev, Fc - prev["start"]), im, min(1.0, u))
+            u = min(1.0, (Fc - cur["start"] + 1) / (cur["dissolve"] + 1))
+            if cur["transition"] == "whip":                            # smear out, cut at peak blur, smear in
+                im = whip(frame_of(prev, Fc - prev["start"]), u / 0.5, -1) if u < 0.5 else whip(im, (1 - u) / 0.5, 1)
+            else:
+                im = Image.blend(frame_of(prev, Fc - prev["start"]), im, u)
         t = F / fps
         card = next((c for c in cards if c["start"] <= t < c["end"]), None)
         if card:

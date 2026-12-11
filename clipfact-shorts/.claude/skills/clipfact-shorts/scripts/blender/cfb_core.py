@@ -519,7 +519,16 @@ def camera(name="CF_Cam", lens=35.0, sensor=36.0):
     return ob
 
 
-def bake_camera(cam, keys: list, frames: tuple[int, int], creep=0.0025, kicks=(), dof=None, ease="smoother"):
+def ease_back(t, s=1.15):
+    """Cubic in-out with a small overshoot (refs: 3-5 frame settle past the mark)."""
+    if t < 0.5:
+        return 4 * t * t * t
+    u = 2 * t - 2
+    return 1 + u * u * ((s + 1) * u + s) / 2
+
+
+def bake_camera(cam, keys: list, frames: tuple[int, int], creep=0.0025, kicks=(), dof=None, ease="smoother",
+                wobble=0.0, seed=0):
     """keys: [{f, pos, look, lens?, roll?}] in shot-local frames. Between keys: smootherstep (or ease-out burst).
     Every hold creeps a slow push-in (no dead-static frames); kicks = [(frame, strength)] flip-shakes over 7 frames."""
     f0, f1 = frames
@@ -537,7 +546,7 @@ def bake_camera(cam, keys: list, frames: tuple[int, int], creep=0.0025, kicks=()
             a = b = keys[0]
         span = max(1, b["f"] - a["f"])
         t = (lf - a["f"]) / span if a is not b else 0.0
-        t = ease_out(t) if ease == "burst" else smoother(t)
+        t = ease_back(t) if b.get("ease") == "back" else ease_out(t) if ease == "burst" else smoother(t)
         pa, pb = Vector(a["pos"]), Vector(b["pos"])
         la, lb = Vector(a["look"]), Vector(b["look"])
         pos, look = pa.lerp(pb, t), la.lerp(lb, t)
@@ -553,6 +562,12 @@ def bake_camera(cam, keys: list, frames: tuple[int, int], creep=0.0025, kicks=()
                 roll += amp * 1.2
         cam.location = pos
         cam.rotation_euler = look_rot(pos, look, roll)
+        if wobble:                                         # soft handheld: ~0.3-0.6 deg, 60-90 frame periods
+            ph = [(seed >> (4 * i)) % 628 / 100 for i in range(6)]
+            w = math.radians(wobble)
+            cam.rotation_euler.x += w * 0.6 * (math.sin(lf * 2 * math.pi / 83 + ph[0]) + 0.4 * math.sin(lf * 2 * math.pi / 37 + ph[1]))
+            cam.rotation_euler.z += w * 0.6 * (math.sin(lf * 2 * math.pi / 71 + ph[2]) + 0.4 * math.sin(lf * 2 * math.pi / 29 + ph[3]))
+            cam.rotation_euler.y += w * 0.3 * math.sin(lf * 2 * math.pi / 97 + ph[4])
         cd.lens = lens
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_euler", frame=f)

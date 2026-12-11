@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import sys
 import time
 import zlib
@@ -115,6 +116,54 @@ def preset_camera(cam_spec, subject_pos, subject_h, n_frames):
     return keys
 
 
+ORDER = ["EWS", "WS", "MLS", "MS", "MCU", "CU", "ECU"]
+
+
+def reframe_keys(cam_spec, pos0, sh, n, seed):
+    """Refs: the camera never parks. Hold a framing ~every/1.5 s, then make a fast eased reframe (dur frames, slight
+    overshoot) to a varied framing: orbit 12-25 deg, one size tighter/looser, third shift, height change.
+    The shot's own move (push_in, orbit...) is spread over the whole shot as drift on top."""
+    every = int(cam_spec.get("reframe_every", 45))
+    dur = int(cam_spec.get("reframe_frames", 12))
+    base_keys = preset_camera(cam_spec, pos0, sh, n)
+    if not cam_spec.get("reframe", True) or n < every + dur:
+        return base_keys
+    a0, a1 = base_keys[0], base_keys[-1]
+    rng = random.Random(seed)
+    poses, cur = [dict(cam_spec)], dict(cam_spec)
+    for i in range(1, (n - dur) // every + 1):
+        v = dict(cur)
+        kind = ["side", "size", "third", "side", "height"][(i - 1 + rng.randrange(2)) % 5]
+        if kind == "side":
+            v["side"] = cur.get("side", 50.0) + rng.choice([-1, 1]) * rng.uniform(12, 25)
+        elif kind == "size":
+            k = ORDER.index(cur.get("shot", "MS"))
+            v["shot"] = ORDER[max(1, min(len(ORDER) - 2, k + rng.choice([-1, 1, 1])))]
+        elif kind == "third":
+            v["third"] = -cur.get("third", 0.0) or rng.choice([-0.8, 0.8])
+        else:
+            v["height"] = rng.choice([0.30, 0.45, 0.62, 0.9])
+        poses.append(v); cur = v
+    keys = []
+    for i, v in enumerate(poses):
+        k = dict(preset_camera(dict(v, move="creep"), pos0, sh, n)[0])
+        start = 0 if i == 0 else i * every
+        if i:
+            keys.append(dict(k, f=start + dur, ease="back"))
+        nxt = (i + 1) * every if i + 1 < len(poses) else n - 1
+        keys.append(dict(k, f=nxt))
+        if i == 0:
+            keys.insert(0, dict(k, f=0))
+    # spread the authored move (a0 -> a1) over the shot as drift
+    dp, dl = Vector(a1["pos"]) - Vector(a0["pos"]), Vector(a1["look"]) - Vector(a0["look"])
+    dlens = a1.get("lens", a0["lens"]) - a0["lens"]
+    for k in keys:
+        u = k["f"] / max(1, n - 1)
+        k["pos"] = tuple(Vector(k["pos"]) + dp * u); k["look"] = tuple(Vector(k["look"]) + dl * u)
+        k["lens"] = k["lens"] + dlens * u
+    return keys
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True)
@@ -195,7 +244,7 @@ def main():
         else:
             pos0 = tuple(cam_spec.get("target", marks.get(cam_spec.get("mark", ""), (0, 3.6, 0.14))))
             sh = 1.6
-        keys = preset_camera(cam_spec, pos0, sh, n)
+        keys = reframe_keys(cam_spec, pos0, sh, n, zlib.crc32(spec["id"].encode()))
         if follow:                                     # glide with the subject: one key per 12 f on its baked path
             base = preset_camera(dict(cam_spec, move="creep"), pos0, sh, n)[0]
             keys = []
@@ -204,11 +253,12 @@ def main():
                 keys.append(dict(base, f=f, pos=tuple(Vector(base["pos"]) + d), look=tuple(Vector(base["look"]) + d)))
     yaw = math.degrees(math.atan2(keys[0]["look"][0] - keys[0]["pos"][0], keys[0]["look"][1] - keys[0]["pos"][1]))
     C.light_rig(light, yaw)
-    dof = spec.get("dof", {"fstop": {"ECU": 1.2, "CU": 1.2, "MCU": 1.4, "MS": 1.4, "MLS": 1.8, "WS": 2.8}.get(cam_spec.get("shot", "MS"), 0)})
+    # refs: prop ECU f/1-1.4, MCU f/1.4-2.8, MS f/2.8-4, WS f/5.6-8 (our sets are full scale, 36 mm sensor)
+    dof = spec.get("dof", {"fstop": {"ECU": 1.2, "CU": 1.8, "MCU": 2.0, "MS": 3.2, "MLS": 4.0, "WS": 6.0}.get(cam_spec.get("shot", "MS"), 0)})
     if dof and dof.get("fstop", 0) <= 0:
         dof = None
     C.bake_camera(cam, keys, (0, n - 1), creep=cam_spec.get("creep", 0.0018), kicks=spec.get("kicks", []), dof=dof,
-                  ease=cam_spec.get("ease", "smoother"))
+                  ease=cam_spec.get("ease", "smoother"), wobble=cam_spec.get("wobble", 0.4), seed=zlib.crc32(spec["id"].encode()))
     sc.frame_set(0)
     paths = cf.production_paths(prod)
     if not a.no_save:
