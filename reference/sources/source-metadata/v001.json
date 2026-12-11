@@ -1,0 +1,22 @@
+{
+  "id": "v001",
+  "title": "How Mine Salting Worked",
+  "original_filename": "ea0a8d68-How_Mine_Salting_Worked.mp4",
+  "supplied_by": "ClipFact owner (upload, 2026-12-10)",
+  "class": "third_party_copyrighted",
+  "usage": "private style study only; do not copy story, characters, shots or branding",
+  "duration_s": 61.12,
+  "width": 360,
+  "height": 640,
+  "fps": 30.0,
+  "nb_frames": 1832,
+  "video_codec": "h264",
+  "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "integrated_lufs": -14.0
+  },
+  "size_bytes": 5322840,
+  "sha256": "acc5e1e4b84a2a71c428864798c4dc1208d6abfbfebf303daebb6f236534adf2"
+}

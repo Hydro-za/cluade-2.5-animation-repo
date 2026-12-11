@@ -1,0 +1,1193 @@
+[
+ {
+  "shot": "s01",
+  "a": 0,
+  "b": 44,
+  "t0": 0.0,
+  "t1": 1.5,
+  "narration": "He bet his life savings on the",
+  "environment": "outdoor grandstand rail, red-plank table, blue sky #3876f1 to #61a2fe with cumulus, dirt track behind",
+  "characters": [
+   {
+    "desc": "bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "left-centre, head top at 28% height, waist hidden by table at 60%",
+    "action": "holds mallet raised f00-27 (tiny idle wobble), brings it down in ONE frame f27->f28, keeps a smug half-lidded face through the smash"
+   },
+   {
+    "desc": "pink piggy bank prop #e05882, shaded 3D",
+    "position": "right-centre on table, base at 70%",
+    "action": "crack lines drawn on the 3D body at contact f28, bursts f29-35 into 30+ shards and coins"
+   }
+  ],
+  "object_interaction": "mallet contact f28 (no in-between); shards fly up/right, coins scatter on planks f30-44",
+  "camera": {
+   "size": "MS",
+   "angle": "eye-level, ~5 deg low",
+   "height": "chest",
+   "lens": "normal",
+   "move": "near-static creep f0-27; no shake observed at impact; dolly right begins f36 (motion 12.9 -> 23.5 px/f by f40)"
+  },
+  "lighting": "bright midday, key from upper left, crisp cast shadows on planks",
+  "vfx": "crack-line decal then rigid-body style shatter with blurred shards and coin glints",
+  "transition_out": "continuous",
+  "key_frames": [
+   0,
+   27,
+   28,
+   33,
+   44
+  ],
+  "recreation": "Prop-destruction hook: static MS, one decisive impact on a 3D prop, debris physics, then let the camera leave."
+ },
+ {
+  "shot": "s02",
+  "a": 45,
+  "b": 104,
+  "t0": 1.5,
+  "t1": 3.5,
+  "narration": "slowest horse in the race. The whole",
+  "environment": "same grandstand, rail and dirt track #be5929-family, dust plumes, distant fence",
+  "characters": [
+   {
+    "desc": "the bettor",
+    "position": "exits frame left f45-55",
+    "action": "left behind as camera moves"
+   },
+   {
+    "desc": "tan horse + small jockey (3D-ish, ink outline)",
+    "position": "centre, mid-ground, feet at 70%",
+    "action": "plods into frame through settling dust f78-99"
+   }
+  ],
+  "object_interaction": "debris lands on table edge f45-55",
+  "camera": {
+   "size": "WS->MLS",
+   "angle": "eye-level",
+   "height": "rail height",
+   "lens": "wide",
+   "move": "dolly/arc right ~60 deg along the rail f40-75, then slow push to horse f75-99, ease-in-out"
+  },
+  "lighting": "same day light; dust volumes back-lit",
+  "vfx": "dust cloud cards, slight motion blur on whip portion f45-60",
+  "transition_out": "dissolve",
+  "key_frames": [
+   45,
+   60,
+   80,
+   99
+  ],
+  "recreation": "Reveal-the-punchline move: camera leaves the hero and travels to the object of the joke."
+ },
+ {
+  "shot": "s03",
+  "a": 105,
+  "b": 151,
+  "t0": 3.5,
+  "t1": 5.067,
+  "narration": "betting room is laughing at him because",
+  "environment": "interior betting hall: wall-height odds boards, ladder, ticket-strewn floor, window to street",
+  "characters": [
+   {
+    "desc": "skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie)",
+    "position": "left third, feet at 92% height",
+    "action": "laughs, leans back f126-148"
+   },
+   {
+    "desc": "crowd of 5 regulars incl. feather-hat woman",
+    "position": "centre band, heads at 40-45%",
+    "action": "laugh, small head bobs"
+   },
+   {
+    "desc": "chalker on ladder",
+    "position": "upper right, 30%",
+    "action": "grins"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "WS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "wide",
+   "move": "static creep"
+  },
+  "lighting": "warm interior, window daylight from back, floor scattered paper tickets",
+  "vfx": "dissolve in f100-109 (10 f)",
+  "transition_out": "whip",
+  "key_frames": [
+   105,
+   130,
+   148
+  ],
+  "recreation": "Group-reaction wide: everybody against the hero in one deep frame."
+ },
+ {
+  "shot": "s04",
+  "a": 152,
+  "b": 202,
+  "t0": 5.067,
+  "t1": 6.767,
+  "narration": "all day long he hasn't bet",
+  "environment": "betting-window bench with striped cushion, open window to sunny street",
+  "characters": [
+   {
+    "desc": "glasses man in grey suit",
+    "position": "left third, feet off-frame bottom",
+    "action": "stands, holds a bill"
+   },
+   {
+    "desc": "bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "centre, seated, feet at 80%",
+    "action": "sits relaxed, half-lidded"
+   },
+   {
+    "desc": "cap man in red jacket",
+    "position": "right third",
+    "action": "stands, frowns"
+   }
+  ],
+  "object_interaction": "a bill falls from glasses man's hand f196-202",
+  "camera": {
+   "size": "MLS",
+   "angle": "eye-level",
+   "height": "seated eye",
+   "lens": "normal",
+   "move": "whip-zoom push-in f152-166 (motion 25-30 px/f) landing on the bench, then slow push 4% to f202"
+  },
+  "lighting": "back-lit window, warm floor",
+  "vfx": "motion blur on whip-zoom",
+  "transition_out": "continuous",
+  "key_frames": [
+   152,
+   165,
+   190,
+   202
+  ],
+  "recreation": "Whip-zoom from group wide into the hero's isolated spot; no cut needed."
+ },
+ {
+  "shot": "s05",
+  "a": 203,
+  "b": 315,
+  "t0": 6.767,
+  "t1": 10.533,
+  "narration": "a single dollar. He just sits by the window, smiling because he has a mirror.",
+  "environment": "same bench, window view of Western main street, 'BETS OPEN' sign top left",
+  "characters": [
+   {
+    "desc": "bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "centre, head at 15-30% height after push",
+    "action": "smirks, blinks f270-273, lifts small round gold hand mirror f297-315 and polishes it"
+   },
+   {
+    "desc": "grey-suit man",
+    "position": "exits frame left f203-235",
+    "action": "walks out, dropping bills that flutter down"
+   }
+  ],
+  "object_interaction": "small round gold mirror on handle",
+  "camera": {
+   "size": "MS->MCU",
+   "angle": "eye-level",
+   "height": "seated chest",
+   "lens": "normal",
+   "move": "truck right + push-in f203-250 (~30% scale), hold with creep to f315"
+  },
+  "lighting": "soft daylight from window behind, rim on head",
+  "vfx": "fluttering bill cards f205-245",
+  "transition_out": "continuous",
+  "key_frames": [
+   203,
+   230,
+   260,
+   305
+  ],
+  "recreation": "Isolate the calm hero; a tiny hero prop introduced on the beat word."
+ },
+ {
+  "shot": "s06",
+  "a": 316,
+  "b": 370,
+  "t0": 10.533,
+  "t1": 12.367,
+  "narration": "Wait, what's a mirror going to do?",
+  "environment": "same bench, window behind",
+  "characters": [
+   {
+    "desc": "skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie)",
+    "position": "left half, seated, head at 30%",
+    "action": "turns to camera, talks, toothpick wags"
+   },
+   {
+    "desc": "bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "right half, seated",
+    "action": "holds mirror up, smug"
+   }
+  ],
+  "object_interaction": "bettor holds mirror at shoulder",
+  "camera": {
+   "size": "MS two-shot",
+   "angle": "eye-level",
+   "height": "seated eye",
+   "lens": "normal",
+   "move": "truck left f316-330 revealing skeptic, then slow push"
+  },
+  "lighting": "same",
+  "vfx": "none",
+  "transition_out": "continuous",
+  "key_frames": [
+   316,
+   330,
+   350,
+   368
+  ],
+  "recreation": "Truck to reveal the doubter; the question line is spoken in the two-shot."
+ },
+ {
+  "shot": "s07",
+  "a": 371,
+  "b": 394,
+  "t0": 12.367,
+  "t1": 13.167,
+  "narration": "Well, the",
+  "environment": "macro over bettor's shoulder into the mirror glass",
+  "characters": [
+   {
+    "desc": "skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie) / bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "slide out of frame left/right as camera passes",
+    "action": "static"
+   }
+  ],
+  "object_interaction": "the hand mirror becomes the portal",
+  "camera": {
+   "size": "MCU->ECU->insert",
+   "angle": "eye-level",
+   "height": "shoulder",
+   "lens": "normal",
+   "move": "fast push-in f371-385 (motion peak 47 at f374), through the mirror ring f385-394, ease-out"
+  },
+  "lighting": "same",
+  "vfx": "mirror ring frames a dissolve (inside image cross-fades f388-394)",
+  "transition_out": "fly-through",
+  "key_frames": [
+   371,
+   378,
+   386,
+   392
+  ],
+  "recreation": "Object-portal fly-through: push into a round prop and dissolve the next location inside it."
+ },
+ {
+  "shot": "s08",
+  "a": 395,
+  "b": 459,
+  "t0": 13.167,
+  "t1": 15.333,
+  "narration": "racetrack is right over the hill from town, and",
+  "environment": "high view down a dirt main street, false-front shops, Model-T style cars, birds on a telegraph wire, green hill at the far end",
+  "characters": [
+   {
+    "desc": "townsfolk/cars (props)",
+    "position": "mid-ground",
+    "action": "cars roll toward camera"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "EWS",
+   "angle": "high ~15 deg down",
+   "height": "rooftop",
+   "lens": "wide",
+   "move": "slow push forward ~8% over 64 f, linear"
+  },
+  "lighting": "bright day, sky #9ad2f7-family, painted clouds",
+  "vfx": "dissolve out f456-465",
+  "transition_out": "dissolve",
+  "key_frames": [
+   395,
+   420,
+   445
+  ],
+  "recreation": "Geography establisher: one high wide that explains A-to-B distance the narration names."
+ },
+ {
+  "shot": "s09",
+  "a": 460,
+  "b": 546,
+  "t0": 15.333,
+  "t1": 18.233,
+  "narration": "his buddy is up on that hill with the biggest mirror he could find.",
+  "environment": "grassy hilltop #5db74e, wildflowers, telegraph pole, giant gilt mirror on an easel, crate, small chalkboard",
+  "characters": [
+   {
+    "desc": "accomplice (straw hat with blue band #4075c3-ish, green shirt #46b14a, blue overalls)",
+    "position": "left third, feet at 85%",
+    "action": "tips/places straw hat f462-500, grins eyes-closed f505-525"
+   }
+  ],
+  "object_interaction": "giant gilt mirror on easel (hero prop)",
+  "camera": {
+   "size": "MLS",
+   "angle": "eye-level, slightly low",
+   "height": "chest",
+   "lens": "normal",
+   "move": "slow push f460-527, then orbit right ~35 deg f528-546 (motion 15-17)"
+  },
+  "lighting": "high sun, soft sky #9ad2f7, light haze",
+  "vfx": "out-transition is a 3-4 f circular iris (telescope POV), classed as cut",
+  "transition_out": "cut",
+  "key_frames": [
+   462,
+   500,
+   520,
+   540
+  ],
+  "recreation": "Second-location intro: hero prop dominates frame, character small beside it, orbit to show scale."
+ },
+ {
+  "shot": "s10",
+  "a": 547,
+  "b": 570,
+  "t0": 18.233,
+  "t1": 19.033,
+  "narration": "Race after race,",
+  "environment": "circular telescope POV over black matte: grandstand finish post with target sign",
+  "characters": [
+   {
+    "desc": "racehorses + jockeys",
+    "position": "lower third inside circle",
+    "action": "gallop left-to-right"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "POV WS",
+   "angle": "eye-level",
+   "height": "distance",
+   "lens": "tele",
+   "move": "iris-in f547-549 from the mirror's position, slow pan right"
+  },
+  "lighting": "day; black surround",
+  "vfx": "iris transition (circle mask grows in 3 f, luma drops 0.66->0.25); out-transition is a 3-4 f circular iris (telescope POV), classed as cut",
+  "transition_out": "cut",
+  "key_frames": [
+   548,
+   555,
+   568
+  ],
+  "recreation": "Iris/POV insert to show 'what he sees'; 3-frame iris is read as a cut."
+ },
+ {
+  "shot": "s11",
+  "a": 571,
+  "b": 591,
+  "t0": 19.033,
+  "t1": 19.733,
+  "narration": "the favorite",
+  "environment": "hilltop beside mirror, telegraph wires",
+  "characters": [
+   {
+    "desc": "accomplice (straw hat with blue band #4075c3-ish, green shirt #46b14a, blue overalls)",
+    "position": "left-centre, feet at 88%",
+    "action": "leans to mirror edge, adjusts angle"
+   }
+  ],
+  "object_interaction": "hand on mirror frame",
+  "camera": {
+   "size": "MLS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "iris-out f569-572 then static creep"
+  },
+  "lighting": "day",
+  "vfx": "iris; out-transition is a 3-4 f circular iris (telescope POV), classed as cut",
+  "transition_out": "cut",
+  "key_frames": [
+   572,
+   580,
+   590
+  ],
+  "recreation": "Return from POV; character small physical adjustment on the beat."
+ },
+ {
+  "shot": "s12",
+  "a": 592,
+  "b": 608,
+  "t0": 19.733,
+  "t1": 20.3,
+  "narration": "wins",
+  "environment": "telescope POV of finish line",
+  "characters": [
+   {
+    "desc": "favorite horse",
+    "position": "lower third in circle",
+    "action": "crosses finish post"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "POV WS",
+   "angle": "eye-level",
+   "height": "distance",
+   "lens": "tele",
+   "move": "iris-in f592-595, slow pan, iris-out f607-610"
+  },
+  "lighting": "day; black surround",
+  "vfx": "iris; out-transition is a 3-4 f circular iris (telescope POV), classed as cut",
+  "transition_out": "cut",
+  "key_frames": [
+   594,
+   600,
+   606
+  ],
+  "recreation": "Repeat the POV insert for rhythm (A-B-A-B)."
+ },
+ {
+  "shot": "s13",
+  "a": 609,
+  "b": 662,
+  "t0": 20.3,
+  "t1": 22.1,
+  "narration": "and the hill stays dark. And by the fifth,",
+  "environment": "hilltop beside mirror",
+  "characters": [
+   {
+    "desc": "accomplice (straw hat with blue band #4075c3-ish, green shirt #46b14a, blue overalls)",
+    "position": "left third, then sits lower-left, feet at 92%",
+    "action": "pulls a canvas cover over the mirror f627-640, slumps sitting against easel f641-662, bored"
+   }
+  ],
+  "object_interaction": "cloth draped over mirror (object interaction)",
+  "camera": {
+   "size": "MLS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "slight pull-back f640-655"
+  },
+  "lighting": "day",
+  "vfx": "dissolve out f657-667",
+  "transition_out": "dissolve",
+  "key_frames": [
+   612,
+   630,
+   638,
+   650
+  ],
+  "recreation": "Show 'nothing happens' with an action (covering the prop), not a static hold."
+ },
+ {
+  "shot": "s14",
+  "a": 663,
+  "b": 712,
+  "t0": 22.1,
+  "t1": 23.767,
+  "narration": "the regulars are betting on whether",
+  "environment": "betting hall, barrel table, pink wall #dd9792, odds board 'RACE 5', shafts of window light",
+  "characters": [
+   {
+    "desc": "glasses man",
+    "position": "left third, feet at 90%",
+    "action": "laughs, leans forward f694-705"
+   },
+   {
+    "desc": "two regulars incl. feather-hat woman",
+    "position": "centre behind barrel",
+    "action": "laugh"
+   },
+   {
+    "desc": "skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie)",
+    "position": "right third",
+    "action": "smirks"
+   }
+  ],
+  "object_interaction": "cards/tickets on barrel",
+  "camera": {
+   "size": "MLS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "slow truck right, accelerating f705-712"
+  },
+  "lighting": "warm interior, god-ray stripes across floor",
+  "vfx": "dissolve in",
+  "transition_out": "continuous",
+  "key_frames": [
+   668,
+   690,
+   705
+  ],
+  "recreation": "Gossip group around a prop table; camera already drifting to the next beat."
+ },
+ {
+  "shot": "s15",
+  "a": 713,
+  "b": 820,
+  "t0": 23.767,
+  "t1": 27.367,
+  "narration": "he'll ever bet. Hey, mirror man. Maybe try wiping it. In the last",
+  "environment": "window bench, sunny street beyond",
+  "characters": [
+   {
+    "desc": "skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie)",
+    "position": "left third, standing, head at 30%",
+    "action": "walks in f713-735, mocks, wipes own mirror gesture"
+   },
+   {
+    "desc": "bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "right-centre, seated",
+    "action": "holds pretzel, unbothered; eyes become wide O-eyes f806-820"
+   }
+  ],
+  "object_interaction": "pretzel in bettor's hand",
+  "camera": {
+   "size": "MS two-shot",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "fast truck right f710-725 (motion ~29), then push-in 15% to f800"
+  },
+  "lighting": "back-lit window, warm interior",
+  "vfx": "dissolve out f816-825",
+  "transition_out": "dissolve",
+  "key_frames": [
+   720,
+   760,
+   790,
+   810
+  ],
+  "recreation": "Taunt two-shot; reaction change (O-eyes) is the only button."
+ },
+ {
+  "shot": "s16",
+  "a": 821,
+  "b": 932,
+  "t0": 27.367,
+  "t1": 31.1,
+  "narration": "race, the favorite's so far ahead its jockey is waving to his mom.",
+  "environment": "racetrack: red-and-white striped grandstand roof, packed crowd, green hill, track dirt #be5929",
+  "characters": [
+   {
+    "desc": "favorite: brown horse + jockey",
+    "position": "centre, hooves at 62%",
+    "action": "gallop cycle (~8 f stride), jockey waves f902-930"
+   },
+   {
+    "desc": "spectators with a sign",
+    "position": "right, rail",
+    "action": "hold up a sign f912-930"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MLS",
+   "angle": "eye-level",
+   "height": "rider",
+   "lens": "normal",
+   "move": "parallel tracking with the horse, slow yaw to 3/4 front f880-932"
+  },
+  "lighting": "bright day, hard shadow under horse",
+  "vfx": "dust kick, motion blur on legs",
+  "transition_out": "continuous",
+  "key_frames": [
+   830,
+   870,
+   912,
+   925
+  ],
+  "recreation": "Tracking race shot: subject locked, background slides; add one in-world gag sign."
+ },
+ {
+  "shot": "s17",
+  "a": 933,
+  "b": 1049,
+  "t0": 31.1,
+  "t1": 35.0,
+  "narration": "and horse nine is so far behind, it's practically in the parking lot. Then",
+  "environment": "same track, looking back down the straight to a parking area with cars and a 'PARKING' sign, poplar trees",
+  "characters": [
+   {
+    "desc": "white horse + jockey (horse nine)",
+    "position": "tiny, centre at 74% then 55% after push",
+    "action": "stands idle by fence"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "WS->MLS",
+   "angle": "eye-level",
+   "height": "rider",
+   "lens": "normal->tele",
+   "move": "favorite exits right; camera yaws left ~120 deg f933-990, then pushes/zooms ~4x toward parking lot f990-1035, settles"
+  },
+  "lighting": "day",
+  "vfx": "none",
+  "transition_out": "dissolve",
+  "key_frames": [
+   945,
+   975,
+   1000,
+   1030
+  ],
+  "recreation": "Comic-distance gag: one move that travels from the leader to the far-behind subject."
+ },
+ {
+  "shot": "s18",
+  "a": 1050,
+  "b": 1098,
+  "t0": 35.0,
+  "t1": 36.633,
+  "narration": "the hill flashes and he puts",
+  "environment": "window bench; through the window the far hill",
+  "characters": [
+   {
+    "desc": "bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "left third, seated then stands f1083-1088",
+    "action": "holds a cash bundle, squints at the flash; pose-swap from seated to standing done as a 3-frame cross-fade of two drawings f1083-1085"
+   },
+   {
+    "desc": "skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie)",
+    "position": "right third",
+    "action": "squints, recoils from glare f1068-1082"
+   }
+  ],
+  "object_interaction": "cash bundle in bettor's hands",
+  "camera": {
+   "size": "MS two-shot",
+   "angle": "eye-level",
+   "height": "seated chest",
+   "lens": "normal",
+   "move": "slow push, small re-frame left f1083-1095"
+  },
+  "lighting": "back-light window; a bright glint/bloom from the distant hill f1063-1082",
+  "vfx": "lens-flare glint, bloom, star streak f1063-1082; ghosted pose-swap f1083-1085",
+  "transition_out": "continuous",
+  "key_frames": [
+   1055,
+   1070,
+   1083,
+   1092
+  ],
+  "recreation": "Signal shot: off-screen source delivers a flare into the room, characters react."
+ },
+ {
+  "shot": "s19",
+  "a": 1099,
+  "b": 1165,
+  "t0": 36.633,
+  "t1": 38.867,
+  "narration": "every dollar he has on horse nine. The guy",
+  "environment": "betting hall: red wallpaper, framed horse picture, hanging bulbs, green-felt counter",
+  "characters": [
+   {
+    "desc": "bettor (white round head, small brown boater, mint torso #68d8c4-ish, red polka-dot bow tie, ink stick legs)",
+    "position": "centre, walks from window to counter",
+    "action": "walk cycle carrying cash f1099-1120, hands it over f1122-1160"
+   },
+   {
+    "desc": "clerk (green visor, mustache, lavender shirt #aa8acf, pens in pocket)",
+    "position": "right third behind counter",
+    "action": "receives cash, mouth open"
+   }
+  ],
+  "object_interaction": "cash bundle handed across the counter",
+  "camera": {
+   "size": "MS->MLS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "wide",
+   "move": "follow-arc ~90 deg around the walking hero f1099-1120 (motion 18-28), settles behind him at counter"
+  },
+  "lighting": "warm practical bulbs, window sun shafts on floor",
+  "vfx": "none",
+  "transition_out": "continuous",
+  "key_frames": [
+   1100,
+   1112,
+   1125,
+   1150
+  ],
+  "recreation": "Follow-arc walk: the camera turns the room around the hero to arrive at the next character."
+ },
+ {
+  "shot": "s20",
+  "a": 1166,
+  "b": 1294,
+  "t0": 38.867,
+  "t1": 43.167,
+  "narration": "behind the counter almost feels bad taking it, pal. That horse lost a race to the",
+  "environment": "cashier booth: dark red wall #831e33, felt counter #2d4e45, stacks of cash, a milk bottle, 'not responsible' sign",
+  "characters": [
+   {
+    "desc": "clerk (green visor, mustache, lavender shirt #aa8acf, pens in pocket)",
+    "position": "centre, head at 30-40%",
+    "action": "sweat drop; fake-cries f1199-1220; snatches bill, grins wide f1237-1284"
+   }
+  ],
+  "object_interaction": "bill held up; milk bottle on counter (match object)",
+  "camera": {
+   "size": "MCU",
+   "angle": "eye-level",
+   "height": "eye",
+   "lens": "normal",
+   "move": "arc around counter f1166-1180, then hold with 3-5% drift"
+  },
+  "lighting": "dim interior, warm key from left",
+  "vfx": "sweat drop, tear streams; match-dissolve f1290-1300",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1175,
+   1205,
+   1245,
+   1275
+  ],
+  "recreation": "Antagonist MCU with broad expression changes on each phrase; end on a prop that matches the next shot."
+ },
+ {
+  "shot": "s21",
+  "a": 1295,
+  "b": 1400,
+  "t0": 43.167,
+  "t1": 46.7,
+  "narration": "milk cart and it was pulling the milk cart. You see, back then, betting",
+  "environment": "small-town main street finish line, checkered 'FINISH' banner, bunting, storefronts, spectators",
+  "characters": [
+   {
+    "desc": "white horse pulling a dairy wagon",
+    "position": "left half, wheels at 70-80%",
+    "action": "trots toward camera past a crate with bottle"
+   }
+  ],
+  "object_interaction": "milk crate + bottle in road (match object)",
+  "camera": {
+   "size": "WS->MS",
+   "angle": "low ~8 deg",
+   "height": "knee",
+   "lens": "wide",
+   "move": "track left with cart and push-in ~40% f1300-1400"
+  },
+  "lighting": "afternoon sun from right, dust",
+  "vfx": "dust trail",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1300,
+   1330,
+   1360,
+   1390
+  ],
+  "recreation": "Flashback insert introduced by a match-dissolve on a shared prop."
+ },
+ {
+  "shot": "s22",
+  "a": 1401,
+  "b": 1414,
+  "t0": 46.7,
+  "t1": 47.167,
+  "narration": "rooms didn't",
+  "environment": "racetrack finish post, grandstand, hill",
+  "characters": [
+   {
+    "desc": "pack of 3 horses",
+    "position": "lower left",
+    "action": "gallop past post"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "WS",
+   "angle": "eye-level",
+   "height": "rail",
+   "lens": "normal",
+   "move": "static creep"
+  },
+  "lighting": "day",
+  "vfx": "dissolve in",
+  "transition_out": "continuous",
+  "key_frames": [
+   1404,
+   1410
+  ],
+  "recreation": "Short establishing beat between two moves."
+ },
+ {
+  "shot": "s23",
+  "a": 1415,
+  "b": 1443,
+  "t0": 47.167,
+  "t1": 48.133,
+  "narration": "find out who won",
+  "environment": "judges' booth: striped canopy, 'JUDGES' placard",
+  "characters": [
+   {
+    "desc": "judge (green cap, green coat)",
+    "position": "centre, head at 35%",
+    "action": "sits still, deadpan"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "WS->MS",
+   "angle": "low->eye",
+   "height": "booth",
+   "lens": "wide",
+   "move": "fast crane-up/push-in f1415-1427 (motion peak 67 at f1423), ease-out to hold"
+  },
+  "lighting": "day, booth interior shaded",
+  "vfx": "sparkle glint f1436-1440; dissolve out f1440-1446",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1418,
+   1423,
+   1430,
+   1438
+  ],
+  "recreation": "Crash-zoom into a tiny detail of a big wide."
+ },
+ {
+  "shot": "s24",
+  "a": 1444,
+  "b": 1463,
+  "t0": 48.133,
+  "t1": 48.8,
+  "narration": "until the winner",
+  "environment": "golden-hour flight along telegraph wires over a road into town",
+  "characters": [],
+  "object_interaction": "none",
+  "camera": {
+   "size": "EWS",
+   "angle": "high",
+   "height": "wire height",
+   "lens": "wide",
+   "move": "forward fly along the wire ~10% per 20 f"
+  },
+  "lighting": "golden hour/dusk: sky #536da0 with orange-lit clouds",
+  "vfx": "dissolve in",
+  "transition_out": "cut",
+  "key_frames": [
+   1446,
+   1455,
+   1462
+  ],
+  "recreation": "Travel-of-information shot: camera follows a wire as the 'signal'."
+ },
+ {
+  "shot": "s25",
+  "a": 1464,
+  "b": 1534,
+  "t0": 48.8,
+  "t1": 51.167,
+  "narration": "came clicking in over a wire. And until it did,",
+  "environment": "betting hall: window frame, 'BETS OPEN' sign, chalk odds board, telegraph sounder on a desk under hanging bulb",
+  "characters": [],
+  "object_interaction": "telegraph sounder lever clicks f1500-1510",
+  "camera": {
+   "size": "MS->CU->MS",
+   "angle": "eye-level",
+   "height": "desk",
+   "lens": "wide",
+   "move": "fly-through window f1464-1474 (motion ~50), dolly along board, pan to desk f1474-1495, hold f1495-1515, pan right to odds board f1516-1534"
+  },
+  "lighting": "daylight window then warm interior",
+  "vfx": "small spark at sounder f1503",
+  "transition_out": "continuous",
+  "key_frames": [
+   1466,
+   1472,
+   1505,
+   1530
+  ],
+  "recreation": "Fly-through-window continuous move ending on an insert of a mechanism."
+ },
+ {
+  "shot": "s26",
+  "a": 1535,
+  "b": 1582,
+  "t0": 51.167,
+  "t1": 52.767,
+  "narration": "bets stayed open. Up on that",
+  "environment": "odds board, barrel table",
+  "characters": [
+   {
+    "desc": "feather-hat woman (pink cloche, white feather, teal dress) holding a 'RACE 8' slate",
+    "position": "centre-right, enters from right f1535",
+    "action": "grins, holds slate"
+   },
+   {
+    "desc": "skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie)",
+    "position": "right, behind table",
+    "action": "frowns"
+   }
+  ],
+  "object_interaction": "chalk slate",
+  "camera": {
+   "size": "MS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "pan right continues and settles f1535-1550, static creep"
+  },
+  "lighting": "warm interior",
+  "vfx": "dissolve out f1578-1586",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1538,
+   1560,
+   1575
+  ],
+  "recreation": "Settle a long move on a new character holding an info prop."
+ },
+ {
+  "shot": "s27",
+  "a": 1583,
+  "b": 1620,
+  "t0": 52.767,
+  "t1": 54.033,
+  "narration": "hill. His buddy just watched",
+  "environment": "sunset hilltop: violet sky #44238b to pink #f56675 horizon, tall grass, telegraph poles, covered mirror, easel",
+  "characters": [
+   {
+    "desc": "accomplice (straw hat with blue band #4075c3-ish, green shirt #46b14a, blue overalls)",
+    "position": "far centre, then centre MCU",
+    "action": "looks through tripod telescope"
+   }
+  ],
+  "object_interaction": "telescope on tripod",
+  "camera": {
+   "size": "EWS->MCU",
+   "angle": "eye-level",
+   "height": "eye",
+   "lens": "normal",
+   "move": "long push-in f1586-1620 (~6x scale), ease-in"
+  },
+  "lighting": "sunset back-light, magenta sky",
+  "vfx": "none",
+  "transition_out": "fly-through",
+  "key_frames": [
+   1586,
+   1600,
+   1615
+  ],
+  "recreation": "Time-skip by colour: same location relit at sunset, push in to the watcher."
+ },
+ {
+  "shot": "s28",
+  "a": 1621,
+  "b": 1629,
+  "t0": 54.033,
+  "t1": 54.333,
+  "narration": "",
+  "environment": "telescope lens close-up -> view inside lens",
+  "characters": [
+   {
+    "desc": "accomplice (straw hat with blue band #4075c3-ish, green shirt #46b14a, blue overalls)",
+    "position": "fills frame",
+    "action": "eye at lens"
+   }
+  ],
+  "object_interaction": "telescope lens is the portal",
+  "camera": {
+   "size": "ECU->insert",
+   "angle": "eye-level",
+   "height": "eye",
+   "lens": "normal",
+   "move": "push through lens f1621-1629 (motion peak 55 at f1626)"
+  },
+  "lighting": "sunset",
+  "vfx": "lens-ring wipe",
+  "transition_out": "fly-through",
+  "key_frames": [
+   1621,
+   1624,
+   1628
+  ],
+  "recreation": "Second object-portal fly-through (rhymes with s07)."
+ },
+ {
+  "shot": "s29",
+  "a": 1630,
+  "b": 1662,
+  "t0": 54.333,
+  "t1": 55.433,
+  "narration": "Horse nine come out of nowhere",
+  "environment": "track by the parking lot, poplars, sunset sky",
+  "characters": [
+   {
+    "desc": "white dappled horse + jockey reading a paper",
+    "position": "centre, hooves at 70%",
+    "action": "trots onto track, rears f1647-1651, bursts into gallop with dust f1652-1662"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MS",
+   "angle": "eye-level",
+   "height": "horse chest",
+   "lens": "normal",
+   "move": "track left with horse, accelerating"
+  },
+  "lighting": "sunset warm, pink sky",
+  "vfx": "red speed scribbles at hooves, dust burst",
+  "transition_out": "whip",
+  "key_frames": [
+   1636,
+   1648,
+   1655
+  ],
+  "recreation": "Anticipation-burst: rear-up hold then explode into speed with drawn speed marks."
+ },
+ {
+  "shot": "s30",
+  "a": 1663,
+  "b": 1681,
+  "t0": 55.433,
+  "t1": 56.067,
+  "narration": "",
+  "environment": "home straight at sunset, grandstand far right",
+  "characters": [
+   {
+    "desc": "horse nine",
+    "position": "left-centre, low",
+    "action": "full gallop away"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MLS",
+   "angle": "low ~10 deg",
+   "height": "knee",
+   "lens": "wide",
+   "move": "whip-pan in f1660-1669, chase from behind-left"
+  },
+  "lighting": "sunset; long shadows",
+  "vfx": "motion blur on whip",
+  "transition_out": "whip",
+  "key_frames": [
+   1666,
+   1676
+  ],
+  "recreation": "Chase angle sells speed between two side tracking shots."
+ },
+ {
+  "shot": "s31",
+  "a": 1682,
+  "b": 1742,
+  "t0": 56.067,
+  "t1": 58.1,
+  "narration": "and steal it by a nose. So while",
+  "environment": "track in front of grandstand, rail in foreground",
+  "characters": [
+   {
+    "desc": "horse nine",
+    "position": "foreground, left-centre",
+    "action": "overtakes the favorite f1700-1725"
+   },
+   {
+    "desc": "favorite + jockey",
+    "position": "behind, right",
+    "action": "loses ground"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MS",
+   "angle": "eye-level",
+   "height": "rider",
+   "lens": "normal",
+   "move": "whip-pan in f1680-1684 then fast parallel tracking with foreground rail streaking"
+  },
+  "lighting": "sunset light on a day set",
+  "vfx": "red speed scribbles, rail motion blur; dissolve out f1737-1748",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1686,
+   1705,
+   1720,
+   1735
+  ],
+  "recreation": "Overtake payoff in one tracking shot; foreground rail gives speed."
+ },
+ {
+  "shot": "s32",
+  "a": 1743,
+  "b": 1856,
+  "t0": 58.1,
+  "t1": 61.9,
+  "narration": "the room is still laughing, the wire starts clicking, and by the time it spells out nine,",
+  "environment": "betting hall at dusk, purple-blue grade (wall #1a1b2f, floor #564164), board letters fill in one by one",
+  "characters": [
+   {
+    "desc": "regulars + skeptic (bowler hat, toothpick, mustard plaid vest #c58235, purple tie)",
+    "position": "centre row, heads at 40%",
+    "action": "laugh f1764-1795, freeze, eyes widen f1837-1856"
+   },
+   {
+    "desc": "chalker on ladder",
+    "position": "top centre",
+    "action": "writes letters N-I-N-E f1806-1856"
+   },
+   {
+    "desc": "the bettor",
+    "position": "centre, seated on bench behind the group, head at 60%",
+    "action": "calm, eyes half-lidded"
+   }
+  ],
+  "object_interaction": "letters appearing on the board",
+  "camera": {
+   "size": "WS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "wide",
+   "move": "static creep ~3%"
+  },
+  "lighting": "dusk interior grade, cool purple",
+  "vfx": "board text reveal",
+  "transition_out": "continuous",
+  "key_frames": [
+   1750,
+   1790,
+   1830,
+   1850
+  ],
+  "recreation": "Payoff set-up: static group wide while information arrives in the set."
+ },
+ {
+  "shot": "s33",
+  "a": 1857,
+  "b": 1921,
+  "t0": 61.9,
+  "t1": 64.067,
+  "narration": "nobody's laughing anymore.",
+  "environment": "same hall",
+  "characters": [
+   {
+    "desc": "regulars",
+    "position": "row",
+    "action": "shocked O-mouths"
+   },
+   {
+    "desc": "the bettor",
+    "position": "centre bench, head at 62% (f1857), then hidden by the pile",
+    "action": "stays calm as cash bundles stream down onto him; buried by f1895"
+   }
+  ],
+  "object_interaction": "money stacks rain onto bench and pile up",
+  "camera": {
+   "size": "WS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "wide",
+   "move": "static creep"
+  },
+  "lighting": "same dusk grade",
+  "vfx": "particle cascade of cash bundles from top f1857-1895 then settles",
+  "transition_out": "continuous",
+  "key_frames": [
+   1858,
+   1875,
+   1895,
+   1915
+  ],
+  "recreation": "Payoff VFX: a vertical particle cascade over a static wide, then a held reaction button."
+ }
+]

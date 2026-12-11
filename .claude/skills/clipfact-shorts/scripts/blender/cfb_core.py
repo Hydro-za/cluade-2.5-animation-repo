@@ -1,0 +1,579 @@
+"""ClipFact Blender core: scene reset, render profiles, painted materials, ink outlines, sky, light rigs, cameras.
+
+Runs inside Blender (blender -b -P ...) or with the bpy module (pip install bpy). Tested on Blender 5.3 with
+Cycles (CPU) and written to EEVEE's 5.x API; every version-sensitive call is wrapped so a missing option degrades
+to a warning instead of a crash.
+"""
+from __future__ import annotations
+
+import math
+import random
+
+import bpy
+from mathutils import Euler, Matrix, Vector
+
+WARN = []
+
+
+def warn(msg):
+    WARN.append(msg)
+    print("[cfb] WARN", msg)
+
+
+def hexrgb(h, a=1.0):
+    h = h.lstrip("#")
+    srgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in srgb]
+    return (*lin, a)
+
+
+# ---------------------------------------------------------------------------------------------------- scene
+def reset_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.unit_settings.system = "METRIC"
+    return sc
+
+
+def set_render(sc, out_cfg: dict, profile: dict, engine: str, frames: tuple[int, int], fps: int):
+    r = sc.render
+    r.resolution_x, r.resolution_y = out_cfg["width"], out_cfg["height"]
+    r.resolution_percentage = max(5, int(round(profile.get("scale", 1.0) * 100)))
+    r.fps = fps
+    sc.frame_start, sc.frame_end = frames
+    r.engine = engine
+    r.film_transparent = False
+    r.use_motion_blur = bool(profile.get("motion_blur", False))
+    if hasattr(r, "motion_blur_shutter"):
+        r.motion_blur_shutter = 0.35                     # cartoon shutter: some smear on whips, crisp holds
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode = "RGB"
+    r.image_settings.compression = 15
+    r.use_overwrite = False                              # resumable: existing frames are skipped
+    r.use_placeholder = True                             # parallel/second runs skip frames in progress
+    if engine == "CYCLES":
+        cy = sc.cycles
+        cy.samples = int(profile.get("cycles_samples", 64))
+        cy.use_adaptive_sampling = True
+        cy.adaptive_threshold = 0.03
+        cy.use_denoising = bool(profile.get("denoise", True))
+        for k, v in (("max_bounces", 4), ("diffuse_bounces", 2), ("glossy_bounces", 1), ("transmission_bounces", 2),
+                     ("transparent_max_bounces", 12), ("volume_bounces", 0)):
+            try:
+                setattr(cy, k, v)
+            except Exception:
+                pass
+        dev = profile.get("_cycles_device", "CPU")
+        cy.device = "GPU" if dev in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI") else "CPU"
+        if cy.device == "GPU":
+            try:
+                prefs = bpy.context.preferences.addons["cycles"].preferences
+                prefs.compute_device_type = dev
+                prefs.get_devices()
+                for d in prefs.devices:
+                    d.use = d.type != "CPU"
+            except Exception as e:
+                warn(f"GPU device setup failed, using CPU: {e}")
+                cy.device = "CPU"
+        if profile.get("tile_size"):
+            cy.tile_size = int(profile["tile_size"])
+    else:
+        ee = sc.eevee
+        for k, v in (("taa_render_samples", int(profile.get("eevee_samples", 32))), ("use_shadows", True),
+                     ("use_raytracing", True), ("shadow_resolution_scale", 1.0)):
+            try:
+                setattr(ee, k, v)
+            except Exception:
+                pass
+    vs = sc.view_settings
+    try:
+        # PBR Neutral keeps albedo white ~white (AgX greys near-white heads to luma ~200) and still rolls off highlights
+        vs.view_transform = "Khronos PBR Neutral"
+        vs.look = "None"
+    except Exception:
+        try:
+            vs.view_transform = "AgX"
+            vs.look = "AgX - Punchy"
+        except Exception:
+            warn("PBR Neutral / AgX not available; using default view transform")
+    vs.exposure, vs.gamma = 0.0, 1.0
+    if profile.get("ink") in ("freestyle", "both"):
+        enable_freestyle(sc, out_cfg["height"] * profile.get("scale", 1.0))
+
+
+def enable_freestyle(sc, out_h):
+    """Line-art pass: silhouettes + creases + material borders, width scaled to output height."""
+    sc.render.use_freestyle = True
+    sc.render.line_thickness_mode = "ABSOLUTE"
+    sc.render.line_thickness = max(1.0, 2.6 * out_h / 1920)
+    vl = sc.view_layers[0]
+    vl.use_freestyle = True
+    fs = vl.freestyle_settings
+    ls = fs.linesets[0] if fs.linesets else fs.linesets.new("ink")
+    ls.select_by_visibility = True
+    ls.select_silhouette = ls.select_border = ls.select_crease = True
+    ls.select_by_collection = True
+    col = bpy.data.collections.get("INK") or bpy.data.collections.new("INK")
+    ls.collection = col
+    lst = ls.linestyle
+    lst.color = (0.02, 0.016, 0.02)
+    lst.thickness = 1.0
+
+
+# ---------------------------------------------------------------------------------------------------- objects
+def link(obj, coll_name="WORLD"):
+    sc = bpy.context.scene
+    coll = bpy.data.collections.get(coll_name)
+    if coll is None:
+        coll = bpy.data.collections.new(coll_name)
+        sc.collection.children.link(coll)
+    coll.objects.link(obj)
+    if coll_name in ("WORLD", "PROPS"):
+        ink = bpy.data.collections.get("INK") or bpy.data.collections.new("INK")
+        if obj.name not in ink.objects:
+            ink.objects.link(obj)                        # Freestyle draws only collection INK
+    return obj
+
+
+def mesh_object(name, verts, faces, coll="WORLD"):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    return link(ob, coll)
+
+
+def box(name, size, loc, mat=None, rot=(0, 0, 0), bevel=0.0, coll="WORLD", ink=True):
+    """Axis box, base at loc z (not centred), optional bevel so silhouettes catch a highlight."""
+    sx, sy, sz = size[0] / 2, size[1] / 2, size[2]
+    v = [(-sx, -sy, 0), (sx, -sy, 0), (sx, sy, 0), (-sx, sy, 0), (-sx, -sy, sz), (sx, -sy, sz), (sx, sy, sz), (-sx, sy, sz)]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    ob = mesh_object(name, v, f, coll)
+    ob.location = loc
+    ob.rotation_euler = rot
+    if bevel > 0:
+        m = ob.modifiers.new("bevel", "BEVEL")
+        m.width, m.segments, m.limit_method = bevel, 2, "ANGLE"
+    if mat:
+        ob.data.materials.append(mat)
+    if ink:
+        add_ink(ob)
+    return ob
+
+
+def prim(kind, name, loc, scale=(1, 1, 1), mat=None, rot=(0, 0, 0), coll="WORLD", ink=True, **kw):
+    fn = {"cyl": bpy.ops.mesh.primitive_cylinder_add, "sphere": bpy.ops.mesh.primitive_uv_sphere_add,
+          "ico": bpy.ops.mesh.primitive_ico_sphere_add, "cone": bpy.ops.mesh.primitive_cone_add,
+          "plane": bpy.ops.mesh.primitive_plane_add, "torus": bpy.ops.mesh.primitive_torus_add}[kind]
+    fn(location=loc, rotation=rot, **kw)
+    ob = bpy.context.active_object
+    ob.name = name
+    ob.scale = scale
+    for c in list(ob.users_collection):
+        c.objects.unlink(ob)
+    link(ob, coll)
+    if mat:
+        ob.data.materials.append(mat)
+    if kind in ("sphere", "ico", "cyl", "cone", "torus"):
+        for p in ob.data.polygons:
+            p.use_smooth = kind != "cyl" or kw.get("vertices", 32) > 12
+    if ink:
+        add_ink(ob)
+    return ob
+
+
+# ---------------------------------------------------------------------------------------------------- materials
+_ATMOS = {"color": (0.7, 0.8, 0.95), "start": 25.0, "end": 260.0, "max": 0.85}
+
+
+def set_atmosphere(color_hex, start, end, max_amt=0.85):
+    _ATMOS.update(color=hexrgb(color_hex)[:3], start=start, end=end, max=max_amt)
+    g = bpy.data.node_groups.get("CF_Atmos")
+    if g:
+        g.nodes["fogcol"].outputs[0].default_value = (*_ATMOS["color"], 1)
+        g.nodes["range"].inputs["From Min"].default_value = start
+        g.nodes["range"].inputs["From Max"].default_value = end
+        g.nodes["range"].inputs["To Max"].default_value = max_amt
+
+
+def atmos_group():
+    """Aerial perspective as a shader group: Shader in -> mixed toward fog emission by camera distance.
+    Engine-agnostic (Cycles + EEVEE) and far cheaper than a volume."""
+    g = bpy.data.node_groups.get("CF_Atmos")
+    if g:
+        return g
+    g = bpy.data.node_groups.new("CF_Atmos", "ShaderNodeTree")
+    g.interface.new_socket("Shader", in_out="INPUT", socket_type="NodeSocketShader")
+    g.interface.new_socket("Shader", in_out="OUTPUT", socket_type="NodeSocketShader")
+    n, l = g.nodes, g.links
+    gi, go = n.new("NodeGroupInput"), n.new("NodeGroupOutput")
+    cam = n.new("ShaderNodeCameraData")
+    rng = n.new("ShaderNodeMapRange"); rng.name = "range"
+    rng.inputs["From Min"].default_value = _ATMOS["start"]
+    rng.inputs["From Max"].default_value = _ATMOS["end"]
+    rng.inputs["To Min"].default_value = 0.0
+    rng.inputs["To Max"].default_value = _ATMOS["max"]
+    rng.clamp = True
+    em = n.new("ShaderNodeEmission")
+    col = n.new("ShaderNodeRGB"); col.name = "fogcol"
+    col.outputs[0].default_value = (*_ATMOS["color"], 1)
+    mix = n.new("ShaderNodeMixShader")
+    l.new(cam.outputs["View Distance"], rng.inputs["Value"])
+    l.new(col.outputs[0], em.inputs["Color"])
+    l.new(rng.outputs[0], mix.inputs[0])
+    l.new(gi.outputs[0], mix.inputs[1])
+    l.new(em.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], go.inputs[0])
+    return g
+
+
+def _finish(mat, shader_out, nodes, links):
+    out = nodes.get("Material Output") or nodes.new("ShaderNodeOutputMaterial")
+    grp = nodes.new("ShaderNodeGroup"); grp.node_tree = atmos_group()
+    links.new(shader_out, grp.inputs[0])
+    links.new(grp.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def new_mat(name):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m, None, None
+    m = bpy.data.materials.new(name)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        if nd.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(nd)
+    return m, nt.nodes, nt.links
+
+
+def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=None, color2=None, emit=0.0):
+    """Hand-painted stylised surface: low-frequency colour wobble, brush-stroke noise, crease/grime darkening (AO),
+    optional brick/plank/cobble pattern. Never a flat plastic colour."""
+    m, n, l = new_mat(name)
+    if n is None:
+        return m
+    tc = n.new("ShaderNodeTexCoord")
+    noise = n.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 3.0
+    l.new(tc.outputs["Object"], noise.inputs["Vector"])
+    ramp = n.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 0.3, 0.7
+    ramp.inputs["To Min"].default_value, ramp.inputs["To Max"].default_value = 1 - var, 1 + var
+    l.new(noise.outputs["Fac"], ramp.inputs["Value"])
+    base = n.new("ShaderNodeRGB"); base.outputs[0].default_value = hexrgb(color)
+    mul = n.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1.0
+    l.new(base.outputs[0], mul.inputs["A"])
+    val2rgb = n.new("ShaderNodeCombineColor")
+    for i in range(3):
+        l.new(ramp.outputs[0], val2rgb.inputs[i])
+    l.new(val2rgb.outputs[0], mul.inputs["B"])
+    col_out = mul.outputs["Result"]
+    if pattern:
+        col_out = _pattern(n, l, tc, pattern, col_out, hexrgb(color2 or "#2a2024"))
+    if grime > 0:
+        ao = n.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.35
+        g2 = n.new("ShaderNodeMix"); g2.data_type = "RGBA"; g2.blend_type = "MULTIPLY"
+        mr = n.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.0, 1.0
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = grime, 0.0
+        l.new(ao.outputs["AO"], mr.inputs["Value"])
+        l.new(mr.outputs[0], g2.inputs["Factor"])
+        l.new(col_out, g2.inputs["A"])
+        g2.inputs["B"].default_value = (0.25, 0.2, 0.28, 1)        # shadows go violet, never brown
+        col_out = g2.outputs["Result"]
+    bsdf = n.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    l.new(col_out, bsdf.inputs["Base Color"])
+    if emit > 0:
+        l.new(col_out, bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = emit
+    return _finish(m, bsdf.outputs[0], n, l)
+
+
+def _pattern(n, l, tc, pattern, col_in, seam_col):
+    """Brick, plank, cobble or shingle seams painted in as dark tints (no real geometry, no UVs needed)."""
+    kind, sc = (pattern.split(":") + ["1"])[:2]
+    sc = float(sc)
+    mapping = n.new("ShaderNodeMapping")
+    l.new(tc.outputs["Object"], mapping.inputs["Vector"])
+    mix = n.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    l.new(col_in, mix.inputs["A"])
+    mix.inputs["B"].default_value = seam_col
+    if kind == "brick":
+        b = n.new("ShaderNodeTexBrick")
+        b.inputs["Scale"].default_value = 4.0 * sc
+        b.inputs["Mortar Size"].default_value = 0.018
+        b.inputs["Color1"].default_value = (1, 1, 1, 1); b.inputs["Color2"].default_value = (0.86, 0.86, 0.86, 1)
+        b.inputs["Mortar"].default_value = (0, 0, 0, 1)
+        # project on x+y so both wall orientations get bricks
+        sep = n.new("ShaderNodeSeparateXYZ"); comb = n.new("ShaderNodeCombineXYZ"); add = n.new("ShaderNodeMath")
+        l.new(mapping.outputs[0], sep.inputs[0]); l.new(sep.outputs["X"], add.inputs[0]); l.new(sep.outputs["Y"], add.inputs[1])
+        l.new(add.outputs[0], comb.inputs["X"]); l.new(sep.outputs["Z"], comb.inputs["Y"])
+        l.new(comb.outputs[0], b.inputs["Vector"])
+        inv = n.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+        l.new(b.outputs["Fac"], inv.inputs[1])
+        mulc = n.new("ShaderNodeMix"); mulc.data_type = "RGBA"; mulc.blend_type = "MULTIPLY"; mulc.inputs["Factor"].default_value = 1
+        l.new(col_in, mulc.inputs["A"]); l.new(b.outputs["Color"], mulc.inputs["B"])
+        l.new(mulc.outputs["Result"], mix.inputs["A"])
+        l.new(b.outputs["Fac"], mix.inputs["Factor"])
+        return mix.outputs["Result"]
+    vor = n.new("ShaderNodeTexVoronoi")
+    vor.feature = "DISTANCE_TO_EDGE"
+    vor.inputs["Scale"].default_value = {"cobble": 2.2, "plank": 1.0, "shingle": 3.0, "tile": 1.6}.get(kind, 2.0) * sc
+    if kind in ("plank", "shingle"):
+        mapping.inputs["Scale"].default_value = (0.25, 3.0, 1.0) if kind == "plank" else (1.0, 1.0, 2.2)
+    l.new(mapping.outputs[0], vor.inputs["Vector"])
+    edge = n.new("ShaderNodeMapRange")
+    edge.inputs["From Min"].default_value, edge.inputs["From Max"].default_value = 0.0, 0.06
+    edge.inputs["To Min"].default_value, edge.inputs["To Max"].default_value = 0.85, 0.0
+    l.new(vor.outputs["Distance"], edge.inputs["Value"])
+    l.new(edge.outputs[0], mix.inputs["Factor"])
+    return mix.outputs["Result"]
+
+
+def mat_emit(name, color, strength=3.0):
+    m, n, l = new_mat(name)
+    if n is None:
+        return m
+    e = n.new("ShaderNodeEmission")
+    e.inputs["Color"].default_value = hexrgb(color); e.inputs["Strength"].default_value = strength
+    return _finish(m, e.outputs[0], n, l)
+
+
+def mat_glass(name, tint="#9cc7e0"):
+    m, n, l = new_mat(name)
+    if n is None:
+        return m
+    b = n.new("ShaderNodeBsdfPrincipled")
+    b.inputs["Base Color"].default_value = hexrgb(tint)
+    b.inputs["Roughness"].default_value = 0.08
+    b.inputs["Specular IOR Level"].default_value = 0.8
+    return _finish(m, b.outputs[0], n, l)
+
+
+def mat_ink():
+    """Inverted-hull outline: shows only the hull's back faces (the rim around a silhouette)."""
+    m = bpy.data.materials.get("CF_Ink")
+    if m:
+        return m
+    m, n, l = new_mat("CF_Ink")
+    geo = n.new("ShaderNodeNewGeometry")
+    tr = n.new("ShaderNodeBsdfTransparent")
+    em = n.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (0.006, 0.005, 0.007, 1); em.inputs["Strength"].default_value = 1
+    mix = n.new("ShaderNodeMixShader")
+    l.new(geo.outputs["Backfacing"], mix.inputs[0])
+    l.new(em.outputs[0], mix.inputs[1])        # hull faces whose flipped normal faces the camera = the rim -> ink
+    l.new(tr.outputs[0], mix.inputs[2])        # the hull's outer skin (seen from behind) -> invisible
+    out = n.get("Material Output") or n.new("ShaderNodeOutputMaterial")
+    l.new(mix.outputs[0], out.inputs["Surface"])
+    try:
+        m.use_backface_culling = True
+        m.surface_render_method = "DITHERED"
+    except Exception:
+        pass
+    return m
+
+
+INK_WIDTH = 0.022
+INK = {"mode": "none"}        # none | hull | freestyle | both  (set from the render profile / environment spec)
+
+
+def add_ink(ob, width=None):
+    """Inverted-hull ink: constant world width, so lines thin naturally with distance (5 px near -> 3 px far).
+    OFF by default: 3 of the 5 reference videos have no ink on 3D sets (painted look); turn on per set style."""
+    if ob.type != "MESH" or INK["mode"] not in ("hull", "both"):
+        return
+    if not any(mm and mm.name == "CF_Ink" for mm in ob.data.materials):
+        ob.data.materials.append(mat_ink())
+    idx = [i for i, mm in enumerate(ob.data.materials) if mm and mm.name == "CF_Ink"][0]
+    s = ob.modifiers.new("ink", "SOLIDIFY")
+    s.thickness = (width or INK_WIDTH) / max(1e-4, min(ob.scale))
+    s.offset = 1.0
+    s.use_flip_normals = False                 # verified in a Cycles test render: True turns the whole hull black
+    s.use_rim = False
+    s.material_offset = idx
+    s.use_quality_normals = True
+
+
+# ---------------------------------------------------------------------------------------------------- sky + light
+LIGHTS = {
+    # sun_el = elevation deg, sun_az_rel = azimuth relative to the camera's view direction (deg, + = from the right)
+    # tint = colour of the scene light on 2D cards (their emission floor), so characters sit IN the light
+    "day":    dict(sky_top="#3e7df1", sky_hor="#eee6df", sun="#fff1dc", sun_str=4.2, sun_el=48, sun_az_rel=-55,
+                   fill="#9db8ff", fill_str=1.5, rim_str=0.0, fog="#dfe3ea", fog_start=30, fog_end=320, world_str=1.0,
+                   tint="#fff6ee"),
+    "golden": dict(sky_top="#ffb877", sky_hor="#ffd59a", sun="#ffb36b", sun_str=4.8, sun_el=7, sun_az_rel=155,
+                   fill="#5b4fb0", fill_str=0.5, rim_str=2.0, fog="#ffcf98", fog_start=20, fog_end=260, world_str=0.75,
+                   tint="#ffd9b0"),
+    "night":  dict(sky_top="#0b1430", sky_hor="#24365e", sun="#9fb4ff", sun_str=0.7, sun_el=40, sun_az_rel=-30,
+                   fill="#3b4c8f", fill_str=0.6, rim_str=0.8, fog="#1d2b4f", fog_start=15, fog_end=180, world_str=0.6,
+                   tint="#9aa6e0"),
+    "interior": dict(sky_top="#d8c9b0", sky_hor="#f4e6cc", sun="#ffd9a8", sun_str=3.0, sun_el=35, sun_az_rel=-70,
+                     fill="#a9b6ff", fill_str=0.5, rim_str=0.6, fog="#f4e6cc", fog_start=60, fog_end=400, world_str=0.5,
+                     tint="#ffe9cf"),
+}
+CARD_TINT = {"rgb": (1.0, 1.0, 1.0)}        # set by sky(); read by cfb_char.card_material
+CARD_EMIT = 1.0                            # emission floor x albedo: near-white faces read 240+ under PBR Neutral
+
+
+def sky(preset: str):
+    L = LIGHTS[preset]
+    w = bpy.data.worlds.new("CF_Sky")
+    bpy.context.scene.world = w
+    try:
+        w.use_nodes = True
+    except Exception:
+        pass
+    n, l = w.node_tree.nodes, w.node_tree.links
+    for nd in list(n):
+        n.remove(nd)
+    tc = n.new("ShaderNodeTexCoord")
+    sep = n.new("ShaderNodeSeparateXYZ")
+    l.new(tc.outputs["Generated"], sep.inputs[0])
+    rmp = n.new("ShaderNodeValToRGB")
+    rmp.color_ramp.elements[0].position, rmp.color_ramp.elements[0].color = 0.0, hexrgb(L["sky_hor"])
+    rmp.color_ramp.elements[1].position, rmp.color_ramp.elements[1].color = 0.45, hexrgb(L["sky_top"])
+    l.new(sep.outputs["Z"], rmp.inputs["Fac"])
+    bg = n.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = L["world_str"]
+    l.new(rmp.outputs["Color"], bg.inputs["Color"])
+    out = n.new("ShaderNodeOutputWorld")
+    l.new(bg.outputs[0], out.inputs["Surface"])
+    set_atmosphere(L["fog"], L["fog_start"], L["fog_end"])
+    CARD_TINT["rgb"] = hexrgb(L["tint"])[:3]
+    return w
+
+
+def light_rig(preset: str, cam_yaw_deg: float, target=(0, 0, 1.0)):
+    """Key sun (camera-relative so every shot is lit from a flattering side), cool fill opposite, optional rim."""
+    L = LIGHTS[preset]
+    objs = []
+    az = math.radians(cam_yaw_deg + L["sun_az_rel"])
+    el = math.radians(L["sun_el"])
+    sun = bpy.data.lights.new("CF_Key", "SUN")
+    sun.energy, sun.color, sun.angle = L["sun_str"], hexrgb(L["sun"])[:3], math.radians(2.5)
+    o = bpy.data.objects.new("CF_Key", sun)
+    d = Vector((math.cos(el) * math.sin(az), -math.cos(el) * math.cos(az), math.sin(el)))   # direction TO the sun
+    o.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    objs.append(link(o, "LIGHTS"))
+    fill = bpy.data.lights.new("CF_Fill", "SUN")
+    fill.energy, fill.color, fill.angle = L["fill_str"], hexrgb(L["fill"])[:3], math.radians(30)
+    fo = bpy.data.objects.new("CF_Fill", fill)
+    fd = Vector((-d.x, -d.y, 0.6)).normalized()
+    fo.rotation_euler = fd.to_track_quat("Z", "Y").to_euler()
+    fill.use_shadow = False
+    objs.append(link(fo, "LIGHTS"))
+    if L["rim_str"] > 0:
+        rim = bpy.data.lights.new("CF_Rim", "SUN")
+        rim.energy, rim.color, rim.angle = L["rim_str"], hexrgb(L["sun"])[:3], math.radians(5)
+        rim.use_shadow = False
+        ro = bpy.data.objects.new("CF_Rim", rim)
+        rd = Vector((-math.sin(math.radians(cam_yaw_deg)), math.cos(math.radians(cam_yaw_deg)), 0.35)).normalized()
+        ro.rotation_euler = rd.to_track_quat("Z", "Y").to_euler()
+        objs.append(link(ro, "LIGHTS"))
+    return objs
+
+
+def point_light(name, loc, color, power, radius=0.25):
+    pl = bpy.data.lights.new(name, "POINT")
+    pl.energy, pl.color, pl.shadow_soft_size = power, hexrgb(color)[:3], radius
+    o = bpy.data.objects.new(name, pl)
+    o.location = loc
+    return link(o, "LIGHTS")
+
+
+# ---------------------------------------------------------------------------------------------------- camera
+def smoother(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * t * (t * (t * 6 - 15) + 10)
+
+
+def ease_out(t, p=3.0):
+    t = min(1.0, max(0.0, t))
+    return 1 - (1 - t) ** p
+
+
+def look_rot(pos, look, roll_deg=0.0):
+    d = (Vector(look) - Vector(pos)).normalized()
+    q = d.to_track_quat("-Z", "Y")
+    e = q.to_euler()
+    if roll_deg:
+        e = (q @ Euler((0, 0, math.radians(roll_deg))).to_quaternion()).to_euler()
+    return e
+
+
+def camera(name="CF_Cam", lens=35.0, sensor=36.0):
+    cd = bpy.data.cameras.new(name)
+    cd.lens, cd.sensor_fit, cd.sensor_width, cd.sensor_height = lens, "VERTICAL", sensor, sensor   # vertical fit: lens behaves the same in 9:16
+    cd.clip_start, cd.clip_end = 0.05, 2000
+    ob = bpy.data.objects.new(name, cd)
+    link(ob, "CAMERA")
+    bpy.context.scene.camera = ob
+    return ob
+
+
+def bake_camera(cam, keys: list, frames: tuple[int, int], creep=0.0025, kicks=(), dof=None, ease="smoother"):
+    """keys: [{f, pos, look, lens?, roll?}] in shot-local frames. Between keys: smootherstep (or ease-out burst).
+    Every hold creeps a slow push-in (no dead-static frames); kicks = [(frame, strength)] flip-shakes over 7 frames."""
+    f0, f1 = frames
+    keys = sorted(keys, key=lambda k: k["f"])
+    cd = cam.data
+    for f in range(f0, f1 + 1):
+        lf = f - f0
+        a = keys[0]
+        b = keys[-1]
+        for i in range(len(keys) - 1):
+            if keys[i]["f"] <= lf <= keys[i + 1]["f"]:
+                a, b = keys[i], keys[i + 1]
+                break
+        if lf <= keys[0]["f"]:
+            a = b = keys[0]
+        span = max(1, b["f"] - a["f"])
+        t = (lf - a["f"]) / span if a is not b else 0.0
+        t = ease_out(t) if ease == "burst" else smoother(t)
+        pa, pb = Vector(a["pos"]), Vector(b["pos"])
+        la, lb = Vector(a["look"]), Vector(b["look"])
+        pos, look = pa.lerp(pb, t), la.lerp(lb, t)
+        lens = a.get("lens", 35) + (b.get("lens", a.get("lens", 35)) - a.get("lens", 35)) * t
+        roll = a.get("roll", 0) + (b.get("roll", a.get("roll", 0)) - a.get("roll", 0)) * t
+        # creep: dolly gently toward the look point the whole shot (reads as life, never as a move)
+        pos = pos.lerp(look, min(0.5, creep * lf))
+        for kf, ks in kicks:
+            k = lf - kf
+            if 0 <= k < 7:
+                amp = ks * (1 - k / 7) * (1 if k % 2 == 0 else -1)
+                pos = pos + Vector((amp * 0.04, 0, amp * 0.03))
+                roll += amp * 1.2
+        cam.location = pos
+        cam.rotation_euler = look_rot(pos, look, roll)
+        cd.lens = lens
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_euler", frame=f)
+        cd.keyframe_insert("lens", frame=f)
+        if dof:
+            dist = (look - pos).length if dof.get("focus") is None else (Vector(dof["focus"]) - pos).length
+            cd.dof.use_dof = True
+            cd.dof.focus_distance = dist
+            cd.dof.aperture_fstop = dof.get("fstop", 2.8)
+            cd.dof.keyframe_insert("focus_distance", frame=f)
+    try:
+        for fc in cam.animation_data.action.fcurves:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+    except Exception:
+        pass                                              # 5.x layered actions: per-frame keys make this moot
+
+
+# ---------------------------------------------------------------------------------------------------- utils
+def seeded(seed):
+    return random.Random(seed)
+
+
+def save_blend(path):
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)

@@ -1,0 +1,267 @@
+"""ClipFact environment kits: modular, seeded, art-directed sets built for the camera.
+
+Kits:  town_street  - cobbled street, two rows of varied painted houses, props, trees, hills
+       interior     - lived-in room: plank floor, papered walls, window light, furniture, set dressing
+Props: lamp, tree, barrel, crate, bench, sign, flowerpot, fence, cart, table, chair, bookshelf, rug, frame
+
+Conventions: metres, Z up. Street runs along X; the road is centred on y=0; the "far" house row faces -Y (toward a
+camera that looks +Y). Characters stand on the pavement (y ~ +3.2) or the road. Every kit returns a dict of named
+anchor points ("marks") so the storyboard can place characters and cameras by name instead of raw numbers.
+"""
+from __future__ import annotations
+
+import math
+
+import bpy
+from mathutils import Vector
+
+import cfb_core as C
+
+PALETTES = {
+    # wall, trim, roof, door, accent: muted, warm, readable at phone size (see visual-style-guide.md)
+    "storybook": [("#c97d5d", "#f1e3c8", "#8f3b2e", "#3f6b5c", "#e9b44c"),
+                  ("#e8d3a9", "#fff4de", "#5b4a6e", "#a8443a", "#6aa0b8"),
+                  ("#d8a15a", "#f6ead2", "#7a3c33", "#33506e", "#e07a5f"),
+                  ("#9fb7a2", "#f3efe2", "#6b4a3a", "#b5523b", "#f2c14e"),
+                  ("#c9a3b5", "#f7ecef", "#4e4466", "#3d6b6b", "#f0b65f"),
+                  ("#b9644b", "#efe0c4", "#3e3a4d", "#2f5d50", "#e8c26a")],
+}
+
+
+def M(name, color, **kw):
+    return C.mat_paint(name, color, **kw)
+
+
+# ------------------------------------------------------------------------------------------------ building blocks
+def gable_roof(name, x, y, z, w, d, h, mat, overhang=0.35):
+    """Prism roof along X sitting on top of a w x d footprint centred at (x, y)."""
+    W, D = w / 2 + overhang, d / 2 + overhang
+    v = [(-W, -D, 0), (W, -D, 0), (W, D, 0), (-W, D, 0), (-W, 0, h), (W, 0, h)]
+    f = [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5), (0, 3, 2, 1)]
+    ob = C.mesh_object(name, v, f)
+    ob.location = (x, y, z)
+    ob.data.materials.append(mat)
+    sol = ob.modifiers.new("thick", "SOLIDIFY"); sol.thickness = 0.12
+    C.add_ink(ob)
+    return ob
+
+
+def window(name, x, y, z, w, h, facing, trim, glass, lit=False, shutters=None, rng=None):
+    """Recessed window: frame, glass pane (warm emissive when lit), sill, optional shutters."""
+    fy = -facing                                       # outward normal y
+    parts = [C.box(f"{name}_frame", (w + 0.16, 0.12, h + 0.16), (x, y + fy * 0.04, z - 0.08), trim, bevel=0.015)]
+    gl = C.mat_emit("CF_WinLit", "#ffcf7a", 2.2) if lit else glass
+    parts.append(C.box(f"{name}_glass", (w, 0.06, h), (x, y + fy * 0.09, z), gl, ink=False))
+    parts.append(C.box(f"{name}_mull", (0.05, 0.05, h), (x, y + fy * 0.12, z), trim, ink=False))
+    parts.append(C.box(f"{name}_mullh", (w, 0.05, 0.05), (x, y + fy * 0.12, z + h * 0.55), trim, ink=False))
+    parts.append(C.box(f"{name}_sill", (w + 0.3, 0.22, 0.07), (x, y + fy * 0.1, z - 0.16), trim, bevel=0.01))
+    if shutters:
+        for sx in (-1, 1):
+            parts.append(C.box(f"{name}_sh{sx}", (w * 0.5, 0.05, h + 0.05), (x + sx * (w * 0.75 + 0.1), y + fy * 0.08, z - 0.02),
+                               shutters, bevel=0.01))
+    return parts
+
+
+def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
+    """A painted townhouse. facing=+1: front faces -Y (far row). Returns the objects."""
+    wall_c, trim_c, roof_c, door_c, acc_c = pal
+    style = rng.choice(["plaster", "brick", "plaster", "timber"])
+    wall = M(f"CF_Wall_{name}", wall_c, var=0.08, scale=1.2, grime=0.35,
+             pattern="brick:1" if style == "brick" else None, color2="#5a3a34")
+    trim = M(f"CF_Trim_{name}", trim_c, var=0.05, grime=0.2)
+    roof = M(f"CF_Roof_{name}", roof_c, var=0.12, pattern="shingle:1", color2="#2a1e22", grime=0.3)
+    door = M(f"CF_Door_{name}", door_c, var=0.1, pattern="plank:1", color2="#22181c")
+    glass = C.mat_glass("CF_Glass", "#5c7f9e")
+    yc = y_front + facing * d / 2
+    objs = [C.box(f"{name}_body", (w, d, h), (x, yc, 0), wall, bevel=0.04)]
+    objs.append(C.box(f"{name}_plinth", (w + 0.08, d + 0.08, 0.55), (x, yc, 0), M("CF_Stone", "#8d8378", var=0.12, pattern="cobble:2", color2="#4c4640"), bevel=0.02))
+    objs.append(C.box(f"{name}_cornice", (w + 0.3, d + 0.3, 0.28), (x, yc, h - 0.1), trim, bevel=0.03))
+    roof_h = rng.uniform(1.3, 2.2)
+    objs.append(gable_roof(f"{name}_roof", x, yc, h + 0.15, w, d, roof_h, roof))
+    if rng.random() < 0.8:
+        cx = x + rng.uniform(-w * 0.3, w * 0.3)
+        objs.append(C.box(f"{name}_chim", (0.55, 0.55, roof_h + 0.9), (cx, yc + facing * d * 0.15, h), M("CF_ChimBrick", "#9a5444", pattern="brick:2", color2="#4a2c28"), bevel=0.02))
+        objs.append(C.box(f"{name}_chimcap", (0.7, 0.7, 0.12), (cx, yc + facing * d * 0.15, h + roof_h + 0.9), trim))
+    if style == "timber":
+        beam = M("CF_Beam", "#4a3328", var=0.1)
+        for bx in (-w / 2 + 0.15, w / 2 - 0.15, 0):
+            objs.append(C.box(f"{name}_beam{bx:.1f}", (0.16, 0.1, h - 0.7), (x + bx, y_front - facing * 0.03, 0.6), beam, ink=False))
+        objs.append(C.box(f"{name}_beamh", (w, 0.1, 0.16), (x, y_front - facing * 0.03, h * 0.48), beam, ink=False))
+    floors = max(1, int((h - 0.6) / 2.7))
+    cols = max(1, int(w / 1.7))
+    shut = M(f"CF_Shut_{name}", acc_c, var=0.1, pattern="plank:2", color2="#2a2024") if rng.random() < 0.5 else None
+    door_col = rng.randrange(cols)
+    for fl in range(floors):
+        for c in range(cols):
+            wx = x - w / 2 + (c + 0.5) * w / cols
+            wz = 0.95 + fl * 2.7 + (0.35 if fl else 0)
+            if fl == 0 and c == door_col:
+                objs.append(C.box(f"{name}_doorframe", (1.25, 0.14, 2.35), (wx, y_front - facing * 0.05, 0.2), trim, bevel=0.02))
+                objs.append(C.box(f"{name}_door", (1.0, 0.12, 2.15), (wx, y_front - facing * 0.09, 0.2), door, bevel=0.01))
+                objs.append(C.box(f"{name}_step", (1.5, 0.6, 0.2), (wx, y_front - facing * 0.3, 0), M("CF_Stone", "#8d8378"), bevel=0.02))
+                objs.append(C.prim("sphere", f"{name}_knob", (wx + 0.35, y_front - facing * 0.18, 1.2), (0.05, 0.05, 0.05), M("CF_Brass", "#d8a640", rough=0.35), ink=False))
+                continue
+            lit = night and rng.random() < 0.6
+            objs += window(f"{name}_w{fl}{c}", wx, y_front - facing * 0.02, wz + 0.2, 0.85, 1.25, facing, trim, glass, lit, shut, rng)
+    if rng.random() < 0.6:                              # shop awning / sign on some ground floors
+        aw = M(f"CF_Awn_{name}", acc_c, var=0.06, pattern="plank:3", color2=trim_c)
+        a = C.box(f"{name}_awning", (w * 0.8, 1.1, 0.08), (x, y_front - facing * 0.55, 2.7), aw, rot=(math.radians(-18 * facing), 0, 0))
+        objs.append(a)
+    for o in objs:
+        o["cf_kind"] = "building"
+    return objs
+
+
+# ------------------------------------------------------------------------------------------------ props
+def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
+    x, y, z = loc
+    out = []
+    P = lambda *a, **k: out.append(C.prim(*a, **k)) or out[-1]
+    B = lambda *a, **k: out.append(C.box(*a, **k)) or out[-1]
+    iron = M("CF_Iron", "#2f3140", var=0.06, rough=0.5)
+    wood = M("CF_Wood", "#9a6a43", var=0.12, pattern="plank:1", color2="#3c2a20")
+    if kind == "lamp":
+        P("cyl", "lamp_pole", (x, y, 1.6 * scale), (0.07, 0.07, 1.6 * scale), iron, vertices=12)
+        B("lamp_base", (0.3, 0.3, 0.35), (x, y, 0), iron)
+        lantern = C.mat_emit("CF_LampGlow", "#ffd08a", 6.0 if night else 1.2)
+        B("lamp_glass", (0.32, 0.32, 0.45), (x, y, 3.2 * scale), lantern, ink=False)
+        B("lamp_cap", (0.46, 0.46, 0.12), (x, y, 3.65 * scale), iron)
+        if night:
+            C.point_light("lamp_light", (x, y, 3.3 * scale), "#ffc77a", 220)
+    elif kind == "tree":
+        P("cyl", "tree_trunk", (x, y, 1.3 * scale), (0.18 * scale, 0.18 * scale, 1.3 * scale), M("CF_Bark", "#6b4a35", var=0.15), vertices=10)
+        leaf = M(f"CF_Leaf{int(x*10)%3}", ["#5f9a4a", "#6fa852", "#4f8a48"][int(abs(x) * 10) % 3], var=0.18, scale=4, grime=0.45)
+        r = rng or C.seeded(int(x * 100))
+        for i in range(4):
+            P("ico", "tree_crown", (x + r.uniform(-0.6, 0.6) * scale, y + r.uniform(-0.5, 0.5) * scale, (2.9 + r.uniform(-0.2, 0.9)) * scale),
+              (r.uniform(0.9, 1.3) * scale,) * 3, leaf, subdivisions=2)
+    elif kind == "barrel":
+        P("cyl", "barrel", (x, y, 0.45 * scale), (0.32 * scale, 0.32 * scale, 0.45 * scale), M("CF_BarrelWood", "#8a5a36", pattern="plank:4", color2="#3a2618"), vertices=16)
+        for hz in (0.18, 0.72):
+            P("cyl", "barrel_band", (x, y, hz * scale), (0.335 * scale, 0.335 * scale, 0.03 * scale), iron, vertices=16, ink=False)
+    elif kind == "crate":
+        B("crate", (0.7 * scale, 0.7 * scale, 0.6 * scale), (x, y, z), wood, rot=(0, 0, rot_z), bevel=0.02)
+    elif kind == "bench":
+        B("bench_seat", (1.8, 0.45, 0.08), (x, y, 0.45), wood, rot=(0, 0, rot_z), bevel=0.01)
+        B("bench_back", (1.8, 0.06, 0.4), (x + math.sin(rot_z) * 0.2, y + math.cos(rot_z) * 0.2, 0.6), wood, rot=(0, 0, rot_z), bevel=0.01)
+        for sx in (-0.75, 0.75):
+            B("bench_leg", (0.08, 0.4, 0.45), (x + sx * math.cos(rot_z), y - sx * math.sin(rot_z), 0), iron, rot=(0, 0, rot_z))
+    elif kind == "sign":
+        B("sign_post", (0.1, 0.1, 2.4), (x, y, 0), wood)
+        B("sign_board", (1.2, 0.08, 0.6), (x, y - 0.06, 1.7), M("CF_SignBoard", "#e9d7ae", var=0.06), bevel=0.02)
+    elif kind == "flowerpot":
+        P("cyl", "pot", (x, y, 0.22), (0.24, 0.24, 0.22), M("CF_Terracotta", "#b8613f"), vertices=14)
+        bloom = M("CF_Bloom" + str(int(abs(x * 7)) % 3), ["#e05a6a", "#f2c14e", "#b06ad0"][int(abs(x * 7)) % 3], var=0.2, scale=8)
+        P("ico", "pot_flowers", (x, y, 0.55), (0.3, 0.3, 0.22), bloom, subdivisions=2)
+    elif kind == "fence":
+        for i in range(6):
+            B("fence_post", (0.1, 0.1, 1.0), (x + i * 0.45, y, 0), M("CF_Fence", "#efe6d2", var=0.05))
+        B("fence_rail", (2.6, 0.06, 0.1), (x + 1.12, y, 0.75), M("CF_Fence", "#efe6d2"))
+    elif kind == "cart":
+        B("cart_bed", (1.8, 1.0, 0.25), (x, y, 0.55), wood, bevel=0.02)
+        for sx in (-1, 1):
+            w = P("torus", "cart_wheel", (x + 0.4, y + sx * 0.55, 0.42), (1, 1, 1), iron, rot=(math.pi / 2, 0, 0), major_radius=0.4, minor_radius=0.05)
+        B("cart_handle", (1.4, 0.08, 0.08), (x - 1.4, y, 0.7), wood)
+    elif kind == "table":
+        B("table_top", (1.6, 0.9, 0.07), (x, y, 0.74), wood, bevel=0.015)
+        for sx, sy in ((-0.7, -0.35), (0.7, -0.35), (-0.7, 0.35), (0.7, 0.35)):
+            B("table_leg", (0.07, 0.07, 0.74), (x + sx, y + sy, 0), wood)
+    elif kind == "chair":
+        B("chair_seat", (0.45, 0.45, 0.06), (x, y, 0.45), wood, bevel=0.01)
+        B("chair_back", (0.45, 0.05, 0.5), (x, y + 0.2, 0.5), wood, bevel=0.01)
+        for sx, sy in ((-0.2, -0.2), (0.2, -0.2), (-0.2, 0.2), (0.2, 0.2)):
+            B("chair_leg", (0.05, 0.05, 0.45), (x + sx, y + sy, 0), wood)
+    elif kind == "bookshelf":
+        B("shelf_body", (1.4, 0.35, 2.0), (x, y, 0), wood, bevel=0.01)
+        r = rng or C.seeded(7)
+        cols = ["#a8443a", "#33506e", "#e9b44c", "#4f8a6e", "#6b4a6e", "#e8d3a9"]
+        for row in range(4):
+            bx = x - 0.62
+            while bx < x + 0.6:
+                bw = r.uniform(0.05, 0.11)
+                bh = r.uniform(0.28, 0.4)
+                B("book", (bw, 0.25, bh), (bx + bw / 2, y - 0.08, 0.08 + row * 0.48), M("CF_Book" + str(len(out) % 6), cols[len(out) % 6], var=0.05), ink=False)
+                bx += bw + 0.01
+    elif kind == "rug":
+        B("rug", (2.6, 1.8, 0.015), (x, y, 0.0), M("CF_Rug", "#a8443a", var=0.1, pattern="tile:3", color2="#e9b44c"), ink=False)
+    elif kind == "frame":
+        B("frame", (0.8, 0.05, 0.6), (x, y, z), M("CF_FrameGold", "#c99a3e", rough=0.4), rot=(0, 0, rot_z))
+        B("frame_art", (0.66, 0.03, 0.46), (x, y - 0.02, z + 0.07), M("CF_FrameArt", "#6aa0b8", var=0.3, scale=6), rot=(0, 0, rot_z), ink=False)
+    for o in out:
+        o["cf_kind"] = "prop"
+        if o.users_collection and o.users_collection[0].name == "WORLD":
+            o.users_collection[0].objects.unlink(o)
+            C.link(o, "PROPS")
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ kits
+def town_street(seed=1, light="day", length=60.0, palette="storybook", props=True, far_only=False):
+    rng = C.seeded(seed)
+    night = light == "night"
+    pal = PALETTES[palette]
+    ground = M("CF_Grass", "#7fae5a", var=0.15, scale=0.6, grime=0.0)
+    g = C.box("ground", (400, 400, 0.1), (0, 0, -0.1), ground, ink=False)
+    road = M("CF_Cobble", "#a39a8c", var=0.1, pattern="cobble:1.4", color2="#5b544d", grime=0.0)
+    C.box("road", (length + 40, 6.0, 0.02), (0, 0, -0.02), road, ink=False)
+    pave = M("CF_Pave", "#c9bda8", var=0.08, pattern="tile:1", color2="#7d7466", grime=0.0)
+    curb = M("CF_Curb", "#b8ad9a", var=0.06)
+    for side in (1, -1):
+        C.box(f"pave{side}", (length + 40, 3.0, 0.14), (0, side * 4.5, 0), pave, ink=False)
+        C.box(f"curb{side}", (length + 40, 0.25, 0.16), (0, side * 3.05, 0), curb, bevel=0.03)
+    rows = [(1, 6.0)] if far_only else [(1, 6.0), (-1, -6.0)]
+    for facing, yf in rows:
+        x = -length / 2
+        i = 0
+        while x < length / 2:
+            w = rng.uniform(4.5, 7.0)
+            h = rng.choice([6.6, 7.8, 9.0, 10.2])
+            house(f"h{facing}_{i}", x + w / 2, yf, facing, w - 0.05, rng.uniform(6, 8), h, rng.choice(pal), rng, night)
+            x += w
+            i += 1
+    for k in range(5):                                      # distant hills + a far roofline so the sky is never empty
+        C.prim("sphere", "hill", (rng.uniform(-90, 90), rng.uniform(120, 200), -25), (rng.uniform(60, 110), 40, rng.uniform(32, 48)),
+               M(f"CF_Hill{k%2}", ["#6f9a64", "#5e8a6a"][k % 2], var=0.12, scale=0.08, grime=0.0), ink=False, segments=24, ring_count=12)
+    marks = {"pavement_far": (0.0, 3.6, 0.14), "pavement_near": (0.0, -3.6, 0.14), "road_center": (0.0, 0.0, 0.0),
+             "door_far": (0.0, 5.6, 0.14), "street_far_end": (length / 2, 0, 0), "street_near_end": (-length / 2, 0, 0)}
+    if props:
+        for x in range(-int(length / 2) + 4, int(length / 2), 12):
+            prop("lamp", (x, 3.35, 0.14), night=night)
+            prop("tree", (x + 6, 3.6, 0.14), rng=rng, scale=rng.uniform(0.9, 1.15))
+        for _ in range(10):
+            kind = rng.choice(["barrel", "crate", "flowerpot", "flowerpot", "bench"])
+            prop(kind, (rng.uniform(-length / 2 + 3, length / 2 - 3), rng.uniform(4.4, 5.4), 0.14), rot_z=rng.uniform(-0.3, 0.3), rng=rng)
+    return {"marks": marks, "ground_z": 0.14, "kit": "town_street"}
+
+
+def interior(seed=1, light="interior", w=7.0, d=6.0, h=3.2):
+    rng = C.seeded(seed)
+    floor = M("CF_Floor", "#a8744a", var=0.1, pattern="plank:1.2", color2="#3d2a1e", grime=0.0)
+    wallp = M("CF_Wallpaper", "#e3c9a0", var=0.06, pattern="tile:4", color2="#cfae80", grime=0.5)
+    trim = M("CF_Trim_int", "#f3ead6", var=0.04)
+    C.box("floor", (w, d, 0.1), (0, 0, -0.1), floor, ink=False)
+    C.box("wall_back", (w, 0.2, h), (0, d / 2, 0), wallp)
+    C.box("wall_left", (0.2, d, h), (-w / 2, 0, 0), wallp)
+    C.box("wall_right", (0.2, d, h), (w / 2, 0, 0), wallp)
+    C.box("ceiling", (w, d, 0.1), (0, 0, h), trim, ink=False)
+    C.box("skirting", (w, 0.24, 0.14), (0, d / 2 - 0.12, 0), trim)
+    win_glow = C.mat_emit("CF_WinDay", "#fff2d2", 3.0)
+    C.box("window_back", (1.6, 0.1, 1.5), (1.6, d / 2 - 0.08, 1.0), win_glow, ink=False)
+    C.box("window_frame", (1.8, 0.14, 1.7), (1.6, d / 2 - 0.12, 0.9), trim, bevel=0.02)
+    area = bpy.data.lights.new("CF_WindowLight", "AREA")
+    area.energy, area.size, area.color = 600, 1.6, C.hexrgb("#ffe3b8")[:3]
+    ao = bpy.data.objects.new("CF_WindowLight", area)
+    ao.location = (1.6, d / 2 - 0.4, 1.8)
+    ao.rotation_euler = (math.radians(-70), 0, 0)
+    C.link(ao, "LIGHTS")
+    prop("bookshelf", (-2.4, d / 2 - 0.3, 0), rng=rng)
+    prop("table", (0.3, 0.4, 0), rng=rng)
+    prop("chair", (-0.6, 0.9, 0), rng=rng)
+    prop("rug", (0.3, 0.2, 0), rng=rng)
+    prop("frame", (-0.6, d / 2 - 0.13, 1.6), rng=rng)
+    C.point_light("CF_Bounce", (0, -1.5, 2.6), "#ffd9a8", 120, 1.5)
+    marks = {"center": (0.0, 0.0, 0.0), "by_table": (1.4, -0.2, 0.0), "by_shelf": (-2.0, 1.4, 0.0), "window": (1.6, 2.2, 0.0)}
+    return {"marks": marks, "ground_z": 0.0, "kit": "interior"}
+
+
+KITS = {"town_street": town_street, "interior": interior}

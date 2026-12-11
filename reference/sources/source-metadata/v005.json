@@ -1,0 +1,22 @@
+{
+  "id": "v005",
+  "title": "The Instinct That Makes You Crash",
+  "original_filename": "5d979a47-The_Instinct_That_Makes_You_Crash.mp4",
+  "supplied_by": "ClipFact owner (upload, 2026-12-10)",
+  "class": "third_party_copyrighted",
+  "usage": "private style study only; do not copy story, characters, shots or branding",
+  "duration_s": 59.477333,
+  "width": 360,
+  "height": 640,
+  "fps": 30.0,
+  "nb_frames": 1783,
+  "video_codec": "h264",
+  "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "integrated_lufs": -14.0
+  },
+  "size_bytes": 5366153,
+  "sha256": "ef73510d03e2d09e8c4c6ae672220c29ca70f4ba2e2d96e706b051b553193b1a"
+}

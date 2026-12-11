@@ -1,0 +1,14 @@
+# generated
+assets/characters/*/parts/
+productions/*/renders/
+productions/*/blend/
+productions/*/logs/
+productions/*/out/
+productions/*/state.json
+hardware.json
+# third-party pixels never go in git
+reference/media/
+*.mp4
+__pycache__/
+*.pyc
+.env

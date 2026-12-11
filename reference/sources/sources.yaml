@@ -1,0 +1,35 @@
+# Source register (machine-readable). Human view: sources/source-register.md
+# class: third_party_copyrighted = publicly viewable Shorts by another creator, supplied by the ClipFact owner
+#        for private style study. Pixels from these files (videos, frames, sheets, crops) are NEVER committed
+#        to this public repository; they live in media/ (git-ignored) and are rebuilt with tools/ingest.py.
+videos:
+  - id: v001
+    title: How Mine Salting Worked
+    original_filename: ea0a8d68-How_Mine_Salting_Worked.mp4
+    supplied_by: ClipFact owner (upload, 2026-12-10)
+    class: third_party_copyrighted
+    usage: private style study only; do not copy story, characters, shots or branding
+  - id: v002
+    title: How a Mirror Rigged a Horse Race
+    original_filename: 9698e251-How_a_Mirror_Rigged_a_Horse_Race.mp4
+    supplied_by: ClipFact owner (upload, 2026-12-10)
+    class: third_party_copyrighted
+    usage: private style study only; do not copy story, characters, shots or branding
+  - id: v003
+    title: Why Perfect Railroads Don't Work
+    original_filename: 4a4bc8fd-Why_Perfect_Railroads_Dont_Work.mp4
+    supplied_by: ClipFact owner (upload, 2026-12-10)
+    class: third_party_copyrighted
+    usage: private style study only; do not copy story, characters, shots or branding
+  - id: v004
+    title: He Could Spot Winning Tickets Just by Looking
+    original_filename: a39366fa-He_Could_Spot_Winning_Tickets_Just_by_Looking.mp4
+    supplied_by: ClipFact owner (upload, 2026-12-10)
+    class: third_party_copyrighted
+    usage: private style study only; do not copy story, characters, shots or branding
+  - id: v005
+    title: The Instinct That Makes You Crash
+    original_filename: 5d979a47-The_Instinct_That_Makes_You_Crash.mp4
+    supplied_by: ClipFact owner (upload, 2026-12-10)
+    class: third_party_copyrighted
+    usage: private style study only; do not copy story, characters, shots or branding

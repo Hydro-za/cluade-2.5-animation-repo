@@ -1,0 +1,909 @@
+[
+ {
+  "shot": "s01",
+  "a": 0,
+  "b": 59,
+  "t0": 0.0,
+  "t1": 2.0,
+  "narration": "He loaded the shotgun with gold and fired it",
+  "environment": "Dark timbered mine tunnel, rails running toward camera, single overhead lamp throwing a hard spotlight cone; background tunnel near-black (#241209).",
+  "characters": [
+   {
+    "desc": "Cowboy prospector: round white head, wide brown campaign hat with brass badge, red striped vest, stick legs",
+    "position": "centre, feet at ~95% height in f0; fills frame by f24",
+    "action": "breaks shotgun, loads gold shells, snaps it shut, raises and aims straight down the lens, winks (f50-53), fires (f58)"
+   }
+  ],
+  "object_interaction": "Shotgun breech held open; two shells with gold tips inserted (f25-43); barrels swing up toward lens (f44-53); muzzle flash at f58-59.",
+  "camera": {
+   "size": "FS -> ECU (breech) -> MS",
+   "angle": "eye-level, slight low ~5\u00b0",
+   "height": "chest",
+   "lens": "normal -> wide during push",
+   "move": "continuous push-in FS->ECU f0-30 (ease-in, accelerating), drift on breech f30-43, tilt/arc along barrel f44-49, fast pull-back to MS f49-57 (ease-out), hold f54-59"
+  },
+  "lighting": "Hard top spotlight cone (#846a4e haze in cone) isolating the character; warm amber bounce on rails; everything outside the cone falls to near-black.",
+  "vfx": "Volumetric light cone with floating dust motes; muzzle flash: 2-frame white-yellow bloom/starburst covering ~60% of frame (f58-59).",
+  "transition_out": "flash",
+  "key_frames": [
+   0,
+   18,
+   30,
+   44,
+   52,
+   58
+  ],
+  "recreation": "Spotlit hero intro: one continuous push into a prop detail and a snap pull-back to an aim-at-lens pose; end on a 2-frame flash.",
+  "beats": [
+   {
+    "f": [
+     0,
+     24
+    ],
+    "what": "push-in FS->CU as he breaks the gun"
+   },
+   {
+    "f": [
+     25,
+     43
+    ],
+    "what": "ECU breech, shells loaded"
+   },
+   {
+    "f": [
+     44,
+     57
+    ],
+    "what": "barrel swings up, camera pulls back, aim at lens + wink"
+   },
+   {
+    "f": [
+     58,
+     59
+    ],
+    "what": "muzzle flash"
+   }
+  ]
+ },
+ {
+  "shot": "s02",
+  "a": 60,
+  "b": 275,
+  "t0": 2.0,
+  "t1": 9.2,
+  "narration": "into the walls of the mine. His buddy just watches the gold vanish into the rock. So we're shooting gold into a gold mine? You see,",
+  "environment": "Warm sandstone-walled mine gallery with timber props and cross-beams, wall lantern and candles, a crate table with a teapot and lamp; lit wall #b6773d, floor shadow #523428.",
+  "characters": [
+   {
+    "desc": "Buddy: round white head, yellow knit beanie, teal sweater, stick legs",
+    "position": "left third seated on a crate (f60-90), then centre, feet at ~92% height (f130-190), MS centre (f200-275)",
+    "action": "sits watching; deadpan to camera; asks the question; flinches wide-eyed (glasses-like eyes) when a second slug hits beside him (f236-240), then grins"
+   }
+  ],
+  "object_interaction": "Gold slug flies from lens down the gallery and hits the wall (f94), leaving a sparkling pock; second slug strikes wall right of buddy (f236-238) cracking it.",
+  "camera": {
+   "size": "POV-ish follow WS -> MCU wall -> WS -> MS",
+   "angle": "eye-level",
+   "height": "chest (slug height) then seated-head height",
+   "lens": "wide (follow) -> normal",
+   "move": "tracks behind the slug f60-93 (constant speed, slight drift right), impact hold with micro-shake f94-108, pan/pull left to buddy f109-129 (ease-in-out), static-ish wide f130-191 with ~2% creep, quick push-in to MS f192-205 (ease-out), hold to f275"
+  },
+  "lighting": "Warm practicals: lantern and candles plus a large warm key from screen right; slug itself emissive gold leaving an orange light trail on the floor.",
+  "vfx": "Emissive slug with motion streak; impact burst of gold sparks + dust puff (f94-104); second impact with crackling gold sparkle stars and radial wall cracks (f236-250).",
+  "transition_out": "cut",
+  "key_frames": [
+   60,
+   80,
+   95,
+   115,
+   150,
+   200,
+   238,
+   262
+  ],
+  "recreation": "Follow-the-projectile shot that ends on an impact and pans to the reacting sidekick; second off-screen hit as a reaction gag.",
+  "beats": [
+   {
+    "f": [
+     60,
+     93
+    ],
+    "what": "follow slug down gallery"
+   },
+   {
+    "f": [
+     94,
+     108
+    ],
+    "what": "impact on wall"
+   },
+   {
+    "f": [
+     109,
+     129
+    ],
+    "what": "pan to buddy"
+   },
+   {
+    "f": [
+     130,
+     191
+    ],
+    "what": "wide of buddy watching"
+   },
+   {
+    "f": [
+     192,
+     235
+    ],
+    "what": "push-in, he speaks"
+   },
+   {
+    "f": [
+     236,
+     250
+    ],
+    "what": "second hit beside him, flinch"
+   },
+   {
+    "f": [
+     251,
+     275
+    ],
+    "what": "question to camera"
+   }
+  ]
+ },
+ {
+  "shot": "s03",
+  "a": 276,
+  "b": 320,
+  "t0": 9.2,
+  "t1": 10.7,
+  "narration": "it's called salting. He's",
+  "environment": "Long mine tunnel with rails converging to a vanishing point at centre, timber sets, hanging lamps; warm rock ceiling.",
+  "characters": [
+   {
+    "desc": "Cowboy prospector, shotgun held at hip",
+    "position": "centre, between the rails, feet ~88% height at f300",
+    "action": "stands smug, looks to camera, speaks"
+   }
+  ],
+  "object_interaction": "Shotgun held diagonally across body.",
+  "camera": {
+   "size": "WS -> MFS",
+   "angle": "low ~10\u00b0",
+   "height": "knee (rail level)",
+   "lens": "wide",
+   "move": "steady push-in ~25% scale over 45 f, linear-to-ease-out"
+  },
+  "lighting": "Overhead hanging lamps give a pool on rails; walls warm orange, depth falls off darker.",
+  "vfx": "none",
+  "transition_out": "cut",
+  "key_frames": [
+   276,
+   298,
+   320
+  ],
+  "recreation": "Narrator-term reveal on a low-angle symmetrical push-in along the rails."
+ },
+ {
+  "shot": "s04",
+  "a": 321,
+  "b": 482,
+  "t0": 10.7,
+  "t1": 16.1,
+  "narration": "dug this mine for ten years and found nothing but rock. And tomorrow, a rich guy is coming to buy it.",
+  "environment": "Exterior desert mining camp at mid-day: sandstone cliff, blue sky (#3e6aa7), rail track on a gravel embankment, wooden shacks and signs, bright cobble/rock foreground.",
+  "characters": [
+   {
+    "desc": "Cowboy prospector",
+    "position": "right of cart, feet ~55% height (low camera) then centre-left ~75% height",
+    "action": "pushes and tips a red ore cart, dumps rock, slumps; turns to buddy"
+   },
+   {
+    "desc": "Buddy (beanie)",
+    "position": "enters from right edge f408, settles right third",
+    "action": "walks in holding up a newspaper headline, grins"
+   }
+  ],
+  "object_interaction": "Red ore cart tipped on its side, rock spills (f360-371); newspaper held up to camera (f413-482).",
+  "camera": {
+   "size": "WS (ground) -> MS 2-shot",
+   "angle": "ground-level low ~2\u00b0 -> eye-level",
+   "height": "ground (rocks in lower 45% of frame) -> chest",
+   "lens": "wide",
+   "move": "static ground-level f321-359; boom up + dolly forward along the track f372-410 (ease-in-out); slow push-in to 2-shot f413-482 (~35% scale)"
+  },
+  "lighting": "Hard high sun from frame-left, crisp cast shadows; bright sky; warm stone bounce.",
+  "vfx": "Rock-dump dust puff f362-372.",
+  "transition_out": "cut",
+  "key_frames": [
+   321,
+   365,
+   380,
+   410,
+   440,
+   470
+  ],
+  "recreation": "Long single take: ground-level gag (cart dump) then rising dolly that carries the camera into a two-shot and a prop reveal.",
+  "beats": [
+   {
+    "f": [
+     321,
+     371
+    ],
+    "what": "cart push and dump, ground-level"
+   },
+   {
+    "f": [
+     372,
+     410
+    ],
+    "what": "boom/dolly forward"
+   },
+   {
+    "f": [
+     408,
+     420
+    ],
+    "what": "buddy enters with paper"
+   },
+   {
+    "f": [
+     421,
+     482
+    ],
+    "what": "push into 2-shot"
+   }
+  ]
+ },
+ {
+  "shot": "s05",
+  "a": 483,
+  "b": 569,
+  "t0": 16.1,
+  "t1": 19.0,
+  "narration": "So he spent his last hundred bucks on gold dust instead. Next",
+  "environment": "Assay/bank interior: wooden counter with green felt, plank floor (#5d311e), shelves, warm ceiling lamps.",
+  "characters": [
+   {
+    "desc": "Cowboy prospector",
+    "position": "centre, feet below frame, head at ~40% height",
+    "action": "scowls, then grins as he slaps money down"
+   },
+   {
+    "desc": "Clerk: round head, green visor, dark suit",
+    "position": "left edge",
+    "action": "watches"
+   }
+  ],
+  "object_interaction": "A $100 note and a brass plate of gold dust on the counter; camera ends on the plate.",
+  "camera": {
+   "size": "MS -> insert CU",
+   "angle": "eye-level -> high ~45\u00b0 top-down on counter",
+   "height": "head -> above counter",
+   "lens": "normal",
+   "move": "slight drift f483-514; fast crane-down + push past the characters onto the counter f515-540 (ease-out); static insert f540-565"
+  },
+  "lighting": "Warm ceiling lamps, rim on hats; insert lit by top light with soft specular on the brass plate.",
+  "vfx": "Gold dust sparkle on plate.",
+  "transition_out": "dissolve",
+  "key_frames": [
+   483,
+   505,
+   520,
+   530,
+   545,
+   565
+  ],
+  "recreation": "Character beat that flies down into a money/prop insert to state the stakes."
+ },
+ {
+  "shot": "s06",
+  "a": 570,
+  "b": 643,
+  "t0": 19.0,
+  "t1": 21.467,
+  "narration": "morning, the rich guy rolls up in a white suit and",
+  "environment": "Exterior mountain road: snow-capped peaks, pine forest, red rock pillar at right, dusty road; sky #4b7eb5.",
+  "characters": [
+   {
+    "desc": "Rich guy: tall white top hat, curled moustache, white double-breasted suit, red rose",
+    "position": "standing in back of car, head at ~45% height, then MS",
+    "action": "waves from open car"
+   },
+   {
+    "desc": "Chauffeur/companions (bowler hat, dark suits)",
+    "position": "in car behind",
+    "action": "ride along"
+   }
+  ],
+  "object_interaction": "Open white vintage car with spoked gold wheels rolling up.",
+  "camera": {
+   "size": "WS -> MS",
+   "angle": "eye-level, slight low",
+   "height": "waist",
+   "lens": "normal",
+   "move": "static f570-614; tracking push-in alongside the car f615-630 (ease-in-out) to MS of the rich guy; hold f630-643"
+  },
+  "lighting": "Bright daylight, cool sky, warm road; high sun from left.",
+  "vfx": "Dust kicked up by wheels.",
+  "transition_out": "cut",
+  "key_frames": [
+   575,
+   610,
+   625,
+   640
+  ],
+  "recreation": "Arrival shot: car rolls in on a wide, camera tracks in to the new character's MS."
+ },
+ {
+  "shot": "s07",
+  "a": 644,
+  "b": 735,
+  "t0": 21.467,
+  "t1": 24.533,
+  "narration": "bangs his head on the first beam. But he's brought an expert. And",
+  "environment": "Mine entrance: timber portal with painted sign 'SURE THING MINE', bunting, rails running out of the dark adit; sandstone facade.",
+  "characters": [
+   {
+    "desc": "Rich guy",
+    "position": "left-centre, feet ~95% (start), later left third",
+    "action": "walks in, hits head on lintel (f652-656), hat crumples, staggers"
+   },
+   {
+    "desc": "Cowboy and buddy",
+    "position": "right side",
+    "action": "watch, wince"
+   },
+   {
+    "desc": "Expert: bowler hat, round glasses, maroon suit",
+    "position": "walks in to centre f690-735",
+    "action": "enters with the party"
+   }
+  ],
+  "object_interaction": "Hat knocked back by the beam.",
+  "camera": {
+   "size": "MS -> WS group",
+   "angle": "low ~8\u00b0",
+   "height": "knee (rails lead in)",
+   "lens": "wide",
+   "move": "pull-back + slight boom up f650-700 (ease-in-out), settle; slight push f720-735"
+  },
+  "lighting": "Daylight on facade, dark interior frames characters.",
+  "vfx": "Small impact stars at head bonk.",
+  "transition_out": "cut",
+  "key_frames": [
+   648,
+   655,
+   675,
+   700,
+   725
+  ],
+  "recreation": "Slapstick entrance gag then a pull-back to reveal the group in one take."
+ },
+ {
+  "shot": "s08",
+  "a": 736,
+  "b": 823,
+  "t0": 24.533,
+  "t1": 27.467,
+  "narration": "the expert isn't stupid. He smashes a chunk of wall,",
+  "environment": "Mine gallery: big rough rock wall (foreground left), timbering, gravel floor, blue pan on floor.",
+  "characters": [
+   {
+    "desc": "Expert",
+    "position": "centre, feet ~70% height",
+    "action": "sizes up wall, swings pickaxe (f783-800), knocks out a chunk, turns smugly to camera"
+   }
+  ],
+  "object_interaction": "Pickaxe strike chips rock; a blue pan rests on the floor.",
+  "camera": {
+   "size": "MFS -> MCU",
+   "angle": "high ~15\u00b0",
+   "height": "head",
+   "lens": "wide",
+   "move": "static with creep f736-805; arc right and push-in to MCU f806-823 (ease-in)"
+  },
+  "lighting": "Warm wall lamp behind; soft key from left.",
+  "vfx": "Rock chips flying at strike.",
+  "transition_out": "cut",
+  "key_frames": [
+   740,
+   785,
+   795,
+   815
+  ],
+  "recreation": "Action beat in one framing, then camera swings in on the character's smug reaction."
+ },
+ {
+  "shot": "s09",
+  "a": 824,
+  "b": 865,
+  "t0": 27.467,
+  "t1": 28.867,
+  "narration": "swirls it in a pan and",
+  "environment": "Plank-lined mine room, barrel wash tub, lantern on floor.",
+  "characters": [
+   {
+    "desc": "Expert",
+    "position": "centre, head at ~25% height",
+    "action": "swirls a pan over a water barrel"
+   }
+  ],
+  "object_interaction": "Gold pan over a barrel of water.",
+  "camera": {
+   "size": "MS",
+   "angle": "high ~35\u00b0",
+   "height": "above head",
+   "lens": "wide",
+   "move": "slow push-in ~8% over 42 f"
+  },
+  "lighting": "Warm lantern pool on floor, cool reflections in water.",
+  "vfx": "Water ripples.",
+  "transition_out": "cut",
+  "key_frames": [
+   824,
+   845,
+   865
+  ],
+  "recreation": "High-angle process shot establishing the tool before the insert."
+ },
+ {
+  "shot": "s10",
+  "a": 866,
+  "b": 929,
+  "t0": 28.867,
+  "t1": 31.0,
+  "narration": "gold flakes spin to the bottom. But under his",
+  "environment": "Top-down: pan over barrel, crates and floor beyond.",
+  "characters": [
+   {
+    "desc": "Expert (hand only)",
+    "position": "off-screen top/left",
+    "action": "knife tip probes flakes (f914-927)"
+   }
+  ],
+  "object_interaction": "Water and gold flakes spiral to the pan's centre ring; a knife tip enters and lifts flakes.",
+  "camera": {
+   "size": "CU -> ECU",
+   "angle": "top-down ~70\u00b0",
+   "height": "above pan",
+   "lens": "normal",
+   "move": "slow push f866-899, faster push + slight rotation f900-905, hold, final push to ECU f927-929"
+  },
+  "lighting": "Top light; specular rim on pan edge.",
+  "vfx": "Swirling particles; flakes glinting.",
+  "transition_out": "cut",
+  "key_frames": [
+   866,
+   885,
+   905,
+   920,
+   929
+  ],
+  "recreation": "Process insert: spin particles, then a tool enters frame to set up the reveal."
+ },
+ {
+  "shot": "s11",
+  "a": 930,
+  "b": 1005,
+  "t0": 31.0,
+  "t1": 33.533,
+  "narration": "magnifying glass, every flake is flat. Somebody",
+  "environment": "Mine gallery (dark, amber glow far wall), floor with barrel and lantern; then macro world on the knife blade.",
+  "characters": [
+   {
+    "desc": "Expert",
+    "position": "left third, MCU, head at ~35%",
+    "action": "lifts magnifying glass toward lens"
+   }
+  ],
+  "object_interaction": "Magnifying glass ring; knife blade with gold flakes.",
+  "camera": {
+   "size": "MCU -> macro ECU",
+   "angle": "high ~20\u00b0 -> eye-level macro",
+   "height": "head -> blade",
+   "lens": "normal -> macro (shallow DOF)",
+   "move": "push-in f930-943, accelerating fly-forward through the glass ring f944-959 (ease-in), ring passes frame edges at f958-960; slow lateral slide along blade f960-1003 (linear)"
+  },
+  "lighting": "Dark key, warm rim on gold flakes; background amber bokeh (#341808).",
+  "vfx": "Lens-ring fly-through transition; shallow depth of field.",
+  "transition_out": "dissolve",
+  "key_frames": [
+   930,
+   944,
+   955,
+   960,
+   980,
+   1000
+  ],
+  "recreation": "Fly through a prop (magnifier) into a macro world: zero-cut scale change."
+ },
+ {
+  "shot": "s12",
+  "a": 1006,
+  "b": 1039,
+  "t0": 33.533,
+  "t1": 34.667,
+  "narration": "shot this gold",
+  "environment": "Macro rock-face texture of the wall (gravel/ore).",
+  "characters": [],
+  "object_interaction": "A single flat gold flake embedded in the rock is revealed by a sparkle.",
+  "camera": {
+   "size": "ECU (macro)",
+   "angle": "frontal",
+   "height": "wall",
+   "lens": "macro",
+   "move": "near-static, ~2% creep"
+  },
+  "lighting": "Even warm light; flake catches a specular hit.",
+  "vfx": "Twinkle/starburst sparkle f1017-1020; dissolves in at f1004-1010 and out f1037-1042.",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1008,
+   1018,
+   1025,
+   1038
+  ],
+  "recreation": "Evidence macro bookended by dissolves."
+ },
+ {
+  "shot": "s13",
+  "a": 1040,
+  "b": 1069,
+  "t0": 34.667,
+  "t1": 35.667,
+  "narration": "into the wall, but",
+  "environment": "Gallery: rock wall with gold-lit timber, crates of gold-coloured boxes.",
+  "characters": [
+   {
+    "desc": "Expert",
+    "position": "centre, feet ~88% height",
+    "action": "explains, angry brow, points"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MFS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "static with slight creep"
+  },
+  "lighting": "Warm wall light from left.",
+  "vfx": "none",
+  "transition_out": "cut",
+  "key_frames": [
+   1045,
+   1060
+  ],
+  "recreation": "Short talking beat after a dissolve."
+ },
+ {
+  "shot": "s14",
+  "a": 1070,
+  "b": 1294,
+  "t0": 35.667,
+  "t1": 43.167,
+  "narration": "the rich guy just laughs. Why would anyone shoot gold into a wall? That's insane. And his buddy nods. Completely insane. So",
+  "environment": "Plank-walled mine office/gallery with barrels, lanterns, notices on wall, dirt floor.",
+  "characters": [
+   {
+    "desc": "Rich guy",
+    "position": "centre, feet ~95%, head ~15%",
+    "action": "big laugh, leans back, lifts leg (f1090-1110), talks"
+   },
+   {
+    "desc": "Expert",
+    "position": "left background, small",
+    "action": "stands sulking"
+   },
+   {
+    "desc": "Buddy and cowboy",
+    "position": "revealed right (f1210-1294), 2-shot",
+    "action": "buddy nods, both deadpan"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "FS -> 2-shot MS",
+   "angle": "low ~5\u00b0",
+   "height": "waist",
+   "lens": "normal",
+   "move": "slight creep f1070-1204; truck right past the rich guy to the pair f1205-1228 (ease-in-out, ~1 frame width); hold with creep"
+  },
+  "lighting": "Warm lantern light, cool shadow in planks.",
+  "vfx": "none",
+  "transition_out": "cut",
+  "key_frames": [
+   1075,
+   1100,
+   1150,
+   1215,
+   1235,
+   1285
+  ],
+  "recreation": "Dialogue beat with a lateral truck to the reacting pair instead of a cut."
+ },
+ {
+  "shot": "s15",
+  "a": 1295,
+  "b": 1359,
+  "t0": 43.167,
+  "t1": 45.333,
+  "narration": "the rich guy pays up. And while those two bottles,",
+  "environment": "Same plank office: table with money.",
+  "characters": [
+   {
+    "desc": "Rich guy",
+    "position": "left",
+    "action": "pays"
+   },
+   {
+    "desc": "Buddy",
+    "position": "centre behind table",
+    "action": "counts cash, grabs briefcase, bolts right"
+   },
+   {
+    "desc": "Cowboy",
+    "position": "right",
+    "action": "grabs cash, bolts"
+   }
+  ],
+  "object_interaction": "Cash stacks handed over; buddy lifts a gold suitcase and drops it to floor (f1343-1347), both dash out leaving scattered bills.",
+  "camera": {
+   "size": "MS group",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "static"
+  },
+  "lighting": "Warm lamp light.",
+  "vfx": "Flying banknotes.",
+  "transition_out": "cut",
+  "key_frames": [
+   1300,
+   1320,
+   1345,
+   1356
+  ],
+  "recreation": "Transaction gag in a locked-off group shot with a fast exit."
+ },
+ {
+  "shot": "s16",
+  "a": 1360,
+  "b": 1386,
+  "t0": 45.333,
+  "t1": 46.233,
+  "narration": "the money,",
+  "environment": "Mine entrance with 'SURE THING MINE' sign, seen at a canted angle.",
+  "characters": [
+   {
+    "desc": "Cowboy and buddy",
+    "position": "centre, approaching lens",
+    "action": "run out with cash stacks on their heads, passing the camera"
+   }
+  ],
+  "object_interaction": "Cash stacked on heads, bills fluttering.",
+  "camera": {
+   "size": "WS -> MCU",
+   "angle": "low ~10\u00b0, dutch ~10\u00b0",
+   "height": "knee",
+   "lens": "wide",
+   "move": "slight pan to follow as they run past the lens"
+  },
+  "lighting": "Daylight.",
+  "vfx": "Flying banknotes.",
+  "transition_out": "cut",
+  "key_frames": [
+   1362,
+   1375,
+   1385
+  ],
+  "recreation": "Getaway run-past on a dutch low angle."
+ },
+ {
+  "shot": "s17",
+  "a": 1387,
+  "b": 1535,
+  "t0": 46.233,
+  "t1": 51.2,
+  "narration": "he stays behind and pulls a stick of dynamite out of his suit. He's never mind a day in his life,",
+  "environment": "Plank office again, emptied; bills on floor, open suitcase, barrels.",
+  "characters": [
+   {
+    "desc": "Rich guy",
+    "position": "centre, feet ~85% -> below frame",
+    "action": "opens his coat to reveal dynamite lining (f1414-1420), pulls a stick, holds it in mouth like a cigar (f1480-1535)"
+   }
+  ],
+  "object_interaction": "Coat lined with red dynamite sticks; stick held like a cigar.",
+  "camera": {
+   "size": "FS -> MS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "continuous slow push-in ~60% scale over 149 f, ease-in-out"
+  },
+  "lighting": "Warm wall lamps, soft fill.",
+  "vfx": "none",
+  "transition_out": "cut",
+  "key_frames": [
+   1390,
+   1418,
+   1440,
+   1490,
+   1530
+  ],
+  "recreation": "Reveal-the-prop push-in on a solo character."
+ },
+ {
+  "shot": "s18",
+  "a": 1536,
+  "b": 1592,
+  "t0": 51.2,
+  "t1": 53.1,
+  "narration": "so he just lights it, tosses it down the tunnel",
+  "environment": "Mine tunnel, timber posts, rails; red ore cart 'NELLIE' further down.",
+  "characters": [
+   {
+    "desc": "Rich guy",
+    "position": "revealed centre f1555, then right edge",
+    "action": "lights fuse, turns, tosses stick"
+   }
+  ],
+  "object_interaction": "Fuse lit (sparks travel), dynamite tumbling past the ore cart and onto the floor.",
+  "camera": {
+   "size": "macro -> MS -> follow WS",
+   "angle": "eye-level -> slight high",
+   "height": "chest",
+   "lens": "normal",
+   "move": "static macro f1536-1550; fast pull-back to MS f1551-1560 (ease-out); push in as he turns f1560-1569; whip-pan right following the throw f1569-1573; tracking the falling stick f1574-1592"
+  },
+  "lighting": "Dark tunnel with warm lamp pools; fuse sparks add orange light (dynamite red #ae1206).",
+  "vfx": "Fuse sparks/particles, motion blur on whip.",
+  "transition_out": "cut",
+  "key_frames": [
+   1536,
+   1548,
+   1556,
+   1565,
+   1571,
+   1585
+  ],
+  "recreation": "Single take: macro of the fuse, pull-out, whip-pan follow of the thrown object."
+ },
+ {
+  "shot": "s19",
+  "a": 1593,
+  "b": 1612,
+  "t0": 53.1,
+  "t1": 53.767,
+  "narration": "like a firecracker",
+  "environment": "Tunnel floor near rails, timber, a shovel, other dynamite sticks scattered.",
+  "characters": [],
+  "object_interaction": "Lit stick bounces and settles among others.",
+  "camera": {
+   "size": "CU",
+   "angle": "ground-level",
+   "height": "floor",
+   "lens": "wide",
+   "move": "small settle drift"
+  },
+  "lighting": "Warm floor lamp pool, fuse glow.",
+  "vfx": "Fuse sparks.",
+  "transition_out": "cut",
+  "key_frames": [
+   1593,
+   1600,
+   1610
+  ],
+  "recreation": "Landing insert at floor height."
+ },
+ {
+  "shot": "s20",
+  "a": 1613,
+  "b": 1641,
+  "t0": 53.767,
+  "t1": 54.733,
+  "narration": "and runs.",
+  "environment": "Inside tunnel looking out through timber frame; lit tunnel behind with lamps; fire glow far down.",
+  "characters": [
+   {
+    "desc": "Rich guy",
+    "position": "centre framed by timbers",
+    "action": "smirks, then eyes go wide (f1625), sprints toward camera, fills frame and passes (f1634-1639)"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MFS -> ECU -> empty WS",
+   "angle": "eye-level",
+   "height": "chest",
+   "lens": "wide",
+   "move": "static; subject runs into lens"
+  },
+  "lighting": "Dark frame, warm background lamps.",
+  "vfx": "Body-wipe exit reveals empty tunnel f1640-1641.",
+  "transition_out": "cut",
+  "key_frames": [
+   1615,
+   1628,
+   1638,
+   1641
+  ],
+  "recreation": "Realisation take then run into the lens (body wipe)."
+ },
+ {
+  "shot": "s21",
+  "a": 1642,
+  "b": 1671,
+  "t0": 54.733,
+  "t1": 55.733,
+  "narration": "When the dust clears,",
+  "environment": "Exterior cliff face with timber adit and sign, sandy ground.",
+  "characters": [
+   {
+    "desc": "Rich guy",
+    "position": "exits adit, centre, feet ~70%",
+    "action": "runs out, dives to ground as blast erupts"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "WS",
+   "angle": "eye-level",
+   "height": "waist",
+   "lens": "normal",
+   "move": "static; slight shake at blast f1652-1660"
+  },
+  "lighting": "Daylight; fireball adds orange key from left.",
+  "vfx": "Fireball from adit (f1651-1660), rolling dust cloud that engulfs the lens (f1660-1671).",
+  "transition_out": "fly-through",
+  "key_frames": [
+   1645,
+   1655,
+   1662,
+   1670
+  ],
+  "recreation": "Explosion in a locked wide; dust cloud rolls over the lens to hide the change of setting."
+ },
+ {
+  "shot": "s22",
+  "a": 1672,
+  "b": 1831,
+  "t0": 55.733,
+  "t1": 61.067,
+  "narration": "there's a vein of real gold as thick as your arm. Ten feet past where the last guy gave up.",
+  "environment": "Deeper tunnel end: glowing gold vein running vertically through rock, tape measure on floor, pickaxe; chalk '10 FT' arrow on the foreground floor.",
+  "characters": [
+   {
+    "desc": "Rich guy (dust-greyed)",
+    "position": "enters left f1688, settles left third, feet ~80%",
+    "action": "admires vein, smiles, talks"
+   }
+  ],
+  "object_interaction": "Tape measure on floor leads to the vein; chalk '10 FT' mark.",
+  "camera": {
+   "size": "full-dust -> WS -> MS -> WS",
+   "angle": "eye-level -> high ~20\u00b0 at end",
+   "height": "chest",
+   "lens": "normal",
+   "move": "dust clears f1672-1690; push-in to MS f1700-1765 (ease-in-out); pull-back + tilt-down f1770-1810 to reveal chalk mark; hold"
+  },
+  "lighting": "Vein is the key light: warm gold glow (#daae3e) from the crack, falling off to dark brown edges (vignette).",
+  "vfx": "Dust clearing; vein emissive glow.",
+  "transition_out": "continuous",
+  "key_frames": [
+   1676,
+   1695,
+   1720,
+   1760,
+   1800,
+   1830
+  ],
+  "recreation": "Payoff reveal: dust clears onto a glowing vein, punch in, then pull out to show the measurement."
+ }
+]

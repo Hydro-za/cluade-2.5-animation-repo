@@ -1,0 +1,6 @@
+# System Python (char_draw.py, post_grade.py, cfcommon)
+pyyaml
+pillow
+numpy
+pycairo ; platform_system == "Windows"     # ships its own cairo DLL
+cairocffi ; platform_system != "Windows"   # needs the libcairo2 runtime (apt-get install libcairo2)

@@ -1,0 +1,935 @@
+[
+ {
+  "shot": "s01",
+  "a": 0,
+  "b": 39,
+  "t0": 0.0,
+  "t1": 1.333,
+  "narration": "Look at these two scratchcards.",
+  "environment": "hero's night room: wooden desk/counter in foreground, teal-green wall, wall phone with coiled cord at left, red desk lamp object right, warm table lamp left, window with blinds far left",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "centre, head top at ~6% height, body cut by desk at ~45%",
+    "action": "f0-3 slaps two scratchcards down from chest height onto desk (3-frame drop with smear/ghosting), then deadpan stare to camera, single slow blink f36-38"
+   }
+  ],
+  "object_interaction": "two cards dropped flat onto desk; tiny impact tick lines f4-5",
+  "camera": {
+   "size": "MS",
+   "angle": "eye level, frontal",
+   "height": "chest",
+   "lens": "normal (~35-40 mm eq.)",
+   "move": "f2->3 one-frame reframe (camera ~8% tighter, tilted down) synced with the card drop; f4-39 near-static creep (<2%)"
+  },
+  "lighting": "warm practical key from left table lamp (desk wood #c36b28), cool teal wall #32433d, dark vignette corners; face reads near-white #fef7f4",
+  "vfx": "heavy vignette, light film softness/bloom",
+  "transition_out": "continuous",
+  "key_frames": [
+   0,
+   3,
+   20,
+   39
+  ],
+  "recreation": "Deadpan host-to-camera hook: drop the hero object on the desk in 3 frames, hold the stare."
+ },
+ {
+  "shot": "s02",
+  "a": 40,
+  "b": 145,
+  "t0": 1.333,
+  "t1": 4.867,
+  "narration": "One's a winner and one's garbage. Yet there's a way to tell without",
+  "environment": "same night room, desk top now dominating lower half; checkered floor visible behind; two cards side-by-side on desk",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "centre, head top ~10% height, body cut by desk at ~40%",
+    "action": "hands clasped; f63 eyes go wide/happy as left card glows; f90-93 wink-grimace; f94-120 swats right ('garbage') card off desk with right arm (sweep f112-122), smug smile f118-145"
+   }
+  ],
+  "object_interaction": "left card glows gold with sparkle stars (winner, f63-145); right card tinted green and swept off frame-right by hand f112-122",
+  "camera": {
+   "size": "MS -> MCU on desk",
+   "angle": "from eye level to low ~10° (desk-level)",
+   "height": "chest -> desk top",
+   "lens": "normal",
+   "move": "crane-down + push-in ~25% over f40-47 (8 f, fast ease-out), then slow creep ~5% to f145"
+  },
+  "lighting": "same warm lamp; f63+ the winner card becomes an emissive gold source (#e8b654) lifting lower frame luma; f94-120 whole frame washed sickly yellow-green (#efefa5 on face) for 'garbage'",
+  "vfx": "emissive glow + 4-point sparkle stars on winner card; full-frame yellow-green colour wash f94-120; motion smear on sweep",
+  "transition_out": "continuous",
+  "key_frames": [
+   40,
+   47,
+   64,
+   94,
+   112,
+   124,
+   145
+  ],
+  "recreation": "Two-object comparison: one prop glows, the other gets a sickly grade and is swept away."
+ },
+ {
+  "shot": "s03",
+  "a": 146,
+  "b": 196,
+  "t0": 4.867,
+  "t1": 6.567,
+  "narration": "scratching either of them. It",
+  "environment": "macro on the winning card: Vault-style ticket face with number grid and barcode",
+  "characters": [
+   {
+    "desc": "hero partly visible above card at start (f146-155), then out of frame",
+    "position": "top edge, cropped",
+    "action": "leans in over card"
+   }
+  ],
+  "object_interaction": "camera flies into the card's number grid; the row '19 08 24' lights gold f168+",
+  "camera": {
+   "size": "CU -> ECU (macro)",
+   "angle": "high ~35° looking down at card -> near top-down",
+   "height": "above desk",
+   "lens": "normal->tele feel",
+   "move": "push-in f146-155, 1-frame punch-in step ~1.3x at f155->156 on the word 'scratching', continued fast push ~2x to f170 with motion blur (ease-out), then slow drift-in to f196"
+  },
+  "lighting": "card self-lit warm glow fading to dark purple surroundings (#24263f); gold emissive digits on highlighted row",
+  "vfx": "motion blur during push, depth-of-field falloff at frame edges, emissive glow on 3 digits",
+  "transition_out": "dissolve",
+  "key_frames": [
+   146,
+   156,
+   168,
+   180,
+   196
+  ],
+  "recreation": "Fly-into-prop macro push that ends on the one detail the story turns on."
+ },
+ {
+  "shot": "s04",
+  "a": 197,
+  "b": 262,
+  "t0": 6.567,
+  "t1": 8.767,
+  "narration": "all started when a guy got fired and spent five",
+  "environment": "exterior of a glass-fronted office building at golden hour: tiled plaza floor, potted shrubs, revolving/glass doors, '1200' address sign, sky reflected orange/violet",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands (now fired)",
+    "position": "enters through centre doors, lands centre at feet ~72% height",
+    "action": "f215-235 thrown out through the doors in an arc (airborne, limbs flailing), lands sitting f236; box of belongings arcs after him f227-247 and lands beside him; sad face"
+   },
+   {
+    "desc": "security guard: small flat figure, dark uniform, cap",
+    "position": "right of door, feet ~70%",
+    "action": "stands, arms down, watches"
+   }
+  ],
+  "object_interaction": "cardboard box tossed in arc and lands at hero's side (f240-247)",
+  "camera": {
+   "size": "Wide -> MS",
+   "angle": "eye level, frontal",
+   "height": "waist",
+   "lens": "normal",
+   "move": "tilt-down + pull-back from the window grid to the doors f197-215 (ease-out), then static with slight creep"
+  },
+  "lighting": "golden-hour exterior: warm orange #c78e53 floor sheen, sky gradient orange to violet in glass; dark brown door frames #603519",
+  "vfx": "graphic-match dissolve in: number grid digits overlap window panes f195-204",
+  "transition_out": "dissolve",
+  "key_frames": [
+   197,
+   205,
+   219,
+   227,
+   236,
+   247,
+   262
+  ],
+  "recreation": "Backstory flash: inciting incident staged as slapstick ejection through a door."
+ },
+ {
+  "shot": "s05",
+  "a": 263,
+  "b": 331,
+  "t0": 8.767,
+  "t1": 11.067,
+  "narration": "bucks on two scratch cards on the way home.",
+  "environment": "convenience store interior: white tiled ceiling with fluorescent panels, shelves of colourful goods, LOTTERY terminal on dark counter, grey floor",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "left third, feet ~95% height, head top ~13%",
+    "action": "stands holding two cards at chest; expression shifts deadpan->smirk->bug-eyed grin (f292-300) -> wink (f320-330)"
+   },
+   {
+    "desc": "queue of small background customers (green/blonde, red shirt)",
+    "position": "left edge and behind counter",
+    "action": "idle"
+   }
+  ],
+  "object_interaction": "two scratchcards held at chest",
+  "camera": {
+   "size": "MS (full figure)",
+   "angle": "eye level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "slow push-in ~12% over 68 f, linear-ish"
+  },
+  "lighting": "flat cool-white fluorescent top light (ceiling #aca6a8), low saturation (0.20 mean), soft contact shadows",
+  "vfx": "none",
+  "transition_out": "dissolve",
+  "key_frames": [
+   263,
+   282,
+   295,
+   315,
+   329
+  ],
+  "recreation": "Bright neutral store establishing beat: full figure, slow push, face carries the joke."
+ },
+ {
+  "shot": "s06",
+  "a": 332,
+  "b": 410,
+  "t0": 11.067,
+  "t1": 13.7,
+  "narration": "He scratches one and wins his five bucks back. But",
+  "environment": "macro of a single scratchcard on dark table",
+  "characters": [
+   {
+    "desc": "hero's ID badge on red lanyard used as scraper (no body visible)",
+    "position": "enters centre-right, sweeps across",
+    "action": "scratches coin panel f335-369, swings out of frame by f370"
+   }
+  ],
+  "object_interaction": "badge scrapes silver latex; scratched panels reveal '$5 $20 $5 / $1 $100 $5' (three-of-a-kind match on $5 circled) and '$5.00 WINNER'",
+  "camera": {
+   "size": "ECU insert",
+   "angle": "high ~20° on card",
+   "height": "above table",
+   "lens": "normal",
+   "move": "slight rotate + pull-back to frame whole card f332-369 then locked with tiny creep"
+  },
+  "lighting": "warm spot on card, dark brown surround (#24263f-ish), emissive coin icons",
+  "vfx": "latex flakes particle spray on scratch, red circles pop on matched values",
+  "transition_out": "dissolve",
+  "key_frames": [
+   332,
+   340,
+   354,
+   370,
+   396,
+   410
+  ],
+  "recreation": "Insert shot: use a character prop (badge) as the tool to keep the hero present off-screen."
+ },
+ {
+  "shot": "s07",
+  "a": 411,
+  "b": 503,
+  "t0": 13.7,
+  "t1": 16.8,
+  "narration": "instead of celebrating like a normal person, he gets suspicious.",
+  "environment": "hero's night room again (same set as s01), seen wider: desk in front, blinds window left, wall phone, red lamp",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "centre, head top ~18%, desk at ~55%",
+    "action": "smile (f415-427) -> big bug-eyed celebrating grin (f430-447) -> eyes close -> flat suspicious stare (f450-503), slight forward lean"
+   }
+  ],
+  "object_interaction": "card held low at chest",
+  "camera": {
+   "size": "MS (wider than s01)",
+   "angle": "eye level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "near-static, creep push ~3%"
+  },
+  "lighting": "darkest beat of the video (mean luma 0.19): deep vignette (corners #070512), single warm pool on hero and desk (#b76428)",
+  "vfx": "strong vignette",
+  "transition_out": "continuous",
+  "key_frames": [
+   415,
+   432,
+   449,
+   486,
+   503
+  ],
+  "recreation": "Expression-only beat in a dark, vignetted wide: let the face change three times without moving the camera."
+ },
+ {
+  "shot": "s08",
+  "a": 504,
+  "b": 530,
+  "t0": 16.8,
+  "t1": 17.7,
+  "narration": "If the lottery",
+  "environment": "night room, very close",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "face fills right 70% of frame, then becomes out-of-focus foreground wipe",
+    "action": "raises card from chest to face-left f506-515, suspicious squint"
+   }
+  ],
+  "object_interaction": "card lifted up beside the face; camera follows it",
+  "camera": {
+   "size": "MCU -> ECU",
+   "angle": "eye level, slight low",
+   "height": "face",
+   "lens": "normal",
+   "move": "fast push-in ~2.5x f504-512 (ease-in), then whip-pan/orbit left past the face onto the card f513-530"
+  },
+  "lighting": "warm key on face, rim on card edge",
+  "vfx": "motion blur on whip, face becomes soft foreground",
+  "transition_out": "continuous",
+  "key_frames": [
+   504,
+   510,
+   515,
+   520,
+   530
+  ],
+  "recreation": "Push into the face, then let the camera 'follow the thought' to the prop."
+ },
+ {
+  "shot": "s09",
+  "a": 531,
+  "b": 568,
+  "t0": 17.7,
+  "t1": 18.967,
+  "narration": "decides exactly",
+  "environment": "card face-on, then revealed as one ticket on an uncut print sheet with CMYK registration bars and crop crosshairs",
+  "characters": [],
+  "object_interaction": "the ticket becomes one of many identical tickets on a sheet",
+  "camera": {
+   "size": "insert -> wide of sheet",
+   "angle": "frontal -> top-down tilting to oblique",
+   "height": "above sheet",
+   "lens": "normal",
+   "move": "continuous pull-back ~4x f531-568 with tilt-up to reveal machine above (ease-in-out)"
+  },
+  "lighting": "clean, bright, desaturating towards white paper (#e0e0e0); emissive gold coin art",
+  "vfx": "none beyond motion blur",
+  "transition_out": "continuous",
+  "key_frames": [
+   531,
+   545,
+   556,
+   568
+  ],
+  "recreation": "Reveal-by-pull-back: a single object becomes one of a mass-produced batch."
+ },
+ {
+  "shot": "s10",
+  "a": 569,
+  "b": 680,
+  "t0": 18.967,
+  "t1": 22.7,
+  "narration": "how many winners get printed. How does the machine know which ones they are? So",
+  "environment": "toy-like ticket printing factory: yellow press with hazard stripes, teal conveyor, pink machinery, giant paper rolls, porthole windows, red-framed 'WINNERS 400,000' counter",
+  "characters": [
+   {
+    "desc": "factory worker: small flat figure in yellow hard hat inside a yellow cage/lift",
+    "position": "centre, feet ~62% height",
+    "action": "operates press, stands mostly static"
+   }
+  ],
+  "object_interaction": "print press stamps sheets (f600-660 the press head swings/plunges); WINNERS counter digits roll from 400,025 to 400,000",
+  "camera": {
+   "size": "Wide",
+   "angle": "from top-down tilting to eye level ~10° high",
+   "height": "machine height",
+   "lens": "wide",
+   "move": "continues crane-up/pull-back f569-595, then handheld-like sway left-right ~5% with slow push f600-680"
+  },
+  "lighting": "saturated toy palette (sat 0.59): blue wall #445997, teal machine #0f7c7f, magenta #c356aa, bright even light, no strong shadows",
+  "vfx": "rolling counter digits",
+  "transition_out": "dissolve",
+  "key_frames": [
+   569,
+   580,
+   594,
+   610,
+   640,
+   670
+  ],
+  "recreation": "Explainer set: a toy-like machine with a visible counter makes an abstract system concrete."
+ },
+ {
+  "shot": "s11",
+  "a": 681,
+  "b": 799,
+  "t0": 22.7,
+  "t1": 26.667,
+  "narration": "he does what any sane person would do. He blows his entire severance check on",
+  "environment": "convenience store (s05 set), slightly closer; LOTTERY terminal right",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands carrying 'DESK STUFF' box with plant",
+    "position": "left-centre, feet off bottom",
+    "action": "walks in f681-700, drops box f700-705, holds up severance check f705-740 with manic grin, slides check into lottery terminal f741-750, nervous grin teeth (f765-790), sweat drop"
+   }
+  ],
+  "object_interaction": "box of desk stuff set down; large cheque held then handed into terminal",
+  "camera": {
+   "size": "MS -> MCU",
+   "angle": "eye level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "steady push-in ~35% over f681-790 (linear), slight drift right"
+  },
+  "lighting": "flat fluorescent store light, low saturation 0.24",
+  "vfx": "sweat-drop sticker f780+",
+  "transition_out": "continuous",
+  "key_frames": [
+   681,
+   700,
+   710,
+   741,
+   760,
+   790
+  ],
+  "recreation": "Spending beat: prop hand-off to a machine while the face over-reacts."
+ },
+ {
+  "shot": "s12",
+  "a": 800,
+  "b": 836,
+  "t0": 26.667,
+  "t1": 27.9,
+  "narration": "a huge stack, spreads",
+  "environment": "same store",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "left-centre, feet ~90%",
+    "action": "laughs ecstatic (closed eyes, open grin) as cards erupt"
+   }
+  ],
+  "object_interaction": "hundreds of scratchcards burst out of the terminal and rain down, bouncing on floor",
+  "camera": {
+   "size": "MCU -> MS/wide",
+   "angle": "eye level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "pull-back ~45% f800-836 (ease-out), reveals other customers"
+  },
+  "lighting": "as s11",
+  "vfx": "card particle burst with tumbling rotation, cards settle on floor",
+  "transition_out": "dissolve",
+  "key_frames": [
+   800,
+   810,
+   820,
+   834
+  ],
+  "recreation": "Payoff of spending: particle eruption + pull-back."
+ },
+ {
+  "shot": "s13",
+  "a": 837,
+  "b": 893,
+  "t0": 27.9,
+  "t1": 29.8,
+  "narration": "them across his apartment floor and stares",
+  "environment": "hero's apartment at night: deep blue walls (#0a1778), blinds window left, small framed picture right, warm floor lamp, entire floor tiled with rows of cards",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "centre, tiny (figure ~10% of frame height), feet ~42%",
+    "action": "stands still, holding one card"
+   }
+  ],
+  "object_interaction": "rows of cards covering the floor (#6f585a mean in the field)",
+  "camera": {
+   "size": "EWS",
+   "angle": "high ~30° looking down",
+   "height": "ceiling",
+   "lens": "wide",
+   "move": "slow pull-back/rise ~8% over 57 f"
+  },
+  "lighting": "night blue ambient, warm lamp pool on floor centre; mean luma 0.20, high saturation 0.61",
+  "vfx": "none",
+  "transition_out": "dissolve",
+  "key_frames": [
+   837,
+   845,
+   870,
+   893
+  ],
+  "recreation": "Scale shot: a tiny figure in a room carpeted with props shows obsession."
+ },
+ {
+  "shot": "s14",
+  "a": 894,
+  "b": 952,
+  "t0": 29.8,
+  "t1": 31.767,
+  "narration": "until something jumps out. Every card",
+  "environment": "apartment, frontal: blue wall, framed sailboat picture, floor of cards behind; hero at a desk",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands with light stubble",
+    "position": "centre, head top ~18%, desk ~78%",
+    "action": "holds card in front of chest; f922-940 eyes go wide circles as a '19' floats out of the card to his eye; deadpan->shocked"
+   }
+  ],
+  "object_interaction": "number '19' lifts off the card and floats up to eye level f922-939",
+  "camera": {
+   "size": "MS/MCU",
+   "angle": "eye level, frontal",
+   "height": "face",
+   "lens": "normal",
+   "move": "static with micro creep"
+  },
+  "lighting": "night blue with warm desk lamp on face",
+  "vfx": "floating emissive number decal",
+  "transition_out": "dissolve",
+  "key_frames": [
+   894,
+   915,
+   925,
+   935,
+   945
+  ],
+  "recreation": "'Aha' beat: a graphic element physically leaves the prop and reaches the eye."
+ },
+ {
+  "shot": "s15",
+  "a": 953,
+  "b": 1005,
+  "t0": 31.767,
+  "t1": 33.533,
+  "narration": "has little grids of numbers",
+  "environment": "wall of many cards (grid of tickets) in dim purple/orange light",
+  "characters": [],
+  "object_interaction": "ticket faces then their number grids",
+  "camera": {
+   "size": "Insert / wide on cards",
+   "angle": "frontal",
+   "height": "card height",
+   "lens": "normal",
+   "move": "tilt-down/pedestal-down ~1 card height over 52 f, ease-in-out"
+  },
+  "lighting": "dim, low key purple #24263f with emissive gold coins",
+  "vfx": "none",
+  "transition_out": "continuous",
+  "key_frames": [
+   953,
+   970,
+   990,
+   1005
+  ],
+  "recreation": "Pedestal down from the decorated top of the prop to its data."
+ },
+ {
+  "shot": "s16",
+  "a": 1006,
+  "b": 1183,
+  "t0": 33.533,
+  "t1": 39.467,
+  "narration": "printed right on the front, and most of the numbers show up two or three times, but a few only show up once. And whenever",
+  "environment": "three stacked number grids (card backs/fronts), dark navy panels with white digits and barcodes",
+  "characters": [],
+  "object_interaction": "digits light up: individual reds f1038-1049, then a rainbow of colours by repeat (f1059-1110), all reset f1116, then only single-occurrence 'loners' glow gold (f1120-1183)",
+  "camera": {
+   "size": "Insert",
+   "angle": "frontal",
+   "height": "card",
+   "lens": "normal",
+   "move": "locked-off, micro creep"
+  },
+  "lighting": "low key navy; emissive per-digit highlights (e.g. green #5ea161, blue #347bb2, gold)",
+  "vfx": "emissive digit highlight animation in sync with narration words",
+  "transition_out": "continuous",
+  "key_frames": [
+   1006,
+   1040,
+   1060,
+   1100,
+   1116,
+   1130,
+   1170
+  ],
+  "recreation": "Data diagram on the prop: colour-code repeats, then isolate the outliers."
+ },
+ {
+  "shot": "s17",
+  "a": 1184,
+  "b": 1243,
+  "t0": 39.467,
+  "t1": 41.467,
+  "narration": "three of those loners line up in a row,",
+  "environment": "single number grid macro",
+  "characters": [
+   {
+    "desc": "yellow pencil (hand off-screen)",
+    "position": "enters bottom-left",
+    "action": "taps loners f1200-1225, strikes a line through '19 08 24' f1226-1236"
+   }
+  ],
+  "object_interaction": "pencil strike-through of the gold row",
+  "camera": {
+   "size": "ECU",
+   "angle": "frontal",
+   "height": "card",
+   "lens": "tele feel",
+   "move": "fast push-in ~2x f1184-1200 (ease-out), hold, then fast pull-back + tilt-up f1236-1243"
+  },
+  "lighting": "low key, gold glow row",
+  "vfx": "motion blur, glowing strike-through line",
+  "transition_out": "continuous",
+  "key_frames": [
+   1184,
+   1200,
+   1215,
+   1230,
+   1240
+  ],
+  "recreation": "Proof gesture: a pencil marks the pattern, then the camera snaps back to the result."
+ },
+ {
+  "shot": "s18",
+  "a": 1244,
+  "b": 1279,
+  "t0": 41.467,
+  "t1": 42.667,
+  "narration": "it's a winner. Which means",
+  "environment": "card face macro",
+  "characters": [
+   {
+    "desc": "hero's ID badge scraper",
+    "position": "sweeps left to right",
+    "action": "scratches f1244-1268"
+   }
+  ],
+  "object_interaction": "three '$500' circled values revealed; '$500 WINNER'",
+  "camera": {
+   "size": "CU card",
+   "angle": "frontal",
+   "height": "card",
+   "lens": "normal",
+   "move": "tilt-up end of whip f1244-1250, then slow creep"
+  },
+  "lighting": "warm card light, dark surround",
+  "vfx": "red circles pop on matches, latex flakes",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1244,
+   1252,
+   1262,
+   1270,
+   1278
+  ],
+  "recreation": "Confirm the prediction on the prop with the same scratch gag as s06 (callback)."
+ },
+ {
+  "shot": "s19",
+  "a": 1280,
+  "b": 1348,
+  "t0": 42.667,
+  "t1": 44.967,
+  "narration": "this guy just cracked the lottery. He could",
+  "environment": "apartment (s13 set) frontal-high: floor of cards, blinds window turns from blue to warm peach as dawn comes",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "centre, feet ~45% height (on card floor)",
+    "action": "crouched/sitting f1280-1308, rises and jumps f1310-1318, fist-pump celebrating grin f1316-1348"
+   }
+  ],
+  "object_interaction": "window blinds light up (time passing)",
+  "camera": {
+   "size": "Wide/FS",
+   "angle": "high ~15°",
+   "height": "above head",
+   "lens": "normal",
+   "move": "slow push-in ~10%"
+  },
+  "lighting": "lighting transition: blinds go from #3a3c83-ish blue to peach #f8a282 over ~30 f (dawn), wall stays navy",
+  "vfx": "lighting time-lapse",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1280,
+   1296,
+   1312,
+   1320,
+   1340
+  ],
+  "recreation": "Time passes in one shot by animating the window light, then a jump of joy."
+ },
+ {
+  "shot": "s20",
+  "a": 1349,
+  "b": 1450,
+  "t0": 44.967,
+  "t1": 48.367,
+  "narration": "walk into every gas station in the state and clean them out. So",
+  "environment": "top-down paper state road map: red highways, petrol-pump icons, 'STATE ROAD MAP' label",
+  "characters": [
+   {
+    "desc": "black marker pen (hand off-screen)",
+    "position": "enters bottom-right",
+    "action": "taps pumps one by one f1352-1400, then sweeps a red circle around the whole state f1418-1428"
+   }
+  ],
+  "object_interaction": "each tapped pump icon turns gold; f1424-1440 gold coins pop over every pump",
+  "camera": {
+   "size": "Insert / map",
+   "angle": "top-down",
+   "height": "above table",
+   "lens": "normal",
+   "move": "slow push-in ~6% with slight barrel/curl of paper"
+  },
+  "lighting": "brightest shot (mean luma 0.72): cream paper #f6edbf, even light",
+  "vfx": "icon colour swap, coin pop-ups, hand-drawn circle stroke",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1352,
+   1377,
+   1400,
+   1420,
+   1430,
+   1445
+  ],
+  "recreation": "Map-as-diagram insert to show the size of the opportunity."
+ },
+ {
+  "shot": "s21",
+  "a": 1451,
+  "b": 1503,
+  "t0": 48.367,
+  "t1": 50.133,
+  "narration": "what does he do? He calls the lottery,",
+  "environment": "hero's night room (s01 set), seen frontal behind desk with wall phone left",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "centre, head top ~38%",
+    "action": "thinks, sly look f1462, lifts wall-phone handset to his ear f1483-1490"
+   }
+  ],
+  "object_interaction": "handset with keypad comes toward camera",
+  "camera": {
+   "size": "MS -> ECU of handset",
+   "angle": "eye level",
+   "height": "face",
+   "lens": "normal",
+   "move": "static to f1482, then fast push-in ~4x f1483-1503 into the keypad (ease-in)"
+  },
+  "lighting": "warm lamp on face, dark teal wall",
+  "vfx": "keypad buttons light green f1494+",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1451,
+   1465,
+   1484,
+   1490,
+   1499
+  ],
+  "recreation": "Phone call bridge: push into the handset to travel to the other end of the line."
+ },
+ {
+  "shot": "s22",
+  "a": 1504,
+  "b": 1572,
+  "t0": 50.133,
+  "t1": 52.433,
+  "narration": "sir. That's impossible. Okay.",
+  "environment": "lottery headquarters office: big window with clouds, framed portraits, navy desk with star emblem, giant novelty cheque on wall",
+  "characters": [
+   {
+    "desc": "lottery official: white head, black hair, headset mic, navy suit, red high-back chair",
+    "position": "ECU face filling frame, then centre at desk",
+    "action": "deadpan 'impossible', then tosses the card over his shoulder f1563-1576 with a shrug"
+   }
+  ],
+  "object_interaction": "card tossed away",
+  "camera": {
+   "size": "ECU -> MS",
+   "angle": "eye level -> slight high",
+   "height": "face",
+   "lens": "normal",
+   "move": "pull-back ~4x f1512-1545 (ease-out), slight drift"
+  },
+  "lighting": "bright cool daylight from window #cee7fe, navy desk #0d1350, crisp",
+  "vfx": "match-dissolve: handset earpiece holes overlap headset earpiece f1504-1512",
+  "transition_out": "continuous",
+  "key_frames": [
+   1504,
+   1512,
+   1525,
+   1545,
+   1565
+  ],
+  "recreation": "Graphic-match dissolve phone->headset, then pull back to meet the antagonist."
+ },
+ {
+  "shot": "s23",
+  "a": 1573,
+  "b": 1655,
+  "t0": 52.433,
+  "t1": 55.2,
+  "narration": "So he walks into their office with a box full of cards.",
+  "environment": "lottery office, wider: door on right revealed",
+  "characters": [
+   {
+    "desc": "lottery official",
+    "position": "left-centre in chair",
+    "action": "blows a pink bubble-gum bubble f1580-1588, pops it, startled glasses f1590"
+   },
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands with box of cards",
+    "position": "enters right through door, ends centre-right, feet off-frame",
+    "action": "walks in f1586-1600, puts box on desk f1600-1645, grins"
+   }
+  ],
+  "object_interaction": "box full of cards placed on desk",
+  "camera": {
+   "size": "MS two-shot",
+   "angle": "eye level -> slightly high",
+   "height": "chest",
+   "lens": "normal",
+   "move": "truck right + pull-back ~30% f1576-1600 (ease-in-out) revealing the door, then crane down/right f1640-1655"
+  },
+  "lighting": "cool daylight office",
+  "vfx": "bubble pop",
+  "transition_out": "continuous",
+  "key_frames": [
+   1576,
+   1584,
+   1590,
+   1605,
+   1630,
+   1650
+  ],
+  "recreation": "Reveal the entrance with a lateral truck while the other character's gag plays."
+ },
+ {
+  "shot": "s24",
+  "a": 1656,
+  "b": 1739,
+  "t0": 55.2,
+  "t1": 58.0,
+  "narration": "He's never scratched. Sorted into winners and losers",
+  "environment": "lottery office close",
+  "characters": [
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "centre-right, head top ~5%",
+    "action": "smug half-lidded look, closes eyes smiling at 'winners'"
+   },
+   {
+    "desc": "lottery official",
+    "position": "left edge, cropped",
+    "action": "side-eye"
+   }
+  ],
+  "object_interaction": "box with two stacks of cards (winners/losers) and plant",
+  "camera": {
+   "size": "MCU",
+   "angle": "slight low",
+   "height": "chest",
+   "lens": "normal",
+   "move": "push-in ~25% f1656-1690 then hold"
+  },
+  "lighting": "cool daylight",
+  "vfx": "none",
+  "transition_out": "continuous",
+  "key_frames": [
+   1656,
+   1675,
+   1700,
+   1715,
+   1735
+  ],
+  "recreation": "Smug close-up on the hero over his evidence."
+ },
+ {
+  "shot": "s25",
+  "a": 1740,
+  "b": 1803,
+  "t0": 58.0,
+  "t1": 60.133,
+  "narration": "and gets 90% of them right by the end of",
+  "environment": "lottery office desk",
+  "characters": [
+   {
+    "desc": "lottery official",
+    "position": "left-centre",
+    "action": "leans over the cards, eyes move along the row, widens behind glasses f1790"
+   },
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands",
+    "position": "right",
+    "action": "stands smug"
+   }
+  ],
+  "object_interaction": "long row of cards spread across desk; the official's checks turn green one by one (f1757-1790)",
+  "camera": {
+   "size": "MCU -> MS",
+   "angle": "eye level",
+   "height": "desk",
+   "lens": "normal",
+   "move": "fast pull-back ~2x f1740-1755 (ease-out), then static"
+  },
+  "lighting": "cool daylight",
+  "vfx": "green tick highlights on cards",
+  "transition_out": "dissolve",
+  "key_frames": [
+   1740,
+   1748,
+   1755,
+   1770,
+   1790
+  ],
+  "recreation": "Proof beat: lay out the evidence in a row and tick it off."
+ },
+ {
+  "shot": "s26",
+  "a": 1804,
+  "b": 1897,
+  "t0": 60.133,
+  "t1": 63.267,
+  "narration": "the week. The game is gone from every store.",
+  "environment": "convenience store (s05 set), LOTTERY terminal now with 'GAME CLOSED' sign",
+  "characters": [
+   {
+    "desc": "store clerk/customer: red-shirt figure, dark hair bun",
+    "position": "left-centre, feet off-frame",
+    "action": "deadpan, holds a rosette ribbon; looks at sign"
+   },
+   {
+    "desc": "queue of customers",
+    "position": "left edge",
+    "action": "idle"
+   },
+   {
+    "desc": "hero: flat 2D cut-out, white round head (~0.36 of figure height), brown side-part hair, yellow-orange bean body, striped tie, red-lanyard ID badge, thin black stick limbs with ball hands with box",
+    "position": "enters right f1856, settles right third",
+    "action": "walks in, stands smug"
+   }
+  ],
+  "object_interaction": "GAME CLOSED sign on the terminal",
+  "camera": {
+   "size": "MS -> wide",
+   "angle": "eye level",
+   "height": "chest",
+   "lens": "normal",
+   "move": "static to f1850, then pull-back ~35% f1852-1870 (ease-out) to include hero"
+  },
+  "lighting": "flat fluorescent, lowest saturation (0.19)",
+  "vfx": "none",
+  "transition_out": "cut",
+  "key_frames": [
+   1804,
+   1825,
+   1850,
+   1862,
+   1890
+  ],
+  "recreation": "(transition_out=cut means end of video / loop point.) Bookend: return to the first public location to show the world changed."
+ }
+]

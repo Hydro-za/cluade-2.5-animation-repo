@@ -1,0 +1,1004 @@
+[
+ {
+  "shot": "s01",
+  "a": 0,
+  "b": 33,
+  "t0": 0.0,
+  "t1": 1.133,
+  "narration": "If you plant a tree",
+  "environment": "Flat farmland verge: mown grass strip with dug hole, wire fence left, empty two-lane road receding right to a low horizon, overcast-bright sky",
+  "characters": [
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "centre-left, head at 34% height, feet at 63%",
+    "action": "stands over hole (f0), crouches to plant (f8-16); tree trunk drops in from top of frame (f7-26) and lands with dust burst (f26-33); he is knocked back off-balance"
+   }
+  ],
+  "object_interaction": "a full-grown tree falls into the planting hole as the 'seed'; dust ring at base f26-33",
+  "camera": {
+   "size": "MS",
+   "angle": "eye level ~0°",
+   "height": "chest",
+   "lens": "normal",
+   "move": "locked off f0-27, then pull-back begins f28 (fast, ease-in)"
+  },
+  "lighting": "soft overcast key from upper left, bright grey sky #ccccca, saturated grass #669739; little shadow",
+  "vfx": "dust burst at trunk base f26-33; leaf clumps shake on landing",
+  "transition_out": "continuous",
+  "key_frames": [
+   0,
+   8,
+   16,
+   24,
+   30
+  ],
+  "recreation": "Gag-literal hook: the verb in the line ('plant') happens absurdly big; drop a prop tree from above with a squash-land and dust cards."
+ },
+ {
+  "shot": "s02",
+  "a": 34,
+  "b": 109,
+  "t0": 1.133,
+  "t1": 3.667,
+  "narration": "beside an empty road, cars will steer right",
+  "environment": "Same verge seen wide: lone tree on the left verge, empty grey road with white edge line running to a vanishing point at ~30% height, fenced fields",
+  "characters": [
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "left, tiny (head ~3% frame height) at 68% height",
+    "action": "tumbles from the landing, sits at tree base"
+   },
+   {
+    "desc": "white SUV (no visible driver)",
+    "position": "far road at vanishing point → right of tree",
+    "action": "appears f66, drives toward camera, veers right off the road f95-104, hits the tree f104"
+   }
+  ],
+  "object_interaction": "car steers off a dead-straight road into the only object; crash at f104 with dust plume",
+  "camera": {
+   "size": "WS→EWS",
+   "angle": "eye level, slight low ~5°",
+   "height": "~1.5 m",
+   "lens": "wide",
+   "move": "fast dolly back + rise f28-50 (≈22 f, ease-out), slow creep f50-100, then push-in + drop toward impact f104-109"
+  },
+  "lighting": "sky turns blue #91a7d0 as frame widens; sun from left, long tree shadow across road",
+  "vfx": "dust plume trailing car from f96; impact debris f104-109",
+  "transition_out": "continuous",
+  "key_frames": [
+   36,
+   50,
+   70,
+   96,
+   104,
+   108
+  ],
+  "recreation": "Reveal-by-pull-back: hold the vanishing-point composition long enough (~1.5 s) for the lone car to read before the payoff."
+ },
+ {
+  "shot": "s03",
+  "a": 110,
+  "b": 153,
+  "t0": 3.667,
+  "t1": 5.133,
+  "narration": "into it. You see, the road runs",
+  "environment": "Ground-level grass in front of the tree, crashed car partly hidden behind trunk",
+  "characters": [
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "left third, head at 16% height, seated",
+    "action": "sits against trunk, deadpan; stands up f140-153"
+   }
+  ],
+  "object_interaction": "a loose wheel rolls out from the wreck, wobbles and falls flat f110-138 (beat landed on 'You see')",
+  "camera": {
+   "size": "MS (low)",
+   "angle": "low ~5° up",
+   "height": "grass top (~0.3 m)",
+   "lens": "normal",
+   "move": "slight drift right, near-static"
+  },
+  "lighting": "midday sun, high-key, foreground grass blades sharp, tree crown in shade",
+  "vfx": "foreground grass layer occludes lower 50% of frame",
+  "transition_out": "continuous",
+  "key_frames": [
+   110,
+   120,
+   135,
+   150
+  ],
+  "recreation": "Aftermath beat: let a single prop (wheel) finish its motion during the pivot phrase."
+ },
+ {
+  "shot": "s04",
+  "a": 154,
+  "b": 239,
+  "t0": 5.133,
+  "t1": 8.0,
+  "narration": "dead straight for miles, and the only thing beside it is",
+  "environment": "Aerial over endless straight two-lane road (yellow centre line) through wheat fields (#d8c46c) and green verges; the single tree casting a long shadow",
+  "characters": [],
+  "object_interaction": "none",
+  "camera": {
+   "size": "EWS aerial",
+   "angle": "high ~35° down",
+   "height": "~40 m",
+   "lens": "wide",
+   "move": "crane up + pull back f154-169 (16 f, ease-in-out) from grass to aerial, then near-static drift f170-239"
+  },
+  "lighting": "clear day, sky #91a7d0→white haze at horizon, strong raking sun → tree shadow points right",
+  "vfx": "slight motion blur during the 16-frame crane",
+  "transition_out": "continuous",
+  "key_frames": [
+   154,
+   160,
+   169,
+   200,
+   238
+  ],
+  "recreation": "Geography shot: one fast crane to an aerial that proves 'nothing else here', then hold so the narration does the work."
+ },
+ {
+  "shot": "s05",
+  "a": 240,
+  "b": 282,
+  "t0": 8.0,
+  "t1": 9.433,
+  "narration": "this one tree. But somehow",
+  "environment": "Road-level view of the lone tree on the left verge, road vanishing left of centre",
+  "characters": [],
+  "object_interaction": "none",
+  "camera": {
+   "size": "WS",
+   "angle": "eye level",
+   "height": "~1.7 m",
+   "lens": "normal",
+   "move": "descend + push-in f240-250 (10 f, ease-out), then static hold"
+  },
+  "lighting": "same day key; tree crown backlit edges",
+  "vfx": "none",
+  "transition_out": "dissolve",
+  "key_frames": [
+   240,
+   250,
+   270
+  ],
+  "recreation": "Land the camera on the 'subject' of the video and hold it ~1 s as a title card."
+ },
+ {
+  "shot": "s06",
+  "a": 283,
+  "b": 336,
+  "t0": 9.433,
+  "t1": 11.233,
+  "narration": "somebody hits it every week",
+  "environment": "Verge at tree base: red-topped 'DAYS SINCE LAST CRASH' counter sign showing 7, low fence, road in foreground",
+  "characters": [
+   {
+    "desc": "blue minivan (no visible driver)",
+    "position": "enters right edge at 70% height",
+    "action": "drives in f309, hits trunk f316, nose rears up f318-322 and drops"
+   }
+  ],
+  "object_interaction": "car impact against trunk, front crumples",
+  "camera": {
+   "size": "CU→WS",
+   "angle": "eye→ground level",
+   "height": "0.4 m",
+   "lens": "wide",
+   "move": "3-frame dissolve in, then dolly back + drop + truck left f286-305 (≈20 f) to a lateral profile; static during crash"
+  },
+  "lighting": "bright day, hard sun from upper left",
+  "vfx": "dust puff at impact f316-322",
+  "transition_out": "continuous",
+  "key_frames": [
+   284,
+   290,
+   300,
+   316,
+   320
+  ],
+  "recreation": "Counter-prop + crash: establish the sign first, then pull back so the crash happens in the same frame as the counter."
+ },
+ {
+  "shot": "s07",
+  "a": 337,
+  "b": 363,
+  "t0": 11.233,
+  "t1": 12.133,
+  "narration": "every week. So",
+  "environment": "Same verge, tighter on the counter sign",
+  "characters": [],
+  "object_interaction": "counter flips 7→0 (f337-341); a loose tyre rolls into frame from the right and drops flat beside the post f340-352",
+  "camera": {
+   "size": "MS",
+   "angle": "eye level",
+   "height": "1 m",
+   "lens": "normal",
+   "move": "truck right + push-in f330-345 (ease-out), hold"
+  },
+  "lighting": "day; sign face lit evenly",
+  "vfx": "none",
+  "transition_out": "dissolve",
+  "key_frames": [
+   337,
+   341,
+   352,
+   359
+  ],
+  "recreation": "Make the prop state change (counter reset) a visual punchline in the next shot."
+ },
+ {
+  "shot": "s08",
+  "a": 364,
+  "b": 381,
+  "t0": 12.133,
+  "t1": 12.733,
+  "narration": "the town nails a",
+  "environment": "Close on the tree trunk with ladder, wheat field and fence behind",
+  "characters": [
+   {
+    "desc": "worker: round white head, orange cap, green shirt",
+    "position": "right of trunk, head at 47% height",
+    "action": "on stepladder hammering into trunk; spark flashes at nail point"
+   }
+  ],
+  "object_interaction": "hammering a mount onto the trunk; sparks",
+  "camera": {
+   "size": "MS",
+   "angle": "eye level",
+   "height": "2 m",
+   "lens": "normal",
+   "move": "5-frame dissolve in (f361-365), slight creep"
+  },
+  "lighting": "day, warm sun on bark from left",
+  "vfx": "small spark sprites at contact",
+  "transition_out": "whip",
+  "key_frames": [
+   366,
+   372,
+   378
+  ],
+  "recreation": "Short 'labour' insert (16 f) to set up a prop gag."
+ },
+ {
+  "shot": "s09",
+  "a": 382,
+  "b": 446,
+  "t0": 12.733,
+  "t1": 14.9,
+  "narration": "giant flashing arrow to it, so nobody can",
+  "environment": "Roadside view of the tree, road diagonal in foreground",
+  "characters": [
+   {
+    "desc": "construction worker: white hard hat, hi-vis yellow vest",
+    "position": "left, feet at 84% height",
+    "action": "stands beside a utility box, smiling"
+   },
+   {
+    "desc": "ladder worker (as s08)",
+    "position": "right of trunk",
+    "action": "still on ladder"
+   }
+  ],
+  "object_interaction": "giant red marquee arrow with chasing bulbs pops in (scale-up) f389, 'DON'T HIT THIS TREE' panel pops into the arrow f406",
+  "camera": {
+   "size": "MWS",
+   "angle": "eye level",
+   "height": "1.6 m",
+   "lens": "wide",
+   "move": "fast arc/truck left with motion blur f380-385 (≈5 f), then slow push-in"
+  },
+  "lighting": "day; arrow bulbs emissive white-yellow",
+  "vfx": "pop-in scale overshoot on the arrow and panel; bulb chase animation",
+  "transition_out": "continuous",
+  "key_frames": [
+   383,
+   389,
+   395,
+   406,
+   430
+  ],
+  "recreation": "Escalation prop pops in on its noun ('giant flashing arrow') with overshoot; arrow composition points at the problem."
+ },
+ {
+  "shot": "s10",
+  "a": 447,
+  "b": 515,
+  "t0": 14.9,
+  "t1": 17.2,
+  "narration": "miss it. Yet the crashes double. The tow",
+  "environment": "Same roadside, now at dusk; arrow and its bulbs the brightest element",
+  "characters": [
+   {
+    "desc": "hard-hat worker",
+    "position": "left",
+    "action": "stands"
+   },
+   {
+    "desc": "ladder worker",
+    "position": "right of trunk",
+    "action": "on ladder"
+   },
+   {
+    "desc": "yellow sports car, then teal sedan (no visible drivers)",
+    "position": "enter from right foreground",
+    "action": "yellow car hits the tree f477-490; teal car rear-ends it f491-500"
+   }
+  ],
+  "object_interaction": "two consecutive crashes at the newly-marked tree",
+  "camera": {
+   "size": "MWS→WS",
+   "angle": "eye level",
+   "height": "1.3 m",
+   "lens": "wide",
+   "move": "in-shot relight f444-449, then slow dolly back + crane down"
+  },
+  "lighting": "relit to dusk: luma drops 0.51→0.26, dominant warm hue ~35°; arrow bulbs now key the scene (warm pool on trunk), car headlights/taillights",
+  "vfx": "time-lapse relight; headlight glow",
+  "transition_out": "dissolve",
+  "key_frames": [
+   449,
+   465,
+   480,
+   495,
+   510
+  ],
+  "recreation": "'Worse after the fix' beat: relight to dusk inside the shot so the warning light visibly dominates."
+ },
+ {
+  "shot": "s11",
+  "a": 516,
+  "b": 569,
+  "t0": 17.2,
+  "t1": 19.0,
+  "narration": "truck guy starts parking out there with a lawn",
+  "environment": "Roadside by the tree; red tow truck with 'TREE TOWING / CASH ONLY' roof sign, 'TOWING 24 HR' door",
+  "characters": [
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "in cab → steps out right of cab, head at 45% height",
+    "action": "drives in, gets out, unfolds a lawn chair"
+   }
+  ],
+  "object_interaction": "climbs out of truck carrying a folding lawn chair",
+  "camera": {
+   "size": "CU→MS",
+   "angle": "slight low",
+   "height": "1 m",
+   "lens": "normal",
+   "move": "4-frame dissolve in (f515-519), pull back + drop f533-545, slow creep"
+  },
+  "lighting": "day again, blue sky, sun from right",
+  "vfx": "none",
+  "transition_out": "continuous",
+  "key_frames": [
+   520,
+   535,
+   545,
+   560,
+   569
+  ],
+  "recreation": "Character-business reveal: open on the sign gag, pull back to show who owns it."
+ },
+ {
+  "shot": "s12",
+  "a": 570,
+  "b": 657,
+  "t0": 19.0,
+  "t1": 21.933,
+  "narration": "chair, and he's never made more money in his life. Eventually,",
+  "environment": "Roadside: tree with arrow sign, a wrecked blue car and the tow truck behind",
+  "characters": [
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "centre, head at 15-45% height (gets closer)",
+    "action": "walks toward camera, sets chair, sits f600; puts on sunglasses f622; banknotes rain around him f630-657"
+   }
+  ],
+  "object_interaction": "sitting in lawn chair; cash showering",
+  "camera": {
+   "size": "MS→MCU",
+   "angle": "eye level, slight low",
+   "height": "1 m",
+   "lens": "normal",
+   "move": "dolly back + orbit right ~20° as he walks f570-600, then slow push-in to MCU"
+  },
+  "lighting": "warm late-afternoon sun from the left; sunglasses glint",
+  "vfx": "banknote particle shower f630-657",
+  "transition_out": "dissolve",
+  "key_frames": [
+   570,
+   590,
+   605,
+   622,
+   645
+  ],
+  "recreation": "Reward gag: sunglasses + money particles — readable at a glance, no dialogue needed."
+ },
+ {
+  "shot": "s13",
+  "a": 658,
+  "b": 686,
+  "t0": 21.933,
+  "t1": 22.9,
+  "narration": "Eventually, the sheriff",
+  "environment": "Small-town main street outside 'SHERIFF'S OFFICE' (green hanging sign, red brick)",
+  "characters": [
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "centre in driver window, head at 20% height",
+    "action": "asleep (Zs) f658-671, wakes and looks around f672-686"
+   }
+  ],
+  "object_interaction": "sleeping in parked cruiser",
+  "camera": {
+   "size": "MCU",
+   "angle": "slight low ~5°",
+   "height": "door height",
+   "lens": "normal",
+   "move": "2-frame dissolve in; slow truck right"
+  },
+  "lighting": "bright day, blue sky",
+  "vfx": "'Z' sprites",
+  "transition_out": "cut",
+  "key_frames": [
+   659,
+   665,
+   675,
+   685
+  ],
+  "recreation": "New-character intro: an idle state (asleep) that the narration interrupts."
+ },
+ {
+  "shot": "s14",
+  "a": 687,
+  "b": 731,
+  "t0": 22.9,
+  "t1": 24.4,
+  "narration": "drives out to see what's going on.",
+  "environment": "Town main street: brick shop fronts, factory chimneys with smoke plume, yellow double centre line",
+  "characters": [
+   {
+    "desc": "white sheriff cruiser",
+    "position": "centre → shrinks to vanishing point",
+    "action": "drives away from camera"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "WS chase",
+   "angle": "low ~5°",
+   "height": "1 m",
+   "lens": "normal",
+   "move": "follow dolly slower than car so it recedes (ease-in)"
+  },
+  "lighting": "day, smoke plume grey against blue",
+  "vfx": "chimney smoke",
+  "transition_out": "cut",
+  "key_frames": [
+   687,
+   700,
+   720,
+   731
+  ],
+  "recreation": "Departure: chase cam that lets the vehicle pull away into the set's vanishing point."
+ },
+ {
+  "shot": "s15",
+  "a": 732,
+  "b": 814,
+  "t0": 24.4,
+  "t1": 27.167,
+  "narration": "He goes 15 miles an hour with both hands on the wheel and",
+  "environment": "Country road shoulder, yellow centre lines, wheat field; 'YOUR SPEED 15' radar sign on a post",
+  "characters": [
+   {
+    "desc": "pedestrian: round white head, teal visor, purple shirt",
+    "position": "foreground centre-right, feet at 82%",
+    "action": "walks past and overtakes the crawling cruiser"
+   },
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "in cruiser window → right-centre CU",
+    "action": "drives hunched, both hands gripping the wheel, eyes wide"
+   }
+  ],
+  "object_interaction": "speed sign reads 15; pedestrian outpaces car",
+  "camera": {
+   "size": "WS → CU",
+   "angle": "eye level",
+   "height": "1.2 m",
+   "lens": "normal",
+   "move": "static profile f732-760, then push-in + truck past the pedestrian (head wipes frame f764-770) to CU f775, hold to f814"
+  },
+  "lighting": "bright day; sky with cumulus; hard sun",
+  "vfx": "speed-sign digits emissive",
+  "transition_out": "cut",
+  "key_frames": [
+   740,
+   762,
+   766,
+   770,
+   790
+  ],
+  "recreation": "Comic contrast in one frame (walker beats car), then a foreground-wipe push to the CU reaction."
+ },
+ {
+  "shot": "s16",
+  "a": 815,
+  "b": 859,
+  "t0": 27.167,
+  "t1": 28.667,
+  "narration": "slams right into it. He",
+  "environment": "Lateral roadside, tree with arrow sign, grass foreground strip",
+  "characters": [
+   {
+    "desc": "sheriff cruiser",
+    "position": "enters left → stops at trunk centre",
+    "action": "creeps into the tree, front bumper crumples f825-835"
+   }
+  ],
+  "object_interaction": "slow-speed collision with tree",
+  "camera": {
+   "size": "WS",
+   "angle": "eye level",
+   "height": "0.5 m",
+   "lens": "normal/tele (flat)",
+   "move": "static"
+  },
+  "lighting": "midday, flat lateral light",
+  "vfx": "small dust puff",
+  "transition_out": "cut",
+  "key_frames": [
+   815,
+   826,
+   835,
+   850
+  ],
+  "recreation": "Flat lateral 'stage' framing for a crash so speed and contact read instantly."
+ },
+ {
+  "shot": "s17",
+  "a": 860,
+  "b": 937,
+  "t0": 28.667,
+  "t1": 31.267,
+  "narration": "climbs out, furious, grabs an axe off the tow truck",
+  "environment": "Roadside in front of tree with arrow; tow truck and wreck behind; sky turning to storm",
+  "characters": [
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "centre, head at 15-35% height (gets closer)",
+    "action": "climbs out f860-872, stomps toward camera, face goes red with angry red eyes f880; catches flying axe f915-925"
+   }
+  ],
+  "object_interaction": "axe flies in from left and lands in his hand f915-925",
+  "camera": {
+   "size": "MS→MCU",
+   "angle": "slight low ~8°",
+   "height": "1 m",
+   "lens": "normal",
+   "move": "dolly back ahead of him (he gains on camera), slight handheld shake from f885"
+  },
+  "lighting": "day goes stormy in-shot: grey sky f885+, desaturated; lightning bolt f927",
+  "vfx": "asphalt cracks/debris swirl f885-937, red anger glow, lightning",
+  "transition_out": "cut",
+  "key_frames": [
+   860,
+   872,
+   880,
+   910,
+   927
+  ],
+  "recreation": "Anger escalation by world reaction: sky darkens and debris lifts as the character walks at camera."
+ },
+ {
+  "shot": "s18",
+  "a": 938,
+  "b": 964,
+  "t0": 31.267,
+  "t1": 32.167,
+  "narration": "truck and chops the",
+  "environment": "Base of the tree with arrow sign, stormy grey sky; tow guy in chair in background",
+  "characters": [
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "left of trunk, feet at 75%",
+    "action": "swings axe into trunk repeatedly"
+   },
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "background left, small",
+    "action": "sits in lawn chair watching"
+   }
+  ],
+  "object_interaction": "axe chops into trunk with lightning on each swing",
+  "camera": {
+   "size": "MS",
+   "angle": "low ~10° up",
+   "height": "0.5 m",
+   "lens": "wide",
+   "move": "slow push-in"
+  },
+  "lighting": "storm grey #42495b sky; lightning flashes light the scene white f947-960",
+  "vfx": "lightning bolts from axe, white frame flashes, wood chips",
+  "transition_out": "continuous",
+  "key_frames": [
+   938,
+   947,
+   952,
+   958
+  ],
+  "recreation": "Over-the-top action: every axe hit gets a lightning flash; motion is short, reads as 'superhuman fury'."
+ },
+ {
+  "shot": "s19",
+  "a": 965,
+  "b": 1068,
+  "t0": 32.167,
+  "t1": 35.633,
+  "narration": "thing down. While the tow truck guy watches his whole business fall over.",
+  "environment": "Stump clearing → open verge where the sky has been punched open into a bright blue hole with god-rays",
+  "characters": [
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "right edge, exits",
+    "action": "walks out of frame"
+   },
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "centre, head at 22-45% height in lawn chair",
+    "action": "watches, then tips backwards in the chair f1047-1060 and lies flat"
+   }
+  ],
+  "object_interaction": "tree launched into the sky f965-968; chair tips over",
+  "camera": {
+   "size": "MS→WS→MS",
+   "angle": "low",
+   "height": "0.5 m",
+   "lens": "wide",
+   "move": "tilt/crane up following the tree f965-985, then down and push-in to the chair f1000-1035"
+  },
+  "lighting": "storm grey replaced by a blue sky hole #64b0ea with radiating light rays",
+  "vfx": "smoke-ring vortex opens the cloud deck f967-985, debris particles, god rays",
+  "transition_out": "cut",
+  "key_frames": [
+   965,
+   968,
+   975,
+   985,
+   1030,
+   1055
+  ],
+  "recreation": "Exaggerated exit for the removed object (it is blasted to the sky) and a deadpan reaction from the loser of the change."
+ },
+ {
+  "shot": "s20",
+  "a": 1069,
+  "b": 1121,
+  "t0": 35.633,
+  "t1": 37.4,
+  "narration": "The second his cruiser's fixed, the sheriff",
+  "environment": "Auto-repair garage interior: grey concrete, red door frames, ceiling strip lights, red car ramps",
+  "characters": [
+   {
+    "desc": "round white head, red/white baseball cap, teal shirt (#2bb4a0), black stick limbs; ~3.7 heads tall [INT]",
+    "position": "right of car, head at 18% height (now as mechanic)",
+    "action": "leans on car, looks at camera"
+   }
+  ],
+  "object_interaction": "smashed cruiser snaps to fully repaired in one frame (f1103→1104)",
+  "camera": {
+   "size": "MS",
+   "angle": "eye level",
+   "height": "1.3 m",
+   "lens": "normal",
+   "move": "static creep"
+  },
+  "lighting": "cool overhead fluorescent, low saturation (0.19)",
+  "vfx": "instant model swap",
+  "transition_out": "cut",
+  "key_frames": [
+   1069,
+   1100,
+   1104,
+   1115
+  ],
+  "recreation": "Time-skip by state swap: one-frame replacement of a damaged prop with a clean one."
+ },
+ {
+  "shot": "s21",
+  "a": 1122,
+  "b": 1205,
+  "t0": 37.4,
+  "t1": 40.2,
+  "narration": "drives back out to enjoy his nice empty road and",
+  "environment": "Country road through fields, yellow double line",
+  "characters": [
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "driver window, left → tiny",
+    "action": "drives contentedly"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MCU→EWS",
+   "angle": "eye → high ~40° down",
+   "height": "1.2 m → ~25 m",
+   "lens": "normal",
+   "move": "crane up and back away from the moving car over 84 f, smooth ease-in-out"
+  },
+  "lighting": "bright day, large cumulus",
+  "vfx": "none",
+  "transition_out": "cut",
+  "key_frames": [
+   1122,
+   1145,
+   1165,
+   1190
+  ],
+  "recreation": "Calm-before payoff: a long rising pull-away gives breathing room before the gag."
+ },
+ {
+  "shot": "s22",
+  "a": 1206,
+  "b": 1283,
+  "t0": 40.2,
+  "t1": 42.8,
+  "narration": "plows straight into the stump. So how does this",
+  "environment": "Lateral roadside: stump with the marquee arrow still standing, fields, cumulus",
+  "characters": [
+   {
+    "desc": "sheriff cruiser",
+    "position": "enters right f1223 → stump at left-centre",
+    "action": "hits stump f1230, flips to stand vertical on its nose f1232-1253, falls back f1254-1258"
+   }
+  ],
+  "object_interaction": "car vaults into vertical on the stump and drops back",
+  "camera": {
+   "size": "WS",
+   "angle": "eye level",
+   "height": "0.5 m",
+   "lens": "normal/tele (flat)",
+   "move": "static, then pan/truck right to follow the car f1258-1283"
+  },
+  "lighting": "warm afternoon key from the right",
+  "vfx": "dust at contact",
+  "transition_out": "continuous",
+  "key_frames": [
+   1210,
+   1230,
+   1240,
+   1256,
+   1270
+  ],
+  "recreation": "Callback crash: same flat lateral framing as s16, bigger physics (car stands on end for ~0.7 s)."
+ },
+ {
+  "shot": "s23",
+  "a": 1284,
+  "b": 1305,
+  "t0": 42.8,
+  "t1": 43.533,
+  "narration": "keep happening?",
+  "environment": "Side of cruiser",
+  "characters": [
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "window → face fills frame → single pupil fills frame",
+    "action": "stares ahead"
+   }
+  ],
+  "object_interaction": "none",
+  "camera": {
+   "size": "MS→ECU",
+   "angle": "eye level",
+   "height": "1.2 m",
+   "lens": "normal",
+   "move": "accelerating push-in f1284-1305 (ease-in) through the eye: pupil scales up and becomes a window onto the next shot f1300-1306"
+  },
+  "lighting": "warm afternoon",
+  "vfx": "pupil acts as an iris matte carrying the next shot inside it",
+  "transition_out": "fly-through",
+  "key_frames": [
+   1284,
+   1292,
+   1298,
+   1302,
+   1305
+  ],
+  "recreation": "Concept pivot by flying into the character's eye — the 'You see' moment literally goes inside his perception."
+ },
+ {
+  "shot": "s24",
+  "a": 1306,
+  "b": 1368,
+  "t0": 43.533,
+  "t1": 45.633,
+  "narration": "Well, it's called target fixation. After",
+  "environment": "Driver POV inside dark cabin: steering wheel & gauges fill bottom 45%; foggy night road; green highway sign 'TARGET FIXATION' overhead",
+  "characters": [],
+  "object_interaction": "wiper sweeps once f1313-1327",
+  "camera": {
+   "size": "POV",
+   "angle": "eye level",
+   "height": "driver eye",
+   "lens": "normal",
+   "move": "slow push-in, sign grows from 6% to 12% frame width"
+  },
+  "lighting": "dark (luma 0.27), cool blue-grey fog #547860/#b2b5c5, dash near-black #171c20",
+  "vfx": "fog, rain streaks, wiper",
+  "transition_out": "cut",
+  "key_frames": [
+   1306,
+   1320,
+   1340,
+   1366
+  ],
+  "recreation": "Name-the-concept beat: the term is literally the road sign, seen from the victim's POV."
+ },
+ {
+  "shot": "s25",
+  "a": 1369,
+  "b": 1472,
+  "t0": 45.633,
+  "t1": 49.1,
+  "narration": "miles of nothing, that tree sticks out like a lighthouse. Especially",
+  "environment": "Night: endless straight road through dark fields, storm clouds, distant tree on horizon",
+  "characters": [
+   {
+    "desc": "cruiser (rear)",
+    "position": "centre, receding from 30% to 60% height",
+    "action": "drives away into the dark"
+   }
+  ],
+  "object_interaction": "distant tree emits a rotating lighthouse beam f1424-1440",
+  "camera": {
+   "size": "WS chase → EWS",
+   "angle": "high ~20° down",
+   "height": "~4 m",
+   "lens": "normal",
+   "move": "follow behind, car slowly pulls away; slight rise"
+  },
+  "lighting": "night storm #42495b, red taillight glow pooled on road #46242f, beam from the horizon",
+  "vfx": "sweeping light beam, fog",
+  "transition_out": "cut",
+  "key_frames": [
+   1369,
+   1395,
+   1416,
+   1428,
+   1465
+  ],
+  "recreation": "Visual simile made literal: the target object becomes a lighthouse beam."
+ },
+ {
+  "shot": "s26",
+  "a": 1473,
+  "b": 1551,
+  "t0": 49.1,
+  "t1": 51.733,
+  "narration": "with a giant flashing arrow pointing at it. So",
+  "environment": "Driver POV at night: tree with glowing arrow ahead on the right, foggy road",
+  "characters": [],
+  "object_interaction": "arrow grows as car approaches; wiper sweeps f1534-1548",
+  "camera": {
+   "size": "POV",
+   "angle": "eye level",
+   "height": "driver eye",
+   "lens": "normal",
+   "move": "slow forward dolly with slight drift right toward the arrow"
+  },
+  "lighting": "night fog; arrow bulbs are the warm key (#ff7a4a-ish glow) against cool blue",
+  "vfx": "headlight god-ray on fog f1476-1490, rain",
+  "transition_out": "cut",
+  "key_frames": [
+   1473,
+   1490,
+   1520,
+   1540
+  ],
+  "recreation": "POV approach: warm emissive target is the only warm colour in a cool frame."
+ },
+ {
+  "shot": "s27",
+  "a": 1552,
+  "b": 1637,
+  "t0": 51.733,
+  "t1": 54.6,
+  "narration": "every driver's eyes lock onto it and won't let go. And",
+  "environment": "Exterior looking through the windshield at the sheriff, night",
+  "characters": [
+   {
+    "desc": "round white head, brown cowboy hat with gold aviators on brim, black mustache, khaki uniform; eyes = two black dots",
+    "position": "centre, head at 15-30% height",
+    "action": "stares; eyes change from dots to red target-spiral eyes under a wiper pass f1584-1588"
+   }
+  ],
+  "object_interaction": "wiper pass hides the expression swap",
+  "camera": {
+   "size": "MCU",
+   "angle": "eye level",
+   "height": "driver eye",
+   "lens": "normal",
+   "move": "slow push-in f1552-1590, then near-static"
+  },
+  "lighting": "warm dash glow on face; f1589-1590 relight: background drops to near-black, single warm spot on the face (luma 0.34→0.17)",
+  "vfx": "wiper wipe, vignette spotlight",
+  "transition_out": "cut",
+  "key_frames": [
+   1555,
+   1583,
+   1586,
+   1590,
+   1620
+  ],
+  "recreation": "Hypnosis close-up: swap eyes behind a wiper wipe, then kill the background light."
+ },
+ {
+  "shot": "s28",
+  "a": 1638,
+  "b": 1753,
+  "t0": 54.6,
+  "t1": 58.467,
+  "narration": "while they stare, their hands slowly turn the wheel toward it, even when it's just a",
+  "environment": "Driver POV: road with glowing arrow-marked tree on the right, steady rain",
+  "characters": [],
+  "object_interaction": "car drifts right toward the target; wiper passes f1654-1668 and f1741-1746; behind the second pass the tree becomes a stump",
+  "camera": {
+   "size": "POV",
+   "angle": "eye level",
+   "height": "driver eye",
+   "lens": "normal",
+   "move": "slow yaw/drift right toward target f1638-1740, then fast push-in f1746-1753 (arrow fills 70% width)"
+  },
+  "lighting": "night; arrow glow is the only warm source",
+  "vfx": "rain, wiper, light bloom",
+  "transition_out": "cut",
+  "key_frames": [
+   1640,
+   1680,
+   1720,
+   1742,
+   1746,
+   1753
+  ],
+  "recreation": "Show the mechanism: the camera itself drifts toward the target; swap tree→stump behind the wiper for the callback."
+ },
+ {
+  "shot": "s29",
+  "a": 1754,
+  "b": 1782,
+  "t0": 58.467,
+  "t1": 59.433,
+  "narration": "stump.",
+  "environment": "Night lateral roadside: stump + glowing arrow at left, rain, dark clouds",
+  "characters": [
+   {
+    "desc": "sheriff cruiser",
+    "position": "right → stump",
+    "action": "drives in and hits the stump again; stops with headlights on"
+   }
+  ],
+  "object_interaction": "final crash into the stump",
+  "camera": {
+   "size": "WS",
+   "angle": "eye level",
+   "height": "0.5 m",
+   "lens": "normal/tele (flat)",
+   "move": "static"
+  },
+  "lighting": "night #1f212e sky, arrow glow, headlight beams",
+  "vfx": "rain, headlight cones",
+  "transition_out": "cut",
+  "key_frames": [
+   1754,
+   1760,
+   1770,
+   1782
+  ],
+  "recreation": "Button: repeat the crash framing a third time at night — the rule of three closes the loop."
+ }
+]

@@ -1,0 +1,5 @@
+id: clerk
+name: Clerk
+height_m: 1.65
+outfit: {top: "#fbbd29", top_style: shirt, bottom: "#3d4a7a", accent: "#3d71c4", accessory: tie}
+hair: {style: short, color: "#ae5e3d"}

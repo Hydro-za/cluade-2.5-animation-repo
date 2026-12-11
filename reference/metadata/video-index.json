@@ -1,0 +1,62 @@
+[
+  {
+    "id": "v001",
+    "title": "How Mine Salting Worked",
+    "duration_s": 61.12,
+    "fps": 30.0,
+    "width": 360,
+    "height": 640,
+    "frames": 1832,
+    "shots": 31,
+    "integrated_lufs": -14.0,
+    "frame_path": "media/frames/v001/v001_f{frame:05d}.jpg"
+  },
+  {
+    "id": "v002",
+    "title": "How a Mirror Rigged a Horse Race",
+    "duration_s": 64.128,
+    "fps": 30.0,
+    "width": 360,
+    "height": 640,
+    "frames": 1922,
+    "shots": 27,
+    "integrated_lufs": -14.0,
+    "frame_path": "media/frames/v002/v002_f{frame:05d}.jpg"
+  },
+  {
+    "id": "v003",
+    "title": "Why Perfect Railroads Don't Work",
+    "duration_s": 65.216,
+    "fps": 30.0,
+    "width": 360,
+    "height": 640,
+    "frames": 1955,
+    "shots": 31,
+    "integrated_lufs": -14.0,
+    "frame_path": "media/frames/v003/v003_f{frame:05d}.jpg"
+  },
+  {
+    "id": "v004",
+    "title": "He Could Spot Winning Tickets Just by Looking",
+    "duration_s": 63.317,
+    "fps": 30.0,
+    "width": 360,
+    "height": 640,
+    "frames": 1898,
+    "shots": 24,
+    "integrated_lufs": -14.0,
+    "frame_path": "media/frames/v004/v004_f{frame:05d}.jpg"
+  },
+  {
+    "id": "v005",
+    "title": "The Instinct That Makes You Crash",
+    "duration_s": 59.477,
+    "fps": 30.0,
+    "width": 360,
+    "height": 640,
+    "frames": 1783,
+    "shots": 29,
+    "integrated_lufs": -14.0,
+    "frame_path": "media/frames/v005/v005_f{frame:05d}.jpg"
+  }
+]
