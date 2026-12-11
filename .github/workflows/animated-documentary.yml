@@ -49,3 +49,18 @@ jobs:
             animated-documentary/projects/ci/work/words.json
             animated-documentary/projects/ci/work/mix.json
           if-no-files-found: ignore
+  standalone-skill:
+    # Runs the skill file's own Step 0 on a bare machine: fetch toolkit from GitHub, install, self-test.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: animated-documentary/.claude/skills
+      - name: Step 0 exactly as written in SKILL.md, from an empty HOME
+        run: |
+          sed -n '/^## Step 0/,/^## Stage 1/p' animated-documentary/.claude/skills/animated-documentary/SKILL.md \
+            | awk '/^```bash$/{f=1;next} /^```$/{f=0} f' > /tmp/step0.sh
+          cat /tmp/step0.sh
+          mkdir -p /tmp/home && cd /tmp/home
+          HOME=/tmp/home bash -e /tmp/step0.sh
