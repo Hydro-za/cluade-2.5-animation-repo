@@ -50,7 +50,7 @@ profiles:
 look:
   # Shared ClipFact grade applied to every engine's frames by scripts/rendering/post_grade.py
   grade:                               # numbers measured on the 5 reference Shorts
-    saturation: 1.10
+    saturation: 1.25                   # refs are saturated, warm sets (v003 canyon, station)
     contrast: 1.06
     lift: [0.05, 0.03, 0.045]          # lifted violet blacks (darkest ~#2a1829, never #000)
     gain: [1.02, 1.00, 0.97]           # warm highlights

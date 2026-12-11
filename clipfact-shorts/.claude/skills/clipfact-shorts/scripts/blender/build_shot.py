@@ -37,10 +37,11 @@ import cfb_char as K  # noqa: E402
 import cfcommon as cf  # noqa: E402
 
 SIZES = {  # visible height at the subject (m) and default lens (mm, vertical 36 mm sensor)
-    "ECU": (0.32, 65), "CU": (0.62, 50), "MCU": (0.95, 42), "MS": (1.35, 35), "MLS": (2.1, 32),
-    "WS": (4.2, 28), "EWS": (11.0, 24),
+    # reference look (v003): wide lens close to the subject, so the set wraps around a small character
+    "ECU": (0.55, 35), "CU": (1.10, 28), "MCU": (1.90, 24), "MS": (3.0, 21), "MLS": (4.0, 19),
+    "WS": (6.5, 17), "EWS": (14.0, 16),
 }
-HEIGHTS = {"eye": 0.92, "low": 0.32, "ground": 0.08, "high": 1.6, "overhead": 4.0}   # x subject height
+HEIGHTS = {"eye": 0.62, "low": 0.30, "ground": 0.08, "high": 1.6, "overhead": 4.0}   # x subject height; eye = chest-high like the refs
 
 
 def argv():
@@ -68,7 +69,7 @@ def preset_camera(cam_spec, subject_pos, subject_h, n_frames):
     vis_h, lens = SIZES[size]
     lens = cam_spec.get("lens", lens)
     d = vis_h * lens / 36.0                                     # distance that frames vis_h on a vertical 36 mm fit
-    az = math.radians(cam_spec.get("side", 0.0))              # yaw around the subject, 0 = camera on -Y looking +Y
+    az = math.radians(cam_spec.get("side", 50.0))             # yaw around the subject; default 50: the street recedes (refs never shoot flat-on)
     h_rel = cam_spec.get("height", HEIGHTS.get(cam_spec.get("angle", "eye"), 0.92))
     sx, sy, sz = subject_pos
     # framing centre: CU on the eyes, MS on the chest, wides a little above the middle
@@ -203,7 +204,7 @@ def main():
                 keys.append(dict(base, f=f, pos=tuple(Vector(base["pos"]) + d), look=tuple(Vector(base["look"]) + d)))
     yaw = math.degrees(math.atan2(keys[0]["look"][0] - keys[0]["pos"][0], keys[0]["look"][1] - keys[0]["pos"][1]))
     C.light_rig(light, yaw)
-    dof = spec.get("dof", {"fstop": {"ECU": 1.8, "CU": 2.0, "MCU": 2.4, "MS": 2.8}.get(cam_spec.get("shot", "MS"), 0)})
+    dof = spec.get("dof", {"fstop": {"ECU": 1.2, "CU": 1.2, "MCU": 1.4, "MS": 1.4, "MLS": 1.8, "WS": 2.8}.get(cam_spec.get("shot", "MS"), 0)})
     if dof and dof.get("fstop", 0) <= 0:
         dof = None
     C.bake_camera(cam, keys, (0, n - 1), creep=cam_spec.get("creep", 0.0018), kicks=spec.get("kicks", []), dof=dof,

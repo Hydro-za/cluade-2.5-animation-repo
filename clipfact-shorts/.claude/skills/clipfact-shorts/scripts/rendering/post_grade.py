@@ -60,8 +60,8 @@ def chunks(words: list, max_words: int) -> list:
     out = []
     for i in range(0, len(words), max_words):
         grp = words[i:i + max_words]
-        out.append({"text": " ".join(w["word"] for w in grp).upper(), "start": grp[0]["start"], "end": grp[-1]["end"],
-                    "words": [{"w": w["word"].upper(), "t": w["start"], "hl": bool(w.get("hl"))} for w in grp]})
+        out.append({"text": " ".join(w["word"] for w in grp), "start": grp[0]["start"], "end": grp[-1]["end"],   # case as spoken, like the refs
+                    "words": [{"w": w["word"], "t": w["start"], "hl": bool(w.get("hl"))} for w in grp]})
     for a, b in zip(out, out[1:]):
         if b["start"] - a["end"] < 0.6:                       # short gaps: no blank flash between cards
             a["end"] = b["start"]
@@ -126,7 +126,7 @@ def run(frames: Path, out: Path, prod: Path | None, t0: float, captions: bool):
 def selftest():
     w = [{"word": x, "start": i * 0.3, "end": i * 0.3 + 0.25} for i, x in enumerate("one two three four five".split())]
     c = chunks(w, 3)
-    assert [k["text"] for k in c] == ["ONE TWO THREE", "FOUR FIVE"] and c[0]["end"] == c[1]["start"], c
+    assert [k["text"] for k in c] == ["one two three", "four five"] and c[0]["end"] == c[1]["start"], c
     g = {"vignette": 0.28, "lift": [0.05, 0.03, 0.045], "bloom_threshold": 0.9, "bloom_strength": 0.0}
     a = np.asarray(grade(Image.new("RGB", (90, 160), (128, 128, 128)), g), dtype=np.float32)
     k = a[0, 0, 0] / a[80, 45, 0]

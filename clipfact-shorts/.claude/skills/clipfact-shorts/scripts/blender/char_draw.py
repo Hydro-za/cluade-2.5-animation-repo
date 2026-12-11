@@ -92,7 +92,7 @@ class Designer:
         g = lambda k, d: spec.get(k, d)
         stocky = g("build", "normal") == "stocky"
         self.H = float(g("height_m", 1.45 if stocky else 1.65))
-        self.ratio = float(g("head_ratio", 2.6 if stocky else 3.5))
+        self.ratio = float(g("head_ratio", 2.5 if stocky else 3.1))       # refs read ~3 heads tall in frame
         self.hh = self.H / self.ratio                                   # head height
         self.hw = self.hh / float(g("head_hw", 0.97))                   # W: near-round head
         W, hh = self.hw, self.hh
@@ -113,10 +113,10 @@ class Designer:
         self.leg_w = W * float(g("leg_w", 0.055))
         self.wobble = W * 0.007                                         # hand-drawn stroke wobble
         neck = self.H - hh * 0.90                                       # chin overlaps the bean top
-        hip = hh * float(g("leg_hh", 0.62 if stocky else 1.45))
+        hip = hh * float(g("leg_hh", 0.62 if stocky else 1.05))
         self.bean_top = neck - hip + hh * 0.06                          # bean measured from the hip pivot
         self.bean_bot = -hh * (0.30 if self.top_style in ("coat", "dress") else 0.16)
-        self.bean_w = W * float(g("torso_w", 0.80 if stocky else 0.62))
+        self.bean_w = W * float(g("torso_w", 0.95 if stocky else 0.80))   # refs: body nearly head-wide
         arm = hh * (0.42 if stocky else 0.52)
         self.j = {"hip_z": hip, "knee_z": hip * 0.5, "neck_z": neck, "shoulder_z": neck - hh * 0.25,
                   "shoulder_x": self.bean_w * 0.47, "hip_x": self.bean_w * 0.22, "upper_arm": arm, "fore_arm": arm}

@@ -202,9 +202,9 @@ def town_street(seed=1, light="day", length=60.0, palette="storybook", props=Tru
     pal = PALETTES[palette]
     ground = M("CF_Grass", "#7fae5a", var=0.15, scale=0.6, grime=0.0)
     g = C.box("ground", (400, 400, 0.1), (0, 0, -0.14), ground, ink=False)     # top below the road: no z-fight in EEVEE
-    road = M("CF_Cobble", "#a39a8c", var=0.1, pattern="cobble:1.4", color2="#5b544d", grime=0.0)
+    road = M("CF_Cobble", "#b07a55", var=0.18, pattern="cobble:1.4", color2="#4a2f2a", grime=0.0)   # warm, saturated like the refs
     C.box("road", (length + 40, 6.0, 0.02), (0, 0, -0.02), road, ink=False)
-    pave = M("CF_Pave", "#c9bda8", var=0.08, pattern="tile:1", color2="#7d7466", grime=0.0)
+    pave = M("CF_Pave", "#d39a6e", var=0.14, pattern="tile:1", color2="#7a4a3a", grime=0.0)
     curb = M("CF_Curb", "#b8ad9a", var=0.06)
     for side in (1, -1):
         C.box(f"pave{side}", (length + 40, 3.0, 0.14), (0, side * 4.5, 0), pave, ink=False)
