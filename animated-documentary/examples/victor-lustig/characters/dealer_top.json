@@ -1,0 +1,5 @@
+{"id": "dealer_top", "name": "Scrap dealer (top hat)", "skin": "tan", "height": 1.02, "build": 1.05,
+ "head": {"w": 0.98, "h": 1.05, "squareness": 2.8},
+ "hair": {"style": "short", "color": "#9a9aa6"}, "mustache": "walrus", "brows": {"color": "#9a9aa6", "weight": 1.2},
+ "hat": {"type": "top", "color": "#2a2832"},
+ "outfit": {"type": "suit", "top": "#2f3f5e", "pants": "#273248", "shoes": "#1f1a1e", "tie": "#7a2834", "vest": null}}

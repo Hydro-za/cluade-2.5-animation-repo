@@ -1,0 +1,19 @@
+{
+ "video": "out\\lustig_opening.mp4",
+ "probe": {
+  "w": 1920,
+  "h": 1080,
+  "fps": 30.0,
+  "frames": 2354,
+  "vdur": 78.466667,
+  "adur": 78.467,
+  "sr": 48000
+ },
+ "loudness_lufs": -14.0,
+ "peak_dbfs": -1.0,
+ "av_lag_ms": 5.0,
+ "freeze_frames_max": null,
+ "issues": [],
+ "fixes_applied": [],
+ "pass": true
+}

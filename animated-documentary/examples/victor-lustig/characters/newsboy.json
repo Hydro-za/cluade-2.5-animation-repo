@@ -1,0 +1,5 @@
+{"id": "newsboy", "name": "Newspaper boy", "skin": "tan", "height": 0.8, "build": 0.9,
+ "head": {"w": 1.02, "h": 1.0}, "eyes": {"size": 1.1},
+ "hair": {"style": "short", "color": "#5a3a22"},
+ "hat": {"type": "cap", "color": "#8a6a4a"},
+ "outfit": {"type": "shirt", "top": "#c95f3a", "pants": "#5a4a3a", "shoes": "#3d2a22", "pattern": "plaid", "pattern_color": "#8a3a22", "belt": "#5a3a22"}}

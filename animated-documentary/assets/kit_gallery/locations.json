@@ -1,0 +1,12 @@
+{
+ "night_forest": {"kit": "night_forest", "seed": 1, "params": {}, "tods": ["night"]},
+ "stone_interior": {"kit": "stone_interior", "seed": 2, "params": {}, "tods": ["interior", "night"]},
+ "office": {"kit": "office", "seed": 3, "params": {}, "tods": ["day", "night"]},
+ "sea": {"kit": "sea", "seed": 4, "params": {}, "tods": ["day", "dusk", "night"]},
+ "paris_street": {"kit": "paris_street", "seed": 11, "params": {}, "tods": ["day", "night"]},
+ "eiffel_plaza": {"kit": "eiffel_plaza", "seed": 5, "params": {"tower_h": 900}, "tods": ["golden"]},
+ "hotel_salon": {"kit": "hotel_salon", "seed": 9, "params": {"table": true, "table_y": 880}, "tods": ["interior"]},
+ "title_wall": {"kit": "title_wall", "seed": 3, "params": {"text": "CHAPTER ONE"}, "tods": ["interior"]},
+ "desk_insert": {"kit": "desk_insert", "seed": 4, "params": {"doc": "newspaper"}, "tods": ["day"]},
+ "paper_map": {"kit": "paper_map", "seed": 2, "params": {"label": "VIENNA", "pin": [1080, 470]}, "tods": ["day"]}
+}

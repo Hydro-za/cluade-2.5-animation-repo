@@ -1,0 +1,327 @@
+{
+ "characters": {
+  "lustig": "d92669bd22ac",
+  "poisson": "3e6b080542f1",
+  "newsboy": "266b44840d33",
+  "gendarme": "8aba09a89cd9",
+  "dealer_top": "d32889526a4f",
+  "dealer_ginger": "85fc23b4e1c4",
+  "dealer_bowler": "7d5a1197cbf0"
+ },
+ "locations": {
+  "title_paris": "11386f81bbeb",
+  "rue": "e2021cf83971",
+  "champ_de_mars": "3db47adbd1c3",
+  "champ_rusty": "968527573f4d",
+  "crillon_salon": "a9bb3337683b",
+  "newspaper": "d1bdbfbe6c6e",
+  "letterhead": "da42f87f6d17",
+  "map_paris": "83b823f6e2a2",
+  "crillon_meeting": "fbc5e29ffbbd"
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "frames": [
+    0,
+    56
+   ],
+   "location": "title_paris",
+   "tod": "interior",
+   "actors": []
+  },
+  {
+   "id": "s02",
+   "frames": [
+    56,
+    144
+   ],
+   "location": "rue",
+   "tod": "golden",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s03",
+   "frames": [
+    144,
+    218
+   ],
+   "location": "champ_de_mars",
+   "tod": "golden",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s04",
+   "frames": [
+    218,
+    290
+   ],
+   "location": "champ_de_mars",
+   "tod": "day",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s05",
+   "frames": [
+    290,
+    416
+   ],
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "actors": [
+    "lustig",
+    "poisson"
+   ]
+  },
+  {
+   "id": "s06",
+   "frames": [
+    416,
+    479
+   ],
+   "location": "rue",
+   "tod": "day",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s07",
+   "frames": [
+    479,
+    536
+   ],
+   "location": "rue",
+   "tod": "day",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s08",
+   "frames": [
+    536,
+    582
+   ],
+   "location": "rue",
+   "tod": "day",
+   "actors": [
+    "lustig",
+    "newsboy"
+   ]
+  },
+  {
+   "id": "s09",
+   "frames": [
+    582,
+    638
+   ],
+   "location": "rue",
+   "tod": "day",
+   "actors": [
+    "lustig",
+    "newsboy"
+   ]
+  },
+  {
+   "id": "s10",
+   "frames": [
+    638,
+    686
+   ],
+   "location": "rue",
+   "tod": "day",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s11",
+   "frames": [
+    686,
+    790
+   ],
+   "location": "rue",
+   "tod": "day",
+   "actors": [
+    "lustig",
+    "newsboy"
+   ]
+  },
+  {
+   "id": "s12",
+   "frames": [
+    790,
+    875
+   ],
+   "location": "newspaper",
+   "tod": "day",
+   "actors": []
+  },
+  {
+   "id": "s13",
+   "frames": [
+    875,
+    1010
+   ],
+   "location": "champ_rusty",
+   "tod": "day",
+   "actors": []
+  },
+  {
+   "id": "s14",
+   "frames": [
+    1010,
+    1148
+   ],
+   "location": "champ_de_mars",
+   "tod": "day",
+   "actors": [
+    "gendarme"
+   ]
+  },
+  {
+   "id": "s15",
+   "frames": [
+    1148,
+    1256
+   ],
+   "location": "rue",
+   "tod": "day",
+   "actors": [
+    "dealer_bowler",
+    "dealer_ginger",
+    "dealer_top"
+   ]
+  },
+  {
+   "id": "s16",
+   "frames": [
+    1256,
+    1330
+   ],
+   "location": "rue",
+   "tod": "golden",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s17",
+   "frames": [
+    1330,
+    1405
+   ],
+   "location": "letterhead",
+   "tod": "day",
+   "actors": []
+  },
+  {
+   "id": "s18",
+   "frames": [
+    1405,
+    1497
+   ],
+   "location": "crillon_salon",
+   "tod": "interior",
+   "actors": [
+    "lustig"
+   ]
+  },
+  {
+   "id": "s19",
+   "frames": [
+    1497,
+    1638
+   ],
+   "location": "rue",
+   "tod": "golden",
+   "actors": [
+    "dealer_bowler",
+    "dealer_ginger",
+    "dealer_top",
+    "poisson"
+   ]
+  },
+  {
+   "id": "s20",
+   "frames": [
+    1638,
+    1810
+   ],
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "actors": [
+    "dealer_bowler",
+    "dealer_ginger",
+    "dealer_top",
+    "poisson"
+   ]
+  },
+  {
+   "id": "s21",
+   "frames": [
+    1810,
+    1921
+   ],
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "actors": [
+    "dealer_bowler",
+    "dealer_ginger",
+    "dealer_top",
+    "lustig",
+    "poisson"
+   ]
+  },
+  {
+   "id": "s22",
+   "frames": [
+    1921,
+    2085
+   ],
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "actors": [
+    "dealer_ginger",
+    "lustig",
+    "poisson"
+   ]
+  },
+  {
+   "id": "s23",
+   "frames": [
+    2085,
+    2168
+   ],
+   "location": "champ_de_mars",
+   "tod": "golden",
+   "actors": []
+  },
+  {
+   "id": "s24",
+   "frames": [
+    2168,
+    2353
+   ],
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "actors": [
+    "dealer_bowler",
+    "dealer_ginger",
+    "dealer_top",
+    "lustig",
+    "poisson"
+   ]
+  }
+ ],
+ "fps": 30,
+ "frames": 2354,
+ "duration": 78.44999999999999
+}

@@ -1,0 +1,7 @@
+{"id": "poisson", "name": "Andre Poisson, scrap dealer", "skin": "light", "height": 0.94, "build": 1.25,
+ "head": {"w": 1.06, "h": 0.98, "squareness": 2.2},
+ "eyes": {"style": "dot", "size": 1.05, "spacing": 0.9}, "brows": {"color": "#8a6a4a", "weight": 1.1},
+ "hair": {"style": "side_tufts", "color": "#8a6a4a"}, "mustache": "walrus", "glasses": "round",
+ "hat": {"type": "bowler", "color": "#6b4a34"},
+ "outfit": {"type": "suit", "top": "#9a6b45", "pants": "#7a5338", "shoes": "#3d2a22", "shirt": "#f7f3ea", "tie": "#2f5d7a",
+            "vest": "#c9a46a", "pattern": null, "buttons": "#d9b45a"}}

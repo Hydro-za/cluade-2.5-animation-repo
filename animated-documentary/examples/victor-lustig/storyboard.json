@@ -1,0 +1,1785 @@
+{
+ "title": "The Man Who Sold the Eiffel Tower - opening",
+ "fps": 30,
+ "size": [
+  1920,
+  1080
+ ],
+ "tail": 0.6,
+ "words": "work/words.json",
+ "characters": "characters",
+ "locations": "locations.json",
+ "captions": {
+  "enabled": true,
+  "max_words": 7,
+  "size": 58
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "start": 0,
+   "location": "title_paris",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.12
+     ],
+     "smoother"
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "start": "w3",
+   "location": "rue",
+   "tod": "golden",
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "camera": [
+    [
+     0,
+     [
+      760,
+      560,
+      1.05
+     ]
+    ],
+    [
+     "p1",
+     [
+      1060,
+      560,
+      1.08
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 380,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "smug",
+     "prop": "cane",
+     "track": [
+      {
+       "at": 0,
+       "walk_to": 1160,
+       "speed": 260
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "start": "w14",
+   "location": "champ_de_mars",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      760,
+      1.35
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      520,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 640,
+     "y": 960,
+     "scale": 0.9,
+     "view": "3q",
+     "facing": 1,
+     "expr": "smug",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w15",
+       "pose": "present"
+      },
+      {
+       "at": "w17",
+       "expr": "happy"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "VENDU!",
+     "at": "w17",
+     "x": 1320,
+     "y": 360,
+     "rot": -12,
+     "size": 110
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "start": "w19",
+   "location": "champ_de_mars",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      700,
+      1.35
+     ]
+    ],
+    [
+     "w23",
+     [
+      960,
+      700,
+      1.35
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.0
+     ],
+     "out"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 960,
+     "y": 960,
+     "scale": 1.0,
+     "view": "front",
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w20",
+       "pose": "shrug"
+      },
+      {
+       "at": "w20",
+       "expr": "smug"
+      },
+      {
+       "at": "w23",
+       "pose": "stand"
+      },
+      {
+       "at": "w23",
+       "look": [
+        3,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "cross",
+     "at": "w21",
+     "until": "w23",
+     "x": 960,
+     "y": 300,
+     "r": 120
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "start": "w25",
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.12
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "poisson",
+     "x": 1220,
+     "y": 930,
+     "scale": 1.05,
+     "view": "3q",
+     "facing": -1,
+     "expr": "worried",
+     "pose": "hold_r",
+     "prop": "bag",
+     "track": [
+      {
+       "at": "w33",
+       "pose": "present",
+       "dur": 0.4
+      },
+      {
+       "at": "w35",
+       "prop": null
+      },
+      {
+       "at": "w35",
+       "pose": "stand"
+      }
+     ]
+    },
+    {
+     "char": "lustig",
+     "x": 720,
+     "y": 930,
+     "scale": 1.05,
+     "view": "3q",
+     "facing": 1,
+     "expr": "smug",
+     "track": [
+      {
+       "at": "w34",
+       "pose": "handshake",
+       "dur": 0.35
+      },
+      {
+       "at": "w35",
+       "prop": "bag"
+      },
+      {
+       "at": "w35",
+       "pose": "hold_r"
+      },
+      {
+       "at": "w36",
+       "expr": "happy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "start": "w39",
+   "location": "rue",
+   "tod": "day",
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      520,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      940,
+      500,
+      1.06
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 760,
+     "y": 1500,
+     "scale": 2.5,
+     "view": "3q",
+     "facing": 1,
+     "expr": "smug",
+     "track": [
+      {
+       "at": "w42",
+       "pose": "wave",
+       "dur": 0.4
+      },
+      {
+       "at": "w43e",
+       "pose": "stand"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "VICTOR LUSTIG",
+     "sub": "con man, born 1890",
+     "at": "w42",
+     "x": 1390,
+     "y": 330,
+     "size": 70
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "start": "w44",
+   "location": "rue",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.1
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      540,
+      1.04
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 1260,
+     "y": 1060,
+     "scale": 1.7,
+     "view": "3q",
+     "facing": -1,
+     "expr": "talk",
+     "speak": [
+      [
+       "w44",
+       "w47"
+      ]
+     ],
+     "track": [
+      {
+       "at": "w45",
+       "pose": "present",
+       "dur": 0.4
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "text",
+     "text": "Bonjour!",
+     "at": "w45",
+     "x": 420,
+     "y": 260,
+     "size": 70
+    },
+    {
+     "type": "text",
+     "text": "Guten Tag!",
+     "at": "w46",
+     "x": 640,
+     "y": 420,
+     "size": 70
+    },
+    {
+     "type": "text",
+     "text": "Buongiorno!",
+     "at": "w47",
+     "x": 380,
+     "y": 600,
+     "size": 70
+    },
+    {
+     "type": "text",
+     "text": "Hello!",
+     "at": "w47e",
+     "x": 700,
+     "y": 760,
+     "size": 70
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "start": "w48",
+   "location": "rue",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      340,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 960,
+     "y": 930,
+     "scale": 1.35,
+     "view": "front",
+     "expr": "happy",
+     "pose": "hips",
+     "track": [
+      {
+       "at": "w49",
+       "pose": "present2",
+       "dur": 0.4
+      }
+     ]
+    },
+    {
+     "char": "newsboy",
+     "x": 1500,
+     "y": 960,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "surprised"
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "start": "w51",
+   "location": "rue",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      900,
+      560,
+      1.15
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.18
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 760,
+     "y": 930,
+     "scale": 1.25,
+     "view": "side",
+     "facing": 1,
+     "expr": "smug",
+     "track": [
+      {
+       "at": "w52",
+       "pose": "bow",
+       "dur": 0.5
+      },
+      {
+       "at": "w55e",
+       "pose": "stand",
+       "dur": 0.4
+      }
+     ]
+    },
+    {
+     "char": "newsboy",
+     "x": 1220,
+     "y": 950,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "happy",
+     "track": [
+      {
+       "at": "w55",
+       "pose": "arms_up",
+       "dur": 0.4
+      },
+      {
+       "at": "w55",
+       "hop": 40,
+       "dur": 0.5
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "\"COUNT\" LUSTIG",
+     "at": "w54",
+     "x": 960,
+     "y": 210,
+     "size": 64,
+     "color": "#2f4f8a"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "start": "w56",
+   "location": "rue",
+   "tod": "day",
+   "transition": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 960,
+     "y": 1560,
+     "scale": 2.7,
+     "view": "front",
+     "expr": "scheming",
+     "track": [
+      {
+       "at": "w58",
+       "look": [
+        3,
+        0
+       ]
+      },
+      {
+       "at": "w59",
+       "pose": "shh",
+       "dur": 0.4
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "NOT A COUNT",
+     "at": "w58",
+     "x": 1440,
+     "y": 330,
+     "rot": 10,
+     "size": 84
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "start": "w61",
+   "location": "rue",
+   "tod": "day",
+   "transition": {
+    "type": "wipe",
+    "dur": 0.5,
+    "dir": "right"
+   },
+   "camera": [
+    [
+     0,
+     [
+      880,
+      560,
+      1.12
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "newsboy",
+     "x": 1180,
+     "y": 950,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "happy",
+     "pose": "hold_r",
+     "prop": "newspaper",
+     "track": [
+      {
+       "at": "w64",
+       "pose": "present",
+       "dur": 0.35
+      },
+      {
+       "at": "w65",
+       "prop": null
+      },
+      {
+       "at": "w65",
+       "pose": "stand"
+      }
+     ]
+    },
+    {
+     "char": "lustig",
+     "x": 760,
+     "y": 930,
+     "scale": 1.1,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w64",
+       "pose": "handshake",
+       "dur": 0.35
+      },
+      {
+       "at": "w65",
+       "prop": "newspaper"
+      },
+      {
+       "at": "w65",
+       "pose": "read",
+       "dur": 0.5
+      },
+      {
+       "at": "w65",
+       "facing": -1
+      },
+      {
+       "at": "w67",
+       "expr": "surprised"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "start": "w70",
+   "location": "newspaper",
+   "tod": "day",
+   "transition": {
+    "type": "xfade",
+    "dur": 0.4
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      640,
+      0.92
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      420,
+      1.25
+     ],
+     "smoother"
+    ]
+   ]
+  },
+  {
+   "id": "s13",
+   "start": "w77",
+   "location": "champ_rusty",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      380,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "props": [
+    {
+     "prop": "money",
+     "at": "w83",
+     "x": 640,
+     "y": 910,
+     "scale": 4.0,
+     "rot": -8
+    },
+    {
+     "prop": "money",
+     "at": "w85",
+     "x": 960,
+     "y": 920,
+     "scale": 4.0,
+     "rot": 6
+    },
+    {
+     "prop": "bag",
+     "at": "w87",
+     "x": 1290,
+     "y": 870,
+     "scale": 4.0
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "A FORTUNE",
+     "at": "w86",
+     "x": 960,
+     "y": 210,
+     "size": 70,
+     "color": "#2f6d5a"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "start": "w88",
+   "location": "champ_de_mars",
+   "tod": "day",
+   "transition": {
+    "type": "dip",
+    "dur": 0.5,
+    "color": "#fffaf0"
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      520,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      0.85
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "gendarme",
+     "x": 560,
+     "y": 990,
+     "scale": 0.9,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w99",
+       "pose": "point_up",
+       "dur": 0.4
+      },
+      {
+       "at": "w102",
+       "expr": "sad"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "BUILT FOR THE 1889 WORLD'S FAIR",
+     "at": "w92",
+     "until": "w97",
+     "x": 960,
+     "y": 170,
+     "size": 52,
+     "color": "#2f4f8a"
+    },
+    {
+     "type": "label",
+     "text": "A 20-YEAR PERMIT",
+     "at": "w99",
+     "x": 960,
+     "y": 170,
+     "size": 56,
+     "color": "#b3263a"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "start": "w104",
+   "location": "rue",
+   "tod": "day",
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.08
+     ]
+    ],
+    [
+     "p1",
+     [
+      1040,
+      560,
+      1.12
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "dealer_top",
+     "x": 560,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "expr": "neutral",
+     "pose": "read",
+     "prop": "newspaper",
+     "track": [
+      {
+       "at": "w110",
+       "pose": "stand",
+       "dur": 0.4
+      },
+      {
+       "at": "w110",
+       "prop": null
+      },
+      {
+       "at": "w111",
+       "expr": "sleep"
+      }
+     ]
+    },
+    {
+     "char": "dealer_ginger",
+     "x": 960,
+     "y": 940,
+     "scale": 1.0,
+     "view": "front",
+     "expr": "neutral",
+     "pose": "read",
+     "prop": "newspaper",
+     "track": [
+      {
+       "at": "w111",
+       "pose": "shrug",
+       "dur": 0.4
+      },
+      {
+       "at": "w111",
+       "prop": null
+      },
+      {
+       "at": "w111",
+       "expr": "neutral"
+      }
+     ]
+    },
+    {
+     "char": "dealer_bowler",
+     "x": 1360,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "expr": "neutral",
+     "pose": "read",
+     "prop": "newspaper",
+     "track": [
+      {
+       "at": "w112",
+       "pose": "cross",
+       "dur": 0.4
+      },
+      {
+       "at": "w112",
+       "prop": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "start": "w113",
+   "location": "rue",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 960,
+     "y": 1500,
+     "scale": 2.5,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "read",
+     "prop": "newspaper",
+     "track": [
+      {
+       "at": "w114",
+       "expr": "scheming"
+      },
+      {
+       "at": "w114",
+       "look": [
+        2.5,
+        -1
+       ]
+      },
+      {
+       "at": "w116",
+       "pose": "think",
+       "dur": 0.45
+      },
+      {
+       "at": "w116",
+       "prop": null
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "text",
+     "text": "!",
+     "at": "w114",
+     "x": 1330,
+     "y": 300,
+     "size": 160,
+     "color": "#f6c445"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "start": "w118",
+   "location": "letterhead",
+   "tod": "day",
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      700,
+      0.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      380,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "props": [
+    {
+     "prop": "pen",
+     "at": "w120",
+     "x": 1300,
+     "y": 820,
+     "scale": 9,
+     "rot": 30
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "start": "w123",
+   "location": "crillon_salon",
+   "tod": "interior",
+   "transition": {
+    "type": "iris",
+    "dur": 0.6
+   },
+   "camera": [
+    [
+     0,
+     [
+      880,
+      560,
+      1.1
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.04
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "lustig",
+     "x": 260,
+     "y": 930,
+     "scale": 1.1,
+     "view": "side",
+     "facing": 1,
+     "expr": "smug",
+     "prop": "briefcase",
+     "track": [
+      {
+       "at": 0.2,
+       "walk_to": 900,
+       "speed": 230,
+       "end_view": "front"
+      },
+      {
+       "at": "w130",
+       "pose": "present2",
+       "dur": 0.5
+      },
+      {
+       "at": "w130",
+       "expr": "happy"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "HÔTEL DE CRILLON",
+     "at": "w128",
+     "x": 960,
+     "y": 180,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "start": "w132",
+   "location": "rue",
+   "tod": "golden",
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "camera": [
+    [
+     0,
+     [
+      700,
+      560,
+      1.06
+     ]
+    ],
+    [
+     "p1",
+     [
+      1180,
+      560,
+      1.06
+     ],
+     "linear"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "dealer_top",
+     "x": -100,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "prop": "letter",
+     "track": [
+      {
+       "at": 0,
+       "walk_to": 1500,
+       "speed": 190
+      }
+     ]
+    },
+    {
+     "char": "dealer_ginger",
+     "x": -350,
+     "y": 945,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "happy",
+     "prop": "letter",
+     "track": [
+      {
+       "at": 0.2,
+       "walk_to": 1250,
+       "speed": 200
+      }
+     ]
+    },
+    {
+     "char": "poisson",
+     "x": -600,
+     "y": 960,
+     "scale": 1.05,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "prop": "letter",
+     "track": [
+      {
+       "at": 0.4,
+       "walk_to": 1000,
+       "speed": 205
+      }
+     ]
+    },
+    {
+     "char": "dealer_bowler",
+     "x": -850,
+     "y": 935,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "prop": "letter",
+     "track": [
+      {
+       "at": 0.1,
+       "walk_to": 700,
+       "speed": 210
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "CONFIDENTIEL",
+     "at": "w143",
+     "x": 960,
+     "y": 190,
+     "size": 60
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "start": "w145",
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.05
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "dealer_top",
+     "x": 480,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral"
+    },
+    {
+     "char": "dealer_ginger",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w151",
+       "expr": "surprised"
+      }
+     ]
+    },
+    {
+     "char": "poisson",
+     "x": 1070,
+     "y": 930,
+     "scale": 1.05,
+     "view": "3q",
+     "facing": -1,
+     "expr": "worried",
+     "track": [
+      {
+       "at": "w148",
+       "look": [
+        2,
+        -1
+       ]
+      }
+     ]
+    },
+    {
+     "char": "dealer_bowler",
+     "x": 1380,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w153",
+       "expr": "surprised"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "DEPUTY DIRECTOR",
+     "sub": "Ministry of Posts and Telegraphs",
+     "at": "w147",
+     "x": 960,
+     "y": 170,
+     "size": 60,
+     "color": "#2f4f8a"
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "start": "w156",
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.0
+     ]
+    ],
+    [
+     "w160",
+     [
+      960,
+      600,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      470,
+      1.45
+     ],
+     "out"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "dealer_top",
+     "x": 300,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w160",
+       "expr": "surprised"
+      }
+     ]
+    },
+    {
+     "char": "dealer_ginger",
+     "x": 560,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w160",
+       "expr": "happy"
+      }
+     ]
+    },
+    {
+     "char": "lustig",
+     "x": 960,
+     "y": 930,
+     "scale": 1.12,
+     "view": "front",
+     "expr": "smug",
+     "at": 0,
+     "track": [
+      {
+       "at": "w160",
+       "pose": "present2",
+       "dur": 0.5
+      },
+      {
+       "at": "w160",
+       "expr": "happy"
+      }
+     ]
+    },
+    {
+     "char": "poisson",
+     "x": 1360,
+     "y": 930,
+     "scale": 1.05,
+     "view": "3q",
+     "facing": -1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w160",
+       "expr": "surprised"
+      }
+     ]
+    },
+    {
+     "char": "dealer_bowler",
+     "x": 1620,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "neutral"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "arrow",
+     "from": [
+      1500,
+      260
+     ],
+     "to": [
+      1140,
+      400
+     ],
+     "at": "w160",
+     "color": "#f6c445"
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "start": "w162",
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.18
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      580,
+      1.28
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "dealer_ginger",
+     "x": 520,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w168",
+       "pose": "lean_in",
+       "dur": 0.5
+      },
+      {
+       "at": "w171",
+       "expr": "surprised"
+      }
+     ]
+    },
+    {
+     "char": "lustig",
+     "x": 960,
+     "y": 930,
+     "scale": 1.12,
+     "view": "front",
+     "expr": "talk",
+     "speak": [
+      [
+       "w162",
+       "w176"
+      ]
+     ],
+     "track": [
+      {
+       "at": "w165",
+       "pose": "lean_in",
+       "dur": 0.5
+      },
+      {
+       "at": "w171",
+       "pose": "point",
+       "dur": 0.4
+      },
+      {
+       "at": "w171",
+       "view": "3q"
+      }
+     ]
+    },
+    {
+     "char": "poisson",
+     "x": 1400,
+     "y": 930,
+     "scale": 1.05,
+     "view": "3q",
+     "facing": -1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w168",
+       "pose": "lean_in",
+       "dur": 0.5
+      },
+      {
+       "at": "w173",
+       "expr": "surprised"
+      },
+      {
+       "at": "w173",
+       "pose": "shocked",
+       "dur": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s23",
+   "start": "w177",
+   "location": "champ_de_mars",
+   "tod": "golden",
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      420,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      0.98
+     ],
+     "smoother"
+    ]
+   ],
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 7000,
+     "suffix": "+ TONNES",
+     "at": "w179",
+     "dur": 1.3,
+     "x": 960,
+     "y": 560,
+     "size": 120
+    }
+   ]
+  },
+  {
+   "id": "s24",
+   "start": "w184",
+   "location": "crillon_meeting",
+   "tod": "interior",
+   "transition": {
+    "type": "xfade",
+    "dur": 0.4
+   },
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.05
+     ]
+    ],
+    [
+     "w190",
+     [
+      960,
+      600,
+      1.08
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      430,
+      1.7
+     ],
+     "smoother"
+    ]
+   ],
+   "actors": [
+    {
+     "char": "dealer_top",
+     "x": 360,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "worried"
+    },
+    {
+     "char": "dealer_ginger",
+     "x": 640,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "surprised",
+     "track": [
+      {
+       "at": "w189",
+       "expr": "angry"
+      }
+     ]
+    },
+    {
+     "char": "lustig",
+     "x": 960,
+     "y": 930,
+     "scale": 1.12,
+     "view": "front",
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w189",
+       "expr": "worried"
+      },
+      {
+       "at": "w193",
+       "pose": "shh",
+       "dur": 0.45
+      },
+      {
+       "at": "w193",
+       "expr": "scheming"
+      }
+     ]
+    },
+    {
+     "char": "poisson",
+     "x": 1290,
+     "y": 930,
+     "scale": 1.05,
+     "view": "3q",
+     "facing": -1,
+     "expr": "worried",
+     "track": [
+      {
+       "at": "w194",
+       "expr": "smug"
+      }
+     ]
+    },
+    {
+     "char": "dealer_bowler",
+     "x": 1570,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "neutral",
+     "track": [
+      {
+       "at": "w196",
+       "pose": "shh",
+       "dur": 0.4
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "SECRET",
+     "at": "w197",
+     "x": 1420,
+     "y": 330,
+     "rot": -8,
+     "size": 100
+    }
+   ]
+  }
+ ]
+}

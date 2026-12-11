@@ -1,0 +1,6 @@
+skia-python>=87
+numpy
+Pillow
+soundfile
+faster-whisper
+kokoro-onnx

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# large or regenerable intermediates
+examples/*/out/picture.mp4
+examples/*/out/previews/
+examples/*/out/stills/*.png
+examples/*/out/*.fix.mp4
+examples/*/work/music.wav
+examples/*/work/mix.wav
+examples/*/work/qa_fix_test/
+examples/*/work/fallback_test/
+reference/*/frames/

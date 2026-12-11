@@ -1,0 +1,7 @@
+{"id": "lustig", "name": "Victor Lustig, the 'Count'", "skin": "fair", "height": 1.06, "build": 0.92,
+ "head": {"w": 0.96, "h": 1.02, "squareness": 2.5},
+ "eyes": {"style": "dot", "size": 0.95, "spacing": 0.95}, "brows": {"color": "#241a1f", "weight": 1.0},
+ "hair": {"style": "slick", "color": "#241a1f"}, "mustache": "thin", "glasses": "monocle",
+ "hat": {"type": "fedora", "color": "#3c3a44", "band": "#1f1b22"},
+ "outfit": {"type": "suit", "top": "#45475a", "pants": "#3a3b4c", "shoes": "#1f1a1e", "shirt": "#f7f3ea", "tie": "#c99a2e",
+            "vest": "#7a2834", "pattern": "stripe", "pattern_color": "#7d8096", "pocket_square": "#ffffff", "buttons": "#d9b45a"}}

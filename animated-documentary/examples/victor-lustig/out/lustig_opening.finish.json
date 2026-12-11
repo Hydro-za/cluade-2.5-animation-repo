@@ -1,0 +1,9 @@
+{
+ "mix_lufs": -21.6,
+ "mix_peak_dbfs": -6.9,
+ "gain_db": 7.6,
+ "final_lufs": -14.0,
+ "final_peak_dbfs": -1.0,
+ "target_lufs": -14.0,
+ "out": "out/lustig_opening.mp4"
+}

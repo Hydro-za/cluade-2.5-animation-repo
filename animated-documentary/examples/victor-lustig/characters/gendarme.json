@@ -1,0 +1,4 @@
+{"id": "gendarme", "name": "Paris gendarme", "skin": "fair", "height": 1.04, "build": 1.0,
+ "hair": {"style": "short", "color": "#3a2a20"}, "mustache": "brush",
+ "hat": {"type": "kepi", "color": "#263a66", "band": "#b8323c"},
+ "outfit": {"type": "uniform", "top": "#263a66", "pants": "#1f2c4c", "shoes": "#141016", "belt": "#2a1d18", "buttons": "#e0c060"}}
