@@ -1,0 +1,143 @@
+{
+  "words": [
+    {
+      "word": "In",
+      "hl": false,
+      "start": 0.15,
+      "end": 0.367
+    },
+    {
+      "word": "1850,",
+      "hl": false,
+      "start": 0.405,
+      "end": 0.839
+    },
+    {
+      "word": "this",
+      "hl": false,
+      "start": 0.916,
+      "end": 1.241
+    },
+    {
+      "word": "town",
+      "hl": false,
+      "start": 1.299,
+      "end": 1.624
+    },
+    {
+      "word": "had",
+      "hl": false,
+      "start": 1.682,
+      "end": 1.953
+    },
+    {
+      "word": "one",
+      "hl": false,
+      "start": 2.001,
+      "end": 2.272
+    },
+    {
+      "word": "strict",
+      "hl": false,
+      "start": 2.32,
+      "end": 2.754
+    },
+    {
+      "word": "rule.",
+      "hl": false,
+      "start": 2.831,
+      "end": 3.373
+    },
+    {
+      "word": "Nobody",
+      "hl": false,
+      "start": 3.469,
+      "end": 3.903
+    },
+    {
+      "word": "marched",
+      "hl": false,
+      "start": 3.98,
+      "end": 4.468
+    },
+    {
+      "word": "across",
+      "hl": false,
+      "start": 4.554,
+      "end": 4.988
+    },
+    {
+      "word": "the",
+      "hl": false,
+      "start": 5.065,
+      "end": 5.336
+    },
+    {
+      "word": "old",
+      "hl": false,
+      "start": 5.384,
+      "end": 5.655
+    },
+    {
+      "word": "bridge.",
+      "hl": false,
+      "start": 5.703,
+      "end": 6.354
+    },
+    {
+      "word": "Then",
+      "hl": false,
+      "start": 6.469,
+      "end": 6.794
+    },
+    {
+      "word": "the",
+      "hl": false,
+      "start": 6.852,
+      "end": 7.123
+    },
+    {
+      "word": "soldiers",
+      "hl": true,
+      "start": 7.171,
+      "end": 7.713
+    },
+    {
+      "word": "came",
+      "hl": false,
+      "start": 7.809,
+      "end": 8.135
+    },
+    {
+      "word": "to",
+      "hl": false,
+      "start": 8.192,
+      "end": 8.409
+    },
+    {
+      "word": "town.",
+      "hl": false,
+      "start": 8.447,
+      "end": 8.99
+    },
+    {
+      "word": "And",
+      "hl": false,
+      "start": 9.086,
+      "end": 9.357
+    },
+    {
+      "word": "they",
+      "hl": false,
+      "start": 9.405,
+      "end": 9.73
+    },
+    {
+      "word": "marched.",
+      "hl": true,
+      "start": 9.788,
+      "end": 10.493
+    }
+  ],
+  "estimated": true
+}

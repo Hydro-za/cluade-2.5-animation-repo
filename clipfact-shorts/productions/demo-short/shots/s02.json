@@ -1,0 +1,4 @@
+{"id": "s02", "frames": [0, 99], "dissolve_in": 12, "environment": {"kit": "town_street", "seed": 5, "light": "day"},
+ "characters": [{"id": "miner", "at": [0.4, 3.5, 0.14], "face": "left", "performance": [{"do": "surprise", "from": 30, "to": 52}],
+   "expressions": [{"f": 0, "preset": "smug"}, {"f": 32, "preset": "shocked"}]}],
+ "camera": {"shot": "MCU", "subject": "miner", "move": "push_in", "amount": 0.7}}

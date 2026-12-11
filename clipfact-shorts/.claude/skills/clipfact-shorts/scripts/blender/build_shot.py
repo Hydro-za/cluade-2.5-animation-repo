@@ -123,6 +123,7 @@ def main():
     ap.add_argument("--render", action="store_true")
     ap.add_argument("--stills")
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--t0", type=float, help="shot start in the voice track (s); overrides spec t0 (make_short passes it)")
     a = ap.parse_args(argv())
     t0 = time.time()
     prod = Path(a.production).resolve()
@@ -138,6 +139,8 @@ def main():
     env = spec.get("environment", {})
     light = env.get("light", "day")
     C.INK["mode"] = env.get("ink", profile.get("ink", "none"))
+    if C.INK["mode"] in ("freestyle", "both") and not sc.render.use_freestyle:
+        C.enable_freestyle(sc, cfg["output"]["height"] * profile.get("scale", 1.0))
     C.sky(light)
     kit = E.KITS[env.get("kit", "town_street")](seed=env.get("seed", 1), light=light)
     marks = kit["marks"]
@@ -150,7 +153,7 @@ def main():
     wfile = prod / "audio" / "words.json"
     if wfile.exists():
         words = json.loads(wfile.read_text(encoding="utf-8")).get("words", [])
-    shot_t0 = spec.get("t0", 0.0)
+    shot_t0 = a.t0 if a.t0 is not None else spec.get("t0", 0.0)
     for cs in spec.get("characters", []):
         at = cs.get("at") or marks[cs.get("mark", next(iter(marks)))]
         ch = K.Character(assets / cs.get("asset", cs["id"]), cs["id"], loc=tuple(at), face=cs.get("face", "right"), camera=cam,
@@ -159,11 +162,12 @@ def main():
         tl.idle(0, n - 1, cs.get("energy", 1.0))
         for p in cs.get("performance", []):
             if p["do"] == "walk" or p["do"] == "run":
-                tl.walk(p["from"], p["to"], tuple(p.get("start", at)), tuple(p["end"]), run=p["do"] == "run")
+                tl.walk(p["from"], p["to"], tuple(p.get("start", at)), tuple(p["end"]), run=p["do"] == "run",
+                        build=p.get("build", 1.0))
             else:
                 tl.gesture(p["from"], p["to"], p["do"])
         for e in cs.get("expressions", []):
-            tl.expression(e["f"], e.get("eyes"), e.get("mouth"), e.get("hold"))
+            tl.expression(e["f"], e.get("eyes"), e.get("mouth"), e.get("hold"), e.get("preset"))
         tl.holds(seed=zlib.crc32(cs["id"].encode()))
         tl.blinks(seed=zlib.crc32(cs["id"].encode()) % 1000)     # crc32, not hash(): stable across runs
         if cs.get("lipsync") and words:
@@ -182,15 +186,21 @@ def main():
         keys = cam_spec["keys"]
     else:
         subj = cam_spec.get("subject")
+        follow = False
         if subj and subj in chars:
             pos0 = tls[subj].loc[0]
-            if cam_spec.get("follow"):
-                pos0 = tuple((Vector(tls[subj].loc[0]) + Vector(tls[subj].loc[-1])) / 2)
             sh = chars[subj].rig_info["height_m"]
+            follow = bool(cam_spec.get("follow"))
         else:
             pos0 = tuple(cam_spec.get("target", marks.get(cam_spec.get("mark", ""), (0, 3.6, 0.14))))
             sh = 1.6
         keys = preset_camera(cam_spec, pos0, sh, n)
+        if follow:                                     # glide with the subject: one key per 12 f on its baked path
+            base = preset_camera(dict(cam_spec, move="creep"), pos0, sh, n)[0]
+            keys = []
+            for f in list(range(0, n, 12)) + [n - 1]:
+                d = Vector(tls[subj].loc[f]) - Vector(pos0)
+                keys.append(dict(base, f=f, pos=tuple(Vector(base["pos"]) + d), look=tuple(Vector(base["look"]) + d)))
     yaw = math.degrees(math.atan2(keys[0]["look"][0] - keys[0]["pos"][0], keys[0]["look"][1] - keys[0]["pos"][1]))
     C.light_rig(light, yaw)
     dof = spec.get("dof", {"fstop": {"ECU": 1.8, "CU": 2.0, "MCU": 2.4, "MS": 2.8}.get(cam_spec.get("shot", "MS"), 0)})

@@ -1,16 +1,18 @@
 ---
 name: clipfact-shorts
-description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the "near-white ink-stroke 2D characters in lit, textured 3D sets" style - draw cut-out characters from YAML, build and render shots in Blender (Cycles CPU, headless), grade, caption and encode. Use when the user asks for a ClipFact Short, a ClipFact character, a ClipFact shot render, or to continue the ClipFact pipeline.
+description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the "near-white ink-stroke 2D characters in lit, textured 3D sets" style - script + voiceover in, finished MP4 out: draw cut-out characters (or animate the owner's own drawings), build and render shots in Blender (EEVEE on GPU, Cycles CPU headless in the cloud), grade, word-by-word captions, mix to -14 LUFS, encode and QC. Use when the user asks for a ClipFact Short, a ClipFact character, a ClipFact shot render, or to continue the ClipFact pipeline.
 ---
 
 # ClipFact Shorts
 
-Pipeline (scripts in this skill folder, `$SKILL`; project data in the `clipfact-shorts/` folder around it):
+Turns a narration script + voiceover into a finished MP4 (1080x1920, 30 fps, H.264 + AAC, length = voiceover).
+Scripts are in this skill folder (`$SKILL`); project data lives in the `clipfact-shorts/` folder around it.
 
 ```
-assets/characters/<id>/character.yaml --char_draw.py--> assets/characters/<id>/parts/ (PNG cards + rig.json + turnaround.png)
-productions/<slug>/shots/<shot>.json  --build_shot.py (Blender)--> productions/<slug>/renders/<profile>/<shot>/####.png
-renders/.../<shot>                     --post_grade.py--> renders/.../<shot>_graded (grade + captions)  --ffmpeg--> out/<shot>.mp4
+script.txt --voice.py--> audio/voice.wav + audio/words.json
+assets/characters/<id>/character.yaml --char_draw.py--> parts/ (PNG cards, rig.json, turnaround.png)
+shots/*.json --make_short.py--> render (Blender) -> grade -> cut with dissolves + captions -> mix -> out/<slug>_<profile>.mp4
+out/*.mp4 --qc.py--> review/qc_*.json (pass/fail)
 ```
 
 ## Setup
@@ -24,22 +26,37 @@ renders/.../<shot>                     --post_grade.py--> renders/.../<shot>_gra
   `reference/`), with `CLAUDE_PROJECT_DIR` pointing at it, because Claude sets it to the repo root and asset paths
   resolve from it: `cd <repo>/clipfact-shorts && export CLAUDE_PROJECT_DIR="$PWD" SKILL="$PWD/.claude/skills/clipfact-shorts"`.
 
-## Steps
-1. **Character**: write `assets/characters/<id>/character.yaml` (keys in the `char_draw.py` docstring; examples:
-   `clerk`, `miner`), then `python $SKILL/scripts/blender/char_draw.py assets/characters/<id>/character.yaml`.
-   Read `parts/turnaround.png` and check it against the rejection list below before using the character.
-2. **Shot**: write `productions/<slug>/shots/<shot>.json` (format in the `build_shot.py` docstring; example
-   `productions/test-street/shots/t01.json`). Kits: `town_street`, `interior`. Lights: `day`, `golden`, `night`, `interior`.
-3. **Render** (preview first, 360x640):
-   `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P $SKILL/scripts/blender/build_shot.py -- --spec productions/<slug>/shots/<shot>.json --production productions/<slug> --engine CYCLES --stills 0,30` 
-   then `--render` for the whole range, `--profile final` for delivery. Cycles CPU is the only verified engine; EEVEE is untested.
-   Expect ~15-30 s per preview still on CPU; final frames are much slower, so render finals in the background.
-4. **Grade + captions**: `python $SKILL/scripts/rendering/post_grade.py --frames productions/<slug>/renders/preview/<shot> --production productions/<slug> --t0 <shot start in voice s>`.
-   Captions come from `productions/<slug>/audio/words.json` (`{"words":[{"word","start","end"}]}`).
-5. **Encode**: `ffmpeg -framerate 30 -i <graded>/%04d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p productions/<slug>/out/<shot>.mp4`
-   (add the voice with `-i audio/voice.wav -c:a aac -b:a 320k -shortest`).
-6. **Check**: look at the stills yourself; compare with `reference/video-analyses/*/recreation-guide.md` and
-   `reference/agent-reports/*/report.md`. Do not claim a render matches the references without looking at it.
+## Steps (owner's stage order; resume from the last finished stage, see productions/<slug>/state.json)
+0. `python $SKILL/scripts/environment-check/check_env.py` once: writes `hardware.json` (GPU -> EEVEE, none -> Cycles CPU).
+1. **Script** (hook, escalation, pivot, payoff, ~4 words/s, ~45 s) -> `productions/<slug>/script.txt`. Never change the
+   owner's narration text. Mark keywords for yellow captions with `*stars*`.
+2. **Voice**: `python $SKILL/scripts/production/voice.py --production productions/<slug> --script productions/<slug>/script.txt`
+   (ElevenLabs with timestamps; key from `ELEVENLABS_API_KEY`), or with the owner's own `audio/voice.wav` add `--estimate`
+   (estimated word times: check the captions by eye).
+3. **Characters**: write `assets/characters/<id>/character.yaml` (keys in the `char_draw.py` docstring; examples `clerk`,
+   `miner`), run `python $SKILL/scripts/blender/char_draw.py assets/characters/<id>/character.yaml`, then LOOK at
+   `parts/turnaround.png` against the rejection list. **Owner's own design**: put their PNGs next to the YAML and add
+   `art: {head: head.png, torso: body.png}` (any part names from rig.json; `face: false` if the drawing has its own face).
+4. **Shots** (storyboard = one JSON per shot, cut in filename order; format in the `build_shot.py` docstring; examples
+   in `productions/demo-short/shots/`). Per shot: kit (`town_street`, `interior`), light (`day`, `golden`, `night`,
+   `interior`), characters with `performance` (`walk`/`run` with `build` > 1 for a bounce that grows every step,
+   `talk`, `point`, `shrug`, `surprise`, `lean_in`) and `expressions` (`{"f": 0, "preset": "shocked"}`; presets:
+   neutral happy laughing whistling shocked angry determined smug sad worried content uneasy), camera (`shot` ECU..EWS,
+   `move` creep push_in pull_out track orbit crane_up crane_down reveal tilt_up), `dissolve_in` (10-15 f like the
+   references), `caption_y` (move captions off the characters), `environment.ink` (`freestyle` default, `none`).
+   Median shot ~48 f (1.6 s); the camera never stops (moves + creep).
+5. **Preview**: test single stills first:
+   `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P $SKILL/scripts/blender/build_shot.py -- --spec productions/<slug>/shots/s01.json --production productions/<slug> --stills 0,30 --no-save`
+   then the whole cut at 360x640: `python $SKILL/scripts/production/make_short.py --production productions/<slug> --profile preview`.
+   Look at sample frames from `edit/preview/frames/` before going on.
+6. **Final**: `make_short.py --profile final` (or the `profile_final` from hardware.json). On a CPU-only cloud container this
+   takes hours: run it in the background and report progress; it resumes if interrupted. `--stage render|grade|edit|mix`
+   reruns one stage; delete a shot's render folder to re-render it.
+7. **QC**: `python $SKILL/scripts/production/qc.py --production productions/<slug>`: container/codec/size/fps, frame count,
+   duration vs voice, full decode, black and frozen frames, loudness -14 LUFS, true peak <= -2 dBTP, caption onsets.
+   Then watch sample frames yourself. Never say it passed unless qc.py printed `"pass": true`.
+
+Optional audio: `audio/music.wav` is looped and ducked under the voice automatically.
 
 ## Style rules (from reference/agent-reports; numbers / head width W)
 - Head near-white (luma 240-250), the brightest shape in frame; ink #33222a-ish, never black; ink 0.04 W -> 0.075 W on the shadow side.
@@ -47,7 +64,9 @@ renders/.../<shot>                     --post_grade.py--> renders/.../<shot>_gra
 - Limbs single ink strokes 0.05-0.055 W, ink-dot hands, small ink-oval feet; bean torso with gradient + lit rim.
 - Characters tinted by scene light (card emission x `LIGHTS[..]["tint"]`), soft contact shadow under the feet.
 - Motion: 3-7 f moves then 8-30 f holds, no squash/stretch, walk bob ~6 % head height, blinks 2-3 f.
-- Grade: lifted violet blacks, vignette 0.28, tight bloom; captions white bold, dark stroke, <= 3 words, centre y 0.703, hard swaps.
+- Grade: lifted violet blacks, vignette 0.28, tight bloom. Captions: white bold, dark stroke, <= 3-word cards revealed word by word,
+  keywords yellow, centre y 0.703 (or the shot's `caption_y`), hard swaps.
+- World ink: Freestyle lines in the same plum ink (both engines). Characters carry their own drawn ink.
 - View transform is Khronos PBR Neutral (AgX greys the white heads).
 
 ## Rejection list (characters)

@@ -1,0 +1,5 @@
+{"id": "s03", "frames": [0, 129], "dissolve_in": 12, "environment": {"kit": "town_street", "seed": 5, "light": "golden"},
+ "characters": [{"id": "clerk", "at": [-0.5, 3.4, 0.14], "face": "right", "performance": [{"do": "talk", "from": 0, "to": 129}],
+   "expressions": [{"f": 0, "preset": "laughing"}]},
+  {"id": "miner", "at": [0.55, 3.5, 0.14], "face": "left", "expressions": [{"f": 0, "preset": "angry"}]}],
+ "camera": {"shot": "MS", "subject": "clerk", "move": "orbit", "amount": 0.8, "third": -0.3}}

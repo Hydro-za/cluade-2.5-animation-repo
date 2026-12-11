@@ -16,7 +16,8 @@ Output folder (default <yaml dir>/parts/):
 
 YAML keys: id, name, height_m, head_ratio, head_hw, build (normal|stocky), leg_hh, ink, skin, seed,
     outfit{top, top_style shirt|coat|hoodie|dress|vest, bottom, accent, accessory none|glasses|scarf|tie|
-    hat_top|hat_round|hat_cap|hat_cowboy}, hair{style short|tuft|bun|long|bald, color}
+    hat_top|hat_round|hat_cap|hat_cowboy}, hair{style short|tuft|bun|long|bald, color},
+    art{<part>: png} (owner's own drawings replace drawn parts), face (false: hide drawn eyes/mouth)
 
 Usage: python char_draw.py <character.yaml> [--out DIR] [--ppm 1100]
 """
@@ -432,9 +433,35 @@ class Designer:
             "eyes": {**eyes.save(out), "cols": 4, "rows": 2, "keys": EYES, "center": [0, hh * 0.50]},
             "mouth": {**mouth.save(out), "cols": 4, "rows": 3, "keys": MOUTHS, "center": [0, hh * 0.27]},
         }
+        self.apply_art(out, rig)
         (out / "rig.json").write_text(json.dumps(rig, indent=2))
         self.turnaround(out, rig)
         return rig
+
+    def apply_art(self, out: Path, rig):
+        """Owner's own drawings: `art: {head: my_head.png, torso: my_body.png, ...}` (paths relative to the YAML).
+        Each PNG (transparent background) is fitted, aspect kept, into the box the drawn part occupies, so the rig,
+        pivots and animation stay the same. Eye/mouth atlases still draw on top unless `face: false` is given."""
+        from PIL import Image
+        base = Path(self.s.get("_dir", "."))
+        for part, rel in (self.s.get("art") or {}).items():
+            if part not in rig["parts"]:
+                raise SystemExit(f"art: unknown part {part!r}; parts are {sorted(rig['parts'])}")
+            f = out / rig["parts"][part]["file"]
+            drawn = Image.open(f).convert("RGBA")
+            box = drawn.getchannel("A").getbbox() or (0, 0, drawn.width, drawn.height)
+            art = Image.open(base / rel).convert("RGBA")
+            art = art.crop(art.getchannel("A").getbbox() or (0, 0, art.width, art.height))
+            bw, bh = box[2] - box[0], box[3] - box[1]
+            k = min(bw / art.width, bh / art.height)
+            art = art.resize((max(1, int(art.width * k)), max(1, int(art.height * k))), Image.LANCZOS)
+            canvas = Image.new("RGBA", drawn.size, (0, 0, 0, 0))
+            canvas.alpha_composite(art, (box[0] + (bw - art.width) // 2, box[3] - art.height))   # bottom-aligned on the pivot side
+            canvas.save(f)
+        if self.s.get("face") is False:                    # the owner's head art already has a face
+            for k in ("eyes", "mouth"):
+                f = out / rig[k]["file"]
+                Image.new("RGBA", Image.open(f).size, (0, 0, 0, 0)).save(f)
 
     def turnaround(self, out: Path, rig):
         """Model sheet: neutral pose + every eye and mouth key, used by the continuity check."""
@@ -486,6 +513,7 @@ def main():
     ap.add_argument("--ppm", type=int, default=1100, help="pixels per metre (1100 keeps a close-up head sharp at 1080x1920)")
     a = ap.parse_args()
     spec = yaml.safe_load(Path(a.spec).read_text(encoding="utf-8"))
+    spec["_dir"] = str(Path(a.spec).resolve().parent)
     out = Path(a.out) if a.out else Path(a.spec).parent / "parts"
     rig = Designer(spec, a.ppm).build(out)
     print(json.dumps({"ok": True, "out": str(out), "parts": len(rig["parts"])}))

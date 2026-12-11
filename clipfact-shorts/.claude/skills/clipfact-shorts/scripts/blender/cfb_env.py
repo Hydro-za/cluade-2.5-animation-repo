@@ -201,7 +201,7 @@ def town_street(seed=1, light="day", length=60.0, palette="storybook", props=Tru
     night = light == "night"
     pal = PALETTES[palette]
     ground = M("CF_Grass", "#7fae5a", var=0.15, scale=0.6, grime=0.0)
-    g = C.box("ground", (400, 400, 0.1), (0, 0, -0.1), ground, ink=False)
+    g = C.box("ground", (400, 400, 0.1), (0, 0, -0.14), ground, ink=False)     # top below the road: no z-fight in EEVEE
     road = M("CF_Cobble", "#a39a8c", var=0.1, pattern="cobble:1.4", color2="#5b544d", grime=0.0)
     C.box("road", (length + 40, 6.0, 0.02), (0, 0, -0.02), road, ink=False)
     pave = M("CF_Pave", "#c9bda8", var=0.08, pattern="tile:1", color2="#7d7466", grime=0.0)

@@ -1,0 +1,5 @@
+{"id": "s01", "frames": [0, 119], "environment": {"kit": "town_street", "seed": 5, "light": "day"},
+ "characters": [{"id": "clerk", "at": [-1.6, 3.4, 0.14], "face": "right",
+   "performance": [{"do": "walk", "from": 6, "to": 110, "start": [-1.6, 3.4, 0.14], "end": [1.2, 3.4, 0.14], "build": 1.8}],
+   "expressions": [{"f": 0, "preset": "whistling"}]}],
+ "camera": {"shot": "MLS", "subject": "clerk", "follow": true, "move": "track", "amount": 0.6}}

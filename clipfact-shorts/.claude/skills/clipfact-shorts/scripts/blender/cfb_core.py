@@ -105,7 +105,7 @@ def enable_freestyle(sc, out_h):
     """Line-art pass: silhouettes + creases + material borders, width scaled to output height."""
     sc.render.use_freestyle = True
     sc.render.line_thickness_mode = "ABSOLUTE"
-    sc.render.line_thickness = max(1.0, 2.6 * out_h / 1920)
+    sc.render.line_thickness = max(1.0, 4.0 * out_h / 1920)   # ~4 px at 1080x1920
     vl = sc.view_layers[0]
     vl.use_freestyle = True
     fs = vl.freestyle_settings
@@ -115,8 +115,9 @@ def enable_freestyle(sc, out_h):
     ls.select_by_collection = True
     col = bpy.data.collections.get("INK") or bpy.data.collections.new("INK")
     ls.collection = col
-    lst = ls.linestyle
-    lst.color = (0.02, 0.016, 0.02)
+    lst = ls.linestyle or bpy.data.linestyles.new("CF_Ink")     # Blender 5 leaves a new lineset without a style
+    ls.linestyle = lst
+    lst.color = hexrgb("#33222a")[:3]                    # same plum ink as the characters, never black
     lst.thickness = 1.0
 
 
@@ -353,8 +354,8 @@ def mat_glass(name, tint="#9cc7e0"):
         return m
     b = n.new("ShaderNodeBsdfPrincipled")
     b.inputs["Base Color"].default_value = hexrgb(tint)
-    b.inputs["Roughness"].default_value = 0.08
-    b.inputs["Specular IOR Level"].default_value = 0.8
+    b.inputs["Roughness"].default_value = 0.15     # painted glass: low specular, or the bright sky reflection turns panes white
+    b.inputs["Specular IOR Level"].default_value = 0.08
     return _finish(m, b.outputs[0], n, l)
 
 
@@ -374,7 +375,7 @@ def mat_ink():
     out = n.get("Material Output") or n.new("ShaderNodeOutputMaterial")
     l.new(mix.outputs[0], out.inputs["Surface"])
     try:
-        m.use_backface_culling = True
+        m.use_backface_culling = False             # the rim IS the back faces: culling hid all ink in EEVEE
         m.surface_render_method = "DITHERED"
     except Exception:
         pass

@@ -7,14 +7,15 @@ ClipFact Shorts (1080x1920, 30fps) must look like the 5 reference Shorts (Rick C
 - `skill/` (this folder): production skill (cfcommon, cfb_core/env/char, char_draw, build_shot, production-config.yaml). Only Cycles CPU verified; EEVEE untested. Test shot: productions/test-street/shots/t01.json
 - `reference-repo/`: analyses of v001-v005 (agent-reports/*, video-analyses/*, tools/ingest.py, sources/). Pixels are git-ignored: put the 5 MP4s in reference-repo/media/original-videos/ and run `python tools/ingest.py` to rebuild frames/contact sheets.
 
-## Status 2026-12-11 (local session)
-Done and run on Windows (Blender 5.3.1, Cycles CPU): 1 char_draw redesign (turnaround OK), 2 lighting presets +
-tinted card emission, 3 scripts/rendering/post_grade.py (selftest passes), 4 hold timing / no squash / 6 % bob /
-2-3 f blinks, 5 t01 stills rendered + graded (work/productions/test-street). View transform is now Khronos PBR
-Neutral: AgX greyed the near-white heads to luma ~200. Card emission floor is 1.0 x albedo (0.35 was far too dark).
-Not done: side-by-side vs reference frames (MP4s absent), full t01 animation render, EEVEE, item 6, ink on world.
-Cloud: requirements.txt + scripts/environment-check/setup_linux.sh (written, NOT yet run in a container).
-Blender's Python needs PyYAML: `<blender>/<ver>/python/bin/python -m pip install --user pyyaml`.
+## Status 2026-12-11 (local session, Windows, RTX 2050, Blender 5.3.1)
+Done: char_draw redesign; lighting presets + tinted card emission; Khronos PBR Neutral view (AgX greyed white heads);
+post_grade (grade, word-by-word captions with yellow keywords); hold timing, no squash, 6 % bob, 2-3 f blinks;
+expression presets; walk `build` (bounce grows each step); owner art override (`art:` in character YAML);
+world ink via Freestyle (hull ink never rendered; kept as experimental); EEVEE fixes (road z-fight, glass);
+voice.py (ElevenLabs timestamps / --estimate), make_short.py (render, grade, dissolves, captions, mix -14 LUFS
+-2 dBTP, encode), qc.py (owner checklist), check_env.py, cloud SessionStart hook + setup_linux.sh.
+Not done: side-by-side vs reference frames (MP4s not in this repo), cloud setup never run in a real container,
+SFX, more kits (castle, bridge), a real ~45 s Short with a real voice.
 
 ## Do first (priority order)
 1. Redesign char_draw.py per agent-reports/character-artist/report.md (thin ink limbs 0.055W, dot hands, no ears, solid ink-oval eyes 0.28W apart, bean torso, variable ink, near-white head).

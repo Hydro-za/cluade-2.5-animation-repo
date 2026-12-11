@@ -12,3 +12,7 @@ reference/media/
 __pycache__/
 *.pyc
 .env
+productions/*/edit/
+productions/*/review/
+productions/*/audio/voice_sapi.wav
+productions/*/audio/voice_tts.mp3

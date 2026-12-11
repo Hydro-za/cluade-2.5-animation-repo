@@ -31,6 +31,11 @@ DEPTH = {  # card-normal offsets in metres: + = further from camera
 }
 EYES = ["open", "blink", "wide", "happy", "angry", "sad", "side", "squint"]
 MOUTHS = ["A", "B", "C", "D", "E", "F", "G", "H", "X", "smile", "frown", "grin"]
+PRESETS = {  # expression name -> (eyes, mouth); use {"f": 0, "preset": "shocked"} in a shot spec
+    "neutral": ("open", "X"), "happy": ("open", "smile"), "laughing": ("happy", "D"), "whistling": ("happy", "F"),
+    "shocked": ("wide", "D"), "angry": ("angry", "grin"), "determined": ("angry", "A"), "smug": ("squint", "smile"),
+    "sad": ("sad", "frown"), "worried": ("sad", "B"), "content": ("happy", "smile"), "uneasy": ("squint", "frown"),
+}
 
 
 # ------------------------------------------------------------------------------------------- materials
@@ -269,8 +274,9 @@ class Timeline:
             self.rot["fore_arm_far"][i] += 4
             self.squash[i] *= 1 + 0.006 * energy * math.sin(t * 2 * math.pi / 3.1)
 
-    def walk(self, a, b, start, end, stride=0.62, ease=6, run=False):
-        """Planted-feet walk: leg phase from distance travelled, counter-swinging arms, bob, forward lean."""
+    def walk(self, a, b, start, end, stride=0.62, ease=6, run=False, build=1.0):
+        """Planted-feet walk: leg phase from distance travelled, counter-swinging arms, bob, forward lean.
+        build > 1: every step bounces higher than the last (x build by the end), e.g. a march that keeps building."""
         start, end = Vector(start), Vector(end)
         dist = (end - start).length
         face = "right" if (end - start).x >= 0 else "left"
@@ -296,7 +302,7 @@ class Timeline:
             self.rot["fore_arm_far"][i] += 12 + 6 * max(0, -sw)
             self.rot["spine"][i] += -(6 if run else 3)         # lean into the walk
             self.rot["head"][i] += (3 if run else 1.5) + 1.2 * math.sin(2 * ph)
-            self.lift[i] += self.ch.hh * (0.08 if run else 0.06) * abs(math.cos(ph))
+            self.lift[i] += self.ch.hh * (0.08 if run else 0.06) * abs(math.cos(ph)) * (1 + (build - 1) * s)
             self.face[i] = face
 
     def gesture(self, a, b, kind="talk"):
@@ -345,9 +351,17 @@ class Timeline:
                 v = C.smoother(min(1, u * 3))
                 self.rot["spine"][i] += -7 * v; self.rot["head"][i] += -5 * v
 
-    def expression(self, f, eyes=None, mouth=None, hold=None):
-        """Set an expression from frame f (until the next call, or for `hold` frames)."""
+    def expression(self, f, eyes=None, mouth=None, hold=None, preset=None):
+        """Set an expression from frame f (until the next call, or for `hold` frames). preset: a PRESETS name."""
+        if preset:
+            pe, pm = PRESETS[preset]
+            eyes, mouth = eyes or pe, mouth or pm
         end = self.f1 if hold is None else f + hold
+        if preset == "laughing":                         # shoulders shake with the laugh: 4 f up / 4 f down
+            for g in range(f, min(end, self.f1) + 1):
+                i = self.idx(g)
+                self.lift[i] += self.ch.hh * 0.025 * ((g - f) // 4 % 2)
+                self.rot["head"][i] += 4 * ((g - f) // 4 % 2)
         for g in range(f, end + 1):
             i = self.idx(g)
             if eyes is not None:

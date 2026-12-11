@@ -60,7 +60,8 @@ def chunks(words: list, max_words: int) -> list:
     out = []
     for i in range(0, len(words), max_words):
         grp = words[i:i + max_words]
-        out.append({"text": " ".join(w["word"] for w in grp).upper(), "start": grp[0]["start"], "end": grp[-1]["end"]})
+        out.append({"text": " ".join(w["word"] for w in grp).upper(), "start": grp[0]["start"], "end": grp[-1]["end"],
+                    "words": [{"w": w["word"].upper(), "t": w["start"], "hl": bool(w.get("hl"))} for w in grp]})
     for a, b in zip(out, out[1:]):
         if b["start"] - a["end"] < 0.6:                       # short gaps: no blank flash between cards
             a["end"] = b["start"]
@@ -77,14 +78,27 @@ def find_font(cfg_font: str | None, prod: Path | None) -> str | None:
     return None
 
 
-def draw_caption(img: Image.Image, text: str, cap: dict, font_path: str | None) -> Image.Image:
+WHITE, HILITE, STROKE = (253, 250, 250), (255, 210, 63), (24, 16, 22)
+
+
+def draw_caption(img: Image.Image, card, cap: dict, font_path: str | None, t: float | None = None, y: float | None = None):
+    """card: a chunks() card (word-by-word: only words already spoken at time t show; hl words in yellow) or plain text.
+    The layout is computed for the whole card, so words never shift as they appear. y overrides the height fraction."""
     h = img.height
     size = int(round(cap.get("size_px", 66) * h / 1920))
     stroke = max(1, int(round(cap.get("stroke_px", 3) * h / 1920)))
     font = ImageFont.truetype(font_path, size) if font_path else ImageFont.load_default(size=size)
+    words = card["words"] if isinstance(card, dict) else [{"w": w, "t": -1e9, "hl": False} for w in str(card).split()]
     d = ImageDraw.Draw(img)
-    d.text((img.width / 2, h * cap.get("y_fraction", 0.703)), text, font=font, anchor="mm", fill=(253, 250, 250),
-           stroke_width=stroke, stroke_fill=(24, 16, 22))
+    space = d.textlength(" ", font=font)
+    widths = [d.textlength(w["w"], font=font) for w in words]
+    x = img.width / 2 - (sum(widths) + space * (len(words) - 1)) / 2
+    cy = h * (y if y is not None else cap.get("y_fraction", 0.703))
+    for w, wd in zip(words, widths):
+        if t is None or not cap.get("word_by_word", True) or w["t"] <= t + 1e-6:
+            d.text((x, cy), w["w"], font=font, anchor="lm", fill=HILITE if w["hl"] else WHITE,
+                   stroke_width=stroke, stroke_fill=STROKE)
+        x += wd + space
     return img
 
 
@@ -102,9 +116,9 @@ def run(frames: Path, out: Path, prod: Path | None, t0: float, captions: bool):
         im = grade(Image.open(p), g)
         f = int(p.stem.split("_")[-1])
         t = t0 + f / fps
-        txt = next((c["text"] for c in cards if c["start"] <= t < c["end"]), None)
-        if txt:
-            im = draw_caption(im, txt, cap, font)
+        card = next((c for c in cards if c["start"] <= t < c["end"]), None)
+        if card:
+            im = draw_caption(im, card, cap, font, t)
         im.save(out / p.name)
     print(json.dumps({"ok": True, "frames": len(files), "out": str(out), "captions": len(cards), "font": font}))
 
@@ -121,6 +135,13 @@ def selftest():
     assert tuple(black) == (13, 8, 11), black                   # lifted violet black, never #000
     im = draw_caption(Image.new("RGB", (360, 640)), "HELLO THERE", {"size_px": 66}, find_font(None, None))
     assert np.asarray(im).max() > 200
+    w[1]["hl"] = True
+    card = chunks(w, 3)[0]
+    early = np.asarray(draw_caption(Image.new("RGB", (360, 640)), card, {}, find_font(None, None), t=0.05))
+    late = np.asarray(draw_caption(Image.new("RGB", (360, 640)), card, {}, find_font(None, None), t=0.65))
+    assert early.sum() < late.sum(), "word-by-word: later time must show more words"
+    yellow = (late[..., 0] > 200) & (late[..., 1] > 170) & (late[..., 2] < 120)
+    assert yellow.sum() > 20, "highlighted word must be yellow"
     print("selftest ok")
 
 
