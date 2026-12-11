@@ -1,0 +1,51 @@
+# Linux check for animated-documentary/ only (does not run for clipfact-shorts changes).
+# Mirrors a Claude Code cloud container: Ubuntu, system Python, setup.sh, then the whole pipeline on the example.
+name: animated-documentary
+on:
+  push:
+    paths: ["animated-documentary/**", ".github/workflows/animated-documentary.yml"]
+  pull_request:
+    paths: ["animated-documentary/**", ".github/workflows/animated-documentary.yml"]
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: animated-documentary
+    steps:
+      - uses: actions/checkout@v4
+      - name: setup.sh (apt + pip + Kokoro models)
+        run: bash setup.sh
+      - name: setup.sh again (must be a quick no-op)
+        run: time bash setup.sh
+      - name: unit tests
+        run: python3 tests/run_tests.py
+      - name: end to end on the example (TTS, ASR timing, render, music, mix, finish, QA)
+        run: |
+          set -e
+          P=projects/ci
+          mkdir -p projects && cp -r examples/victor-lustig $P
+          rm -rf $P/out $P/work && mkdir -p $P/work $P/out
+          python3 tools/tts.py $P/script.txt $P/work/voice.wav
+          python3 tools/timing.py $P/work/voice.wav $P/script.txt --out $P/work --model base
+          python3 tools/qa.py x --storyboard $P/storyboard.json --static-only
+          python3 -m docu.render $P/storyboard.json stills
+          python3 -m docu.render $P/storyboard.json video
+          DUR=$(python3 -c "import json;print(json.load(open('$P/work/words.json'))['duration']+1)")
+          python3 tools/music_bed.py $P/work/music.wav --seconds $DUR --mood mystery
+          python3 tools/mix.py $P/work/voice.wav --music $P/work/music.wav --out $P/work/mix.wav --report $P/work/mix.json
+          python3 tools/finish.py $P/out/picture.mp4 $P/work/mix.wav $P/out/final.mp4 --preset medium --storyboard $P/storyboard.json
+          python3 -c "import json,sys; q=json.load(open('$P/out/final.qa.json')); print('QA pass:', q['pass']); sys.exit(0 if q['pass'] else 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-run
+          path: |
+            animated-documentary/projects/ci/out/*.json
+            animated-documentary/projects/ci/out/qa_sheet.jpg
+            animated-documentary/projects/ci/out/stills/contact_sheet.jpg
+            animated-documentary/projects/ci/work/words.json
+            animated-documentary/projects/ci/work/mix.json
+          if-no-files-found: ignore
