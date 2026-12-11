@@ -1,0 +1,109 @@
+{
+ "title_paris": {
+  "kit": "title_wall",
+  "seed": 3,
+  "params": {
+   "text": "PARIS, 1925"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "rue": {
+  "kit": "paris_street",
+  "seed": 11,
+  "params": {
+   "tower_x": 1450
+  },
+  "tods": [
+   "day",
+   "golden",
+   "dusk",
+   "night"
+  ]
+ },
+ "champ_de_mars": {
+  "kit": "eiffel_plaza",
+  "seed": 5,
+  "params": {
+   "rust": 0.0,
+   "tower_h": 900
+  },
+  "tods": [
+   "day",
+   "golden"
+  ]
+ },
+ "champ_rusty": {
+  "kit": "eiffel_plaza",
+  "seed": 5,
+  "params": {
+   "rust": 0.8,
+   "tower_h": 900
+  },
+  "tods": [
+   "day",
+   "dusk"
+  ]
+ },
+ "crillon_salon": {
+  "kit": "hotel_salon",
+  "seed": 9,
+  "params": {
+   "table": false
+  },
+  "tods": [
+   "interior",
+   "golden"
+  ]
+ },
+ "newspaper": {
+  "kit": "desk_insert",
+  "seed": 4,
+  "params": {
+   "doc": "newspaper",
+   "headline": [
+    "LA TOUR EIFFEL",
+    "TOMBE EN RUINE ?"
+   ]
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "letterhead": {
+  "kit": "desk_insert",
+  "seed": 4,
+  "params": {
+   "doc": "letterhead"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "map_paris": {
+  "kit": "paper_map",
+  "seed": 2,
+  "params": {
+   "pin": [
+    900,
+    520
+   ],
+   "label": "PARIS"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "crillon_meeting": {
+  "kit": "hotel_salon",
+  "seed": 9,
+  "params": {
+   "table": true,
+   "table_y": 880
+  },
+  "tods": [
+   "interior"
+  ]
+ }
+}

@@ -1,0 +1,4 @@
+{"id": "dealer_ginger", "name": "Scrap dealer (ginger)", "skin": "light", "height": 0.98, "build": 1.1,
+ "hair": {"style": "short", "color": "#d0702a"}, "mustache": "ginger", "brows": {"color": "#c0621f", "weight": 1.2},
+ "hat": {"type": "cap", "color": "#5d6b4a"},
+ "outfit": {"type": "suit", "top": "#6d7f52", "pants": "#4f5d3b", "shoes": "#3d2a22", "tie": "#c9a46a", "pattern": "plaid", "pattern_color": "#3f4a2c"}}

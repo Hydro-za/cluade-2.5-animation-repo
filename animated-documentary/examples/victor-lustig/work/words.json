@@ -1,0 +1,1620 @@
+{
+"duration": 77.85,
+"method": "faster-whisper small (script match 96%)",
+"words": [
+{
+"i": 0,
+"w": "In",
+"start": 0.0,
+"end": 0.46,
+"para": 0,
+"sent": 0
+},
+{
+"i": 1,
+"w": "nineteen",
+"start": 0.46,
+"end": 1.12,
+"para": 0,
+"sent": 0
+},
+{
+"i": 2,
+"w": "twenty-five,",
+"start": 1.12,
+"end": 2.0,
+"para": 0,
+"sent": 0
+},
+{
+"i": 3,
+"w": "a",
+"start": 2.0,
+"end": 2.16,
+"para": 0,
+"sent": 0
+},
+{
+"i": 4,
+"w": "man",
+"start": 2.16,
+"end": 2.38,
+"para": 0,
+"sent": 0
+},
+{
+"i": 5,
+"w": "walked",
+"start": 2.38,
+"end": 2.74,
+"para": 0,
+"sent": 0
+},
+{
+"i": 6,
+"w": "into",
+"start": 2.74,
+"end": 2.96,
+"para": 0,
+"sent": 0
+},
+{
+"i": 7,
+"w": "one",
+"start": 2.96,
+"end": 3.18,
+"para": 0,
+"sent": 0
+},
+{
+"i": 8,
+"w": "of",
+"start": 3.18,
+"end": 3.28,
+"para": 0,
+"sent": 0
+},
+{
+"i": 9,
+"w": "the",
+"start": 3.28,
+"end": 3.42,
+"para": 0,
+"sent": 0
+},
+{
+"i": 10,
+"w": "finest",
+"start": 3.42,
+"end": 3.68,
+"para": 0,
+"sent": 0
+},
+{
+"i": 11,
+"w": "hotels",
+"start": 3.68,
+"end": 4.26,
+"para": 0,
+"sent": 0
+},
+{
+"i": 12,
+"w": "in",
+"start": 4.26,
+"end": 4.58,
+"para": 0,
+"sent": 0
+},
+{
+"i": 13,
+"w": "Paris",
+"start": 4.58,
+"end": 4.92,
+"para": 0,
+"sent": 0
+},
+{
+"i": 14,
+"w": "and",
+"start": 4.92,
+"end": 5.56,
+"para": 0,
+"sent": 0
+},
+{
+"i": 15,
+"w": "sold",
+"start": 5.56,
+"end": 5.9,
+"para": 0,
+"sent": 0
+},
+{
+"i": 16,
+"w": "the",
+"start": 5.9,
+"end": 6.1,
+"para": 0,
+"sent": 0
+},
+{
+"i": 17,
+"w": "Eiffel",
+"start": 6.1,
+"end": 6.48,
+"para": 0,
+"sent": 0
+},
+{
+"i": 18,
+"w": "Tower.",
+"start": 6.48,
+"end": 6.84,
+"para": 0,
+"sent": 0
+},
+{
+"i": 19,
+"w": "He",
+"start": 7.38,
+"end": 7.52,
+"para": 0,
+"sent": 1
+},
+{
+"i": 20,
+"w": "didn't",
+"start": 7.52,
+"end": 7.8,
+"para": 0,
+"sent": 1
+},
+{
+"i": 21,
+"w": "own",
+"start": 7.8,
+"end": 8.0,
+"para": 0,
+"sent": 1
+},
+{
+"i": 22,
+"w": "it.",
+"start": 8.0,
+"end": 8.22,
+"para": 0,
+"sent": 1
+},
+{
+"i": 23,
+"w": "Nobody",
+"start": 8.58,
+"end": 8.9,
+"para": 0,
+"sent": 2
+},
+{
+"i": 24,
+"w": "could.",
+"start": 8.9,
+"end": 9.32,
+"para": 0,
+"sent": 2
+},
+{
+"i": 25,
+"w": "But",
+"start": 9.78,
+"end": 9.98,
+"para": 0,
+"sent": 3
+},
+{
+"i": 26,
+"w": "by",
+"start": 9.98,
+"end": 10.16,
+"para": 0,
+"sent": 3
+},
+{
+"i": 27,
+"w": "the",
+"start": 10.16,
+"end": 10.28,
+"para": 0,
+"sent": 3
+},
+{
+"i": 28,
+"w": "end",
+"start": 10.28,
+"end": 10.56,
+"para": 0,
+"sent": 3
+},
+{
+"i": 29,
+"w": "of",
+"start": 10.56,
+"end": 10.68,
+"para": 0,
+"sent": 3
+},
+{
+"i": 30,
+"w": "the",
+"start": 10.68,
+"end": 10.76,
+"para": 0,
+"sent": 3
+},
+{
+"i": 31,
+"w": "week,",
+"start": 10.76,
+"end": 11.04,
+"para": 0,
+"sent": 3
+},
+{
+"i": 32,
+"w": "someone",
+"start": 11.3,
+"end": 11.66,
+"para": 0,
+"sent": 3
+},
+{
+"i": 33,
+"w": "had",
+"start": 11.66,
+"end": 11.9,
+"para": 0,
+"sent": 3
+},
+{
+"i": 34,
+"w": "paid",
+"start": 11.9,
+"end": 12.14,
+"para": 0,
+"sent": 3
+},
+{
+"i": 35,
+"w": "him",
+"start": 12.14,
+"end": 12.32,
+"para": 0,
+"sent": 3
+},
+{
+"i": 36,
+"w": "for",
+"start": 12.32,
+"end": 12.56,
+"para": 0,
+"sent": 3
+},
+{
+"i": 37,
+"w": "it",
+"start": 12.56,
+"end": 12.76,
+"para": 0,
+"sent": 3
+},
+{
+"i": 38,
+"w": "anyway.",
+"start": 12.76,
+"end": 13.1,
+"para": 0,
+"sent": 3
+},
+{
+"i": 39,
+"w": "His",
+"start": 13.98,
+"end": 14.2,
+"para": 1,
+"sent": 0
+},
+{
+"i": 40,
+"w": "name",
+"start": 14.2,
+"end": 14.54,
+"para": 1,
+"sent": 0
+},
+{
+"i": 41,
+"w": "was",
+"start": 14.54,
+"end": 14.8,
+"para": 1,
+"sent": 0
+},
+{
+"i": 42,
+"w": "Victor",
+"start": 14.8,
+"end": 15.14,
+"para": 1,
+"sent": 0
+},
+{
+"i": 43,
+"w": "Lustig.",
+"start": 15.14,
+"end": 15.68,
+"para": 1,
+"sent": 0
+},
+{
+"i": 44,
+"w": "He",
+"start": 16.1,
+"end": 16.3,
+"para": 1,
+"sent": 1
+},
+{
+"i": 45,
+"w": "spoke",
+"start": 16.3,
+"end": 16.56,
+"para": 1,
+"sent": 1
+},
+{
+"i": 46,
+"w": "several",
+"start": 16.56,
+"end": 17.0,
+"para": 1,
+"sent": 1
+},
+{
+"i": 47,
+"w": "languages,",
+"start": 17.0,
+"end": 17.54,
+"para": 1,
+"sent": 1
+},
+{
+"i": 48,
+"w": "wore",
+"start": 18.0,
+"end": 18.22,
+"para": 1,
+"sent": 1
+},
+{
+"i": 49,
+"w": "beautiful",
+"start": 18.22,
+"end": 18.68,
+"para": 1,
+"sent": 1
+},
+{
+"i": 50,
+"w": "suits,",
+"start": 18.68,
+"end": 19.14,
+"para": 1,
+"sent": 1
+},
+{
+"i": 51,
+"w": "and",
+"start": 19.52,
+"end": 19.68,
+"para": 1,
+"sent": 1
+},
+{
+"i": 52,
+"w": "called",
+"start": 19.68,
+"end": 19.92,
+"para": 1,
+"sent": 1
+},
+{
+"i": 53,
+"w": "himself",
+"start": 19.92,
+"end": 20.32,
+"para": 1,
+"sent": 1
+},
+{
+"i": 54,
+"w": "a",
+"start": 20.32,
+"end": 20.62,
+"para": 1,
+"sent": 1
+},
+{
+"i": 55,
+"w": "count.",
+"start": 20.62,
+"end": 20.84,
+"para": 1,
+"sent": 1
+},
+{
+"i": 56,
+"w": "He",
+"start": 21.4,
+"end": 21.52,
+"para": 1,
+"sent": 2
+},
+{
+"i": 57,
+"w": "was",
+"start": 21.52,
+"end": 21.66,
+"para": 1,
+"sent": 2
+},
+{
+"i": 58,
+"w": "not",
+"start": 21.66,
+"end": 21.84,
+"para": 1,
+"sent": 2
+},
+{
+"i": 59,
+"w": "a",
+"start": 21.84,
+"end": 22.04,
+"para": 1,
+"sent": 2
+},
+{
+"i": 60,
+"w": "count.",
+"start": 22.04,
+"end": 22.24,
+"para": 1,
+"sent": 2
+},
+{
+"i": 61,
+"w": "That",
+"start": 22.98,
+"end": 23.24,
+"para": 2,
+"sent": 0
+},
+{
+"i": 62,
+"w": "spring,",
+"start": 23.24,
+"end": 23.54,
+"para": 2,
+"sent": 0
+},
+{
+"i": 63,
+"w": "Lustig",
+"start": 23.9,
+"end": 24.3,
+"para": 2,
+"sent": 0
+},
+{
+"i": 64,
+"w": "read",
+"start": 24.3,
+"end": 24.54,
+"para": 2,
+"sent": 0
+},
+{
+"i": 65,
+"w": "a",
+"start": 24.54,
+"end": 24.68,
+"para": 2,
+"sent": 0
+},
+{
+"i": 66,
+"w": "story",
+"start": 24.68,
+"end": 25.06,
+"para": 2,
+"sent": 0
+},
+{
+"i": 67,
+"w": "in",
+"start": 25.06,
+"end": 25.32,
+"para": 2,
+"sent": 0
+},
+{
+"i": 68,
+"w": "the",
+"start": 25.32,
+"end": 25.42,
+"para": 2,
+"sent": 0
+},
+{
+"i": 69,
+"w": "newspaper.",
+"start": 25.42,
+"end": 25.78,
+"para": 2,
+"sent": 0
+},
+{
+"i": 70,
+"w": "The",
+"start": 26.44,
+"end": 26.74,
+"para": 2,
+"sent": 1
+},
+{
+"i": 71,
+"w": "tower,",
+"start": 26.74,
+"end": 27.14,
+"para": 2,
+"sent": 1
+},
+{
+"i": 72,
+"w": "it",
+"start": 27.24,
+"end": 27.44,
+"para": 2,
+"sent": 1
+},
+{
+"i": 73,
+"w": "said,",
+"start": 27.44,
+"end": 27.72,
+"para": 2,
+"sent": 1
+},
+{
+"i": 74,
+"w": "was",
+"start": 28.06,
+"end": 28.24,
+"para": 2,
+"sent": 1
+},
+{
+"i": 75,
+"w": "rusting,",
+"start": 28.24,
+"end": 28.68,
+"para": 2,
+"sent": 1
+},
+{
+"i": 76,
+"w": "and",
+"start": 28.68,
+"end": 29.28,
+"para": 2,
+"sent": 1
+},
+{
+"i": 77,
+"w": "keeping",
+"start": 29.28,
+"end": 29.56,
+"para": 2,
+"sent": 1
+},
+{
+"i": 78,
+"w": "it",
+"start": 29.56,
+"end": 29.76,
+"para": 2,
+"sent": 1
+},
+{
+"i": 79,
+"w": "painted",
+"start": 29.76,
+"end": 30.16,
+"para": 2,
+"sent": 1
+},
+{
+"i": 80,
+"w": "and",
+"start": 30.16,
+"end": 30.74,
+"para": 2,
+"sent": 1
+},
+{
+"i": 81,
+"w": "repaired",
+"start": 30.74,
+"end": 31.18,
+"para": 2,
+"sent": 1
+},
+{
+"i": 82,
+"w": "was",
+"start": 31.18,
+"end": 31.48,
+"para": 2,
+"sent": 1
+},
+{
+"i": 83,
+"w": "costing",
+"start": 31.48,
+"end": 31.88,
+"para": 2,
+"sent": 1
+},
+{
+"i": 84,
+"w": "the",
+"start": 31.88,
+"end": 32.12,
+"para": 2,
+"sent": 1
+},
+{
+"i": 85,
+"w": "city",
+"start": 32.12,
+"end": 32.42,
+"para": 2,
+"sent": 1
+},
+{
+"i": 86,
+"w": "a",
+"start": 32.42,
+"end": 32.68,
+"para": 2,
+"sent": 1
+},
+{
+"i": 87,
+"w": "fortune.",
+"start": 32.68,
+"end": 33.06,
+"para": 2,
+"sent": 1
+},
+{
+"i": 88,
+"w": "It",
+"start": 33.8,
+"end": 33.94,
+"para": 2,
+"sent": 2
+},
+{
+"i": 89,
+"w": "had",
+"start": 33.94,
+"end": 34.08,
+"para": 2,
+"sent": 2
+},
+{
+"i": 90,
+"w": "been",
+"start": 34.08,
+"end": 34.24,
+"para": 2,
+"sent": 2
+},
+{
+"i": 91,
+"w": "built",
+"start": 34.24,
+"end": 34.48,
+"para": 2,
+"sent": 2
+},
+{
+"i": 92,
+"w": "for",
+"start": 34.48,
+"end": 34.7,
+"para": 2,
+"sent": 2
+},
+{
+"i": 93,
+"w": "a",
+"start": 34.7,
+"end": 34.86,
+"para": 2,
+"sent": 2
+},
+{
+"i": 94,
+"w": "world's",
+"start": 34.86,
+"end": 35.22,
+"para": 2,
+"sent": 2
+},
+{
+"i": 95,
+"w": "fair,",
+"start": 35.22,
+"end": 35.44,
+"para": 2,
+"sent": 2
+},
+{
+"i": 96,
+"w": "and",
+"start": 35.44,
+"end": 36.04,
+"para": 2,
+"sent": 2
+},
+{
+"i": 97,
+"w": "it",
+"start": 36.04,
+"end": 36.12,
+"para": 2,
+"sent": 2
+},
+{
+"i": 98,
+"w": "was",
+"start": 36.12,
+"end": 36.24,
+"para": 2,
+"sent": 2
+},
+{
+"i": 99,
+"w": "never",
+"start": 36.24,
+"end": 36.48,
+"para": 2,
+"sent": 2
+},
+{
+"i": 100,
+"w": "meant",
+"start": 36.48,
+"end": 36.72,
+"para": 2,
+"sent": 2
+},
+{
+"i": 101,
+"w": "to",
+"start": 36.72,
+"end": 36.92,
+"para": 2,
+"sent": 2
+},
+{
+"i": 102,
+"w": "stand",
+"start": 36.92,
+"end": 37.28,
+"para": 2,
+"sent": 2
+},
+{
+"i": 103,
+"w": "forever.",
+"start": 37.28,
+"end": 37.72,
+"para": 2,
+"sent": 2
+},
+{
+"i": 104,
+"w": "Most",
+"start": 38.4,
+"end": 38.82,
+"para": 3,
+"sent": 0
+},
+{
+"i": 105,
+"w": "people",
+"start": 38.82,
+"end": 39.12,
+"para": 3,
+"sent": 0
+},
+{
+"i": 106,
+"w": "read",
+"start": 39.12,
+"end": 39.44,
+"para": 3,
+"sent": 0
+},
+{
+"i": 107,
+"w": "that",
+"start": 39.44,
+"end": 39.68,
+"para": 3,
+"sent": 0
+},
+{
+"i": 108,
+"w": "story",
+"start": 39.68,
+"end": 40.12,
+"para": 3,
+"sent": 0
+},
+{
+"i": 109,
+"w": "and",
+"start": 40.12,
+"end": 40.58,
+"para": 3,
+"sent": 0
+},
+{
+"i": 110,
+"w": "turned",
+"start": 40.58,
+"end": 40.82,
+"para": 3,
+"sent": 0
+},
+{
+"i": 111,
+"w": "the",
+"start": 40.82,
+"end": 40.98,
+"para": 3,
+"sent": 0
+},
+{
+"i": 112,
+"w": "page.",
+"start": 40.98,
+"end": 41.34,
+"para": 3,
+"sent": 0
+},
+{
+"i": 113,
+"w": "Lustig",
+"start": 41.98,
+"end": 42.42,
+"para": 3,
+"sent": 1
+},
+{
+"i": 114,
+"w": "saw",
+"start": 42.42,
+"end": 42.72,
+"para": 3,
+"sent": 1
+},
+{
+"i": 115,
+"w": "a",
+"start": 42.72,
+"end": 42.94,
+"para": 3,
+"sent": 1
+},
+{
+"i": 116,
+"w": "business",
+"start": 42.94,
+"end": 43.18,
+"para": 3,
+"sent": 1
+},
+{
+"i": 117,
+"w": "plan.",
+"start": 43.18,
+"end": 43.6,
+"para": 3,
+"sent": 1
+},
+{
+"i": 118,
+"w": "He",
+"start": 44.44,
+"end": 44.6,
+"para": 4,
+"sent": 0
+},
+{
+"i": 119,
+"w": "had",
+"start": 44.6,
+"end": 44.7,
+"para": 4,
+"sent": 0
+},
+{
+"i": 120,
+"w": "official-looking",
+"start": 44.7,
+"end": 45.34,
+"para": 4,
+"sent": 0
+},
+{
+"i": 121,
+"w": "letterheads",
+"start": 45.34,
+"end": 46.0,
+"para": 4,
+"sent": 0
+},
+{
+"i": 122,
+"w": "printed.",
+"start": 46.0,
+"end": 46.4,
+"para": 4,
+"sent": 0
+},
+{
+"i": 123,
+"w": "He",
+"start": 46.96,
+"end": 47.2,
+"para": 4,
+"sent": 1
+},
+{
+"i": 124,
+"w": "booked",
+"start": 47.2,
+"end": 47.38,
+"para": 4,
+"sent": 1
+},
+{
+"i": 125,
+"w": "a",
+"start": 47.38,
+"end": 47.6,
+"para": 4,
+"sent": 1
+},
+{
+"i": 126,
+"w": "suite",
+"start": 47.6,
+"end": 47.84,
+"para": 4,
+"sent": 1
+},
+{
+"i": 127,
+"w": "at",
+"start": 47.84,
+"end": 48.3,
+"para": 4,
+"sent": 1
+},
+{
+"i": 128,
+"w": "the",
+"start": 48.3,
+"end": 48.42,
+"para": 4,
+"sent": 1
+},
+{
+"i": 129,
+"w": "H\u00f4tel",
+"start": 48.42,
+"end": 48.8,
+"para": 4,
+"sent": 1
+},
+{
+"i": 130,
+"w": "de",
+"start": 48.8,
+"end": 49.08,
+"para": 4,
+"sent": 1
+},
+{
+"i": 131,
+"w": "Crillon.",
+"start": 49.08,
+"end": 50.02,
+"para": 4,
+"sent": 1
+},
+{
+"i": 132,
+"w": "Then",
+"start": 50.02,
+"end": 50.4,
+"para": 4,
+"sent": 2
+},
+{
+"i": 133,
+"w": "he",
+"start": 50.4,
+"end": 50.62,
+"para": 4,
+"sent": 2
+},
+{
+"i": 134,
+"w": "invited",
+"start": 50.62,
+"end": 51.02,
+"para": 4,
+"sent": 2
+},
+{
+"i": 135,
+"w": "a",
+"start": 51.02,
+"end": 51.3,
+"para": 4,
+"sent": 2
+},
+{
+"i": 136,
+"w": "handful",
+"start": 51.3,
+"end": 51.68,
+"para": 4,
+"sent": 2
+},
+{
+"i": 137,
+"w": "of",
+"start": 51.68,
+"end": 51.96,
+"para": 4,
+"sent": 2
+},
+{
+"i": 138,
+"w": "scrap",
+"start": 51.96,
+"end": 52.22,
+"para": 4,
+"sent": 2
+},
+{
+"i": 139,
+"w": "metal",
+"start": 52.22,
+"end": 52.6,
+"para": 4,
+"sent": 2
+},
+{
+"i": 140,
+"w": "dealers",
+"start": 52.6,
+"end": 52.98,
+"para": 4,
+"sent": 2
+},
+{
+"i": 141,
+"w": "to",
+"start": 52.98,
+"end": 53.56,
+"para": 4,
+"sent": 2
+},
+{
+"i": 142,
+"w": "a",
+"start": 53.56,
+"end": 53.72,
+"para": 4,
+"sent": 2
+},
+{
+"i": 143,
+"w": "confidential",
+"start": 53.72,
+"end": 54.22,
+"para": 4,
+"sent": 2
+},
+{
+"i": 144,
+"w": "meeting",
+"start": 54.22,
+"end": 54.72,
+"para": 4,
+"sent": 2
+},
+{
+"i": 145,
+"w": "with",
+"start": 54.72,
+"end": 55.4,
+"para": 4,
+"sent": 2
+},
+{
+"i": 146,
+"w": "the",
+"start": 55.4,
+"end": 55.56,
+"para": 4,
+"sent": 2
+},
+{
+"i": 147,
+"w": "deputy",
+"start": 55.56,
+"end": 55.92,
+"para": 4,
+"sent": 2
+},
+{
+"i": 148,
+"w": "director",
+"start": 55.92,
+"end": 56.48,
+"para": 4,
+"sent": 2
+},
+{
+"i": 149,
+"w": "of",
+"start": 56.48,
+"end": 57.22,
+"para": 4,
+"sent": 2
+},
+{
+"i": 150,
+"w": "the",
+"start": 57.22,
+"end": 57.34,
+"para": 4,
+"sent": 2
+},
+{
+"i": 151,
+"w": "Ministry",
+"start": 57.34,
+"end": 57.7,
+"para": 4,
+"sent": 2
+},
+{
+"i": 152,
+"w": "of",
+"start": 57.7,
+"end": 58.0,
+"para": 4,
+"sent": 2
+},
+{
+"i": 153,
+"w": "Posts",
+"start": 58.0,
+"end": 58.86,
+"para": 4,
+"sent": 2
+},
+{
+"i": 154,
+"w": "and",
+"start": 58.86,
+"end": 59.02,
+"para": 4,
+"sent": 2
+},
+{
+"i": 155,
+"w": "Telegraphs.",
+"start": 59.02,
+"end": 59.9,
+"para": 4,
+"sent": 2
+},
+{
+"i": 156,
+"w": "That",
+"start": 60.46,
+"end": 60.74,
+"para": 5,
+"sent": 0
+},
+{
+"i": 157,
+"w": "deputy",
+"start": 60.74,
+"end": 61.18,
+"para": 5,
+"sent": 0
+},
+{
+"i": 158,
+"w": "director",
+"start": 61.18,
+"end": 61.9,
+"para": 5,
+"sent": 0
+},
+{
+"i": 159,
+"w": "was",
+"start": 61.9,
+"end": 62.52,
+"para": 5,
+"sent": 0
+},
+{
+"i": 160,
+"w": "Victor",
+"start": 62.52,
+"end": 62.84,
+"para": 5,
+"sent": 0
+},
+{
+"i": 161,
+"w": "Lustig.",
+"start": 62.84,
+"end": 63.48,
+"para": 5,
+"sent": 0
+},
+{
+"i": 162,
+"w": "The",
+"start": 64.16,
+"end": 64.38,
+"para": 6,
+"sent": 0
+},
+{
+"i": 163,
+"w": "government,",
+"start": 64.38,
+"end": 64.72,
+"para": 6,
+"sent": 0
+},
+{
+"i": 164,
+"w": "he",
+"start": 64.94,
+"end": 65.08,
+"para": 6,
+"sent": 0
+},
+{
+"i": 165,
+"w": "told",
+"start": 65.08,
+"end": 65.24,
+"para": 6,
+"sent": 0
+},
+{
+"i": 166,
+"w": "them",
+"start": 65.24,
+"end": 65.44,
+"para": 6,
+"sent": 0
+},
+{
+"i": 167,
+"w": "quietly,",
+"start": 65.44,
+"end": 65.82,
+"para": 6,
+"sent": 0
+},
+{
+"i": 168,
+"w": "had",
+"start": 66.42,
+"end": 66.54,
+"para": 6,
+"sent": 0
+},
+{
+"i": 169,
+"w": "decided",
+"start": 66.54,
+"end": 66.96,
+"para": 6,
+"sent": 0
+},
+{
+"i": 170,
+"w": "to",
+"start": 66.96,
+"end": 67.24,
+"para": 6,
+"sent": 0
+},
+{
+"i": 171,
+"w": "sell",
+"start": 67.24,
+"end": 67.5,
+"para": 6,
+"sent": 0
+},
+{
+"i": 172,
+"w": "the",
+"start": 67.5,
+"end": 67.66,
+"para": 6,
+"sent": 0
+},
+{
+"i": 173,
+"w": "Eiffel",
+"start": 67.66,
+"end": 68.06,
+"para": 6,
+"sent": 0
+},
+{
+"i": 174,
+"w": "Tower",
+"start": 68.06,
+"end": 68.42,
+"para": 6,
+"sent": 0
+},
+{
+"i": 175,
+"w": "for",
+"start": 68.42,
+"end": 68.64,
+"para": 6,
+"sent": 0
+},
+{
+"i": 176,
+"w": "scrap.",
+"start": 68.64,
+"end": 69.0,
+"para": 6,
+"sent": 0
+},
+{
+"i": 177,
+"w": "More",
+"start": 69.62,
+"end": 69.82,
+"para": 6,
+"sent": 1
+},
+{
+"i": 178,
+"w": "than",
+"start": 69.82,
+"end": 70.02,
+"para": 6,
+"sent": 1
+},
+{
+"i": 179,
+"w": "seven",
+"start": 70.02,
+"end": 70.4,
+"para": 6,
+"sent": 1
+},
+{
+"i": 180,
+"w": "thousand",
+"start": 70.4,
+"end": 70.78,
+"para": 6,
+"sent": 1
+},
+{
+"i": 181,
+"w": "tonnes",
+"start": 70.78,
+"end": 71.16,
+"para": 6,
+"sent": 1
+},
+{
+"i": 182,
+"w": "of",
+"start": 71.16,
+"end": 71.52,
+"para": 6,
+"sent": 1
+},
+{
+"i": 183,
+"w": "iron.",
+"start": 71.52,
+"end": 71.9,
+"para": 6,
+"sent": 1
+},
+{
+"i": 184,
+"w": "And",
+"start": 72.38,
+"end": 72.54,
+"para": 6,
+"sent": 2
+},
+{
+"i": 185,
+"w": "because",
+"start": 72.54,
+"end": 72.78,
+"para": 6,
+"sent": 2
+},
+{
+"i": 186,
+"w": "Parisians",
+"start": 72.78,
+"end": 73.42,
+"para": 6,
+"sent": 2
+},
+{
+"i": 187,
+"w": "would",
+"start": 73.42,
+"end": 73.66,
+"para": 6,
+"sent": 2
+},
+{
+"i": 188,
+"w": "be",
+"start": 73.66,
+"end": 73.8,
+"para": 6,
+"sent": 2
+},
+{
+"i": 189,
+"w": "outraged,",
+"start": 73.8,
+"end": 74.5,
+"para": 6,
+"sent": 2
+},
+{
+"i": 190,
+"w": "the",
+"start": 74.92,
+"end": 75.0,
+"para": 6,
+"sent": 2
+},
+{
+"i": 191,
+"w": "whole",
+"start": 75.0,
+"end": 75.22,
+"para": 6,
+"sent": 2
+},
+{
+"i": 192,
+"w": "affair",
+"start": 75.22,
+"end": 75.66,
+"para": 6,
+"sent": 2
+},
+{
+"i": 193,
+"w": "had",
+"start": 75.66,
+"end": 75.94,
+"para": 6,
+"sent": 2
+},
+{
+"i": 194,
+"w": "to",
+"start": 75.94,
+"end": 76.1,
+"para": 6,
+"sent": 2
+},
+{
+"i": 195,
+"w": "stay",
+"start": 76.1,
+"end": 76.38,
+"para": 6,
+"sent": 2
+},
+{
+"i": 196,
+"w": "a",
+"start": 76.38,
+"end": 76.56,
+"para": 6,
+"sent": 2
+},
+{
+"i": 197,
+"w": "secret.",
+"start": 76.56,
+"end": 76.94,
+"para": 6,
+"sent": 2
+}
+],
+"paras": [
+[
+0.0,
+13.1
+],
+[
+13.98,
+22.24
+],
+[
+22.98,
+37.72
+],
+[
+38.4,
+43.6
+],
+[
+44.44,
+59.9
+],
+[
+60.46,
+63.48
+],
+[
+64.16,
+76.94
+]
+]
+}

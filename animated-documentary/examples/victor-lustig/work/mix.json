@@ -1,0 +1,11 @@
+{
+ "voice_gated_rms_db": -24.11,
+ "voice_gain_db": 0.0,
+ "sfx": null,
+ "music_gain_db": -25.97,
+ "music_gated_rms_db": -44.11,
+ "music_vs_voice_db": -20.0,
+ "out": "work/mix.wav",
+ "seconds": 77.85,
+ "peak_dbfs": -6.94
+}

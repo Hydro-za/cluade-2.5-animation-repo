@@ -1,0 +1,5 @@
+{"id": "dealer_bowler", "name": "Scrap dealer (bowler)", "skin": "brown", "height": 1.0, "build": 1.0,
+ "head": {"w": 1.0, "h": 0.96, "squareness": 2.4},
+ "hair": {"style": "short", "color": "#2a1d18"}, "mustache": "brush", "beard": "goatee",
+ "hat": {"type": "bowler", "color": "#26222a"},
+ "outfit": {"type": "suit", "top": "#b99a6a", "pants": "#8f7550", "shoes": "#2a1d18", "tie": "#2f5d7a"}}

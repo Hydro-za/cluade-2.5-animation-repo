@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"${CLAUDE_CODE_REMOTE:-}\" = \"true\" ]; then bash \"$CLAUDE_PROJECT_DIR/setup.sh\" >/tmp/docu-setup.log 2>&1 && echo 'animated-documentary ready' || { echo 'animated-documentary setup failed; see /tmp/docu-setup.log' >&2; tail -15 /tmp/docu-setup.log >&2; }; fi; exit 0",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}
