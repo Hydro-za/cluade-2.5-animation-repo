@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/skills/clipfact-shorts/scripts/environment-check/session_start.sh\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/clipfact-shorts/.claude/skills/clipfact-shorts/scripts/environment-check/session_start.sh\"",
             "timeout": 900
           }
         ]

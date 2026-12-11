@@ -5,7 +5,7 @@ description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the "near-whit
 
 # ClipFact Shorts
 
-Pipeline (all scripts are in this skill folder, `SKILL=.claude/skills/clipfact-shorts`; project data lives in the repo root):
+Pipeline (scripts in this skill folder, `$SKILL`; project data in the `clipfact-shorts/` folder around it):
 
 ```
 assets/characters/<id>/character.yaml --char_draw.py--> assets/characters/<id>/parts/ (PNG cards + rig.json + turnaround.png)
@@ -14,13 +14,15 @@ renders/.../<shot>                     --post_grade.py--> renders/.../<shot>_gra
 ```
 
 ## Setup
-- Cloud container: the repo's SessionStart hook (`.claude/settings.json`) runs `scripts/environment-check/setup_linux.sh`
+- Cloud container: the SessionStart hook in the repo-root `.claude/settings.json` runs `scripts/environment-check/setup_linux.sh`
   once (apt libs, pip deps, Blender 5.3.1 into /opt/blender) and exports `BLENDER_PATH`. Log: `/tmp/clipfact-setup.log`.
   If `BLENDER_PATH` is empty, run `bash $SKILL/scripts/environment-check/setup_linux.sh /opt` yourself. It needs network
   access to download.blender.org and the apt/PyPI mirrors.
 - Local Windows: `python -m pip install -r $SKILL/requirements.txt`, and PyYAML inside Blender's Python
   (`<blender>/<ver>/python/bin/python -m pip install --user pyyaml`). `cfcommon.find_blender` locates Blender.
-- Always run with `CLAUDE_PROJECT_DIR` set to the repo root (Claude Code sets it); asset paths resolve from there.
+- **Run every command from the `clipfact-shorts/` project folder** (the one holding `assets/`, `productions/`,
+  `reference/`), with `CLAUDE_PROJECT_DIR` pointing at it, because Claude sets it to the repo root and asset paths
+  resolve from it: `cd <repo>/clipfact-shorts && export CLAUDE_PROJECT_DIR="$PWD" SKILL="$PWD/.claude/skills/clipfact-shorts"`.
 
 ## Steps
 1. **Character**: write `assets/characters/<id>/character.yaml` (keys in the `char_draw.py` docstring; examples:
