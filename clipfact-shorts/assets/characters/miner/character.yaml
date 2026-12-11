@@ -1,5 +1,5 @@
 id: miner
 name: Miner
 build: stocky
-outfit: {top: "#58cab7", top_style: vest, bottom: "#6b4a3a", accent: "#db9f29", accessory: hat_cap}
+outfit: {top: "#58cab7", top_style: vest, bottom: "#6b4a3a", accent: "#db9f29", accessory: hat_cap, extras: [suspenders]}
 hair: {style: bald}

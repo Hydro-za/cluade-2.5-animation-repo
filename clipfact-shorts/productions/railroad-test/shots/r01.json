@@ -1,0 +1,5 @@
+{"id": "r01", "frames": [0, 59], "environment": {"kit": "railroad", "seed": 2, "light": "day"},
+ "characters": [{"id": "miner", "at": [-0.5, -0.3, 0.40], "face": "right", "expressions": [{"f": 0, "preset": "smug"}]},
+                {"id": "clerk", "at": [0.55, 0.2, 0.40], "face": "left", "performance": [{"do": "talk", "from": 0, "to": 59}],
+                 "expressions": [{"f": 0, "preset": "happy"}]}],
+ "camera": {"shot": "MS", "subject": "miner", "move": "push_in", "amount": 0.4, "third": 0.25}}

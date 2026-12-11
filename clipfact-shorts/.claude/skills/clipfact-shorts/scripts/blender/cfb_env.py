@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Matrix, Vector
 
 import cfb_core as C
 
@@ -264,4 +264,153 @@ def interior(seed=1, light="interior", w=7.0, d=6.0, h=3.2):
     return {"marks": marks, "ground_z": 0.0, "kit": "interior"}
 
 
-KITS = {"town_street": town_street, "interior": interior}
+# ------------------------------------------------------------------------------------------------ railroad canyon
+def mat_rock_bands(name, colors=("#7a2a22", "#b5482c", "#d9733a", "#e8a25c", "#c4573a"), scale=0.035):
+    """Stratified canyon rock: wavy horizontal bands (Wave texture on Z, distorted) x brush noise, violet crevices."""
+    m, n, l = C.new_mat(name)
+    if n is None:
+        return m
+    tc = n.new("ShaderNodeNewGeometry")                                # world position: bands stay horizontal on any object
+    wave = n.new("ShaderNodeTexWave"); wave.wave_type = "BANDS"; wave.bands_direction = "Z"
+    wave.inputs["Scale"].default_value = scale; wave.inputs["Distortion"].default_value = 4.0; wave.inputs["Detail Scale"].default_value = 1.5
+    wave.inputs["Detail"].default_value = 3.0
+    l.new(tc.outputs["Position"], wave.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements                                     # setting .position re-sorts: add stops first
+    els[0].position, els[-1].position = 0.0, 1.0
+    for i in range(1, len(colors) - 1):
+        els.new(i / (len(colors) - 1))
+    for e, c in zip(sorted(els, key=lambda e: e.position), colors):
+        e.color = C.hexrgb(c)
+    ramp.color_ramp.interpolation = "CONSTANT"                      # hard painted strata, not a smooth gradient
+    l.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+    noise = n.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 0.6
+    l.new(tc.outputs["Position"], noise.inputs["Vector"])
+    mr = n.new("ShaderNodeMapRange")
+    mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 0.8, 1.15
+    l.new(noise.outputs["Fac"], mr.inputs["Value"])
+    mul = n.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1
+    cc = n.new("ShaderNodeCombineColor")
+    for i in range(3):
+        l.new(mr.outputs[0], cc.inputs[i])
+    l.new(ramp.outputs["Color"], mul.inputs["A"]); l.new(cc.outputs[0], mul.inputs["B"])
+    ao = n.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.6
+    crev = n.new("ShaderNodeMix"); crev.data_type = "RGBA"
+    inv = n.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 0.6   # only deep crevices go violet
+    l.new(ao.outputs["AO"], inv.inputs[1])
+    l.new(inv.outputs[0], crev.inputs["Factor"]); l.new(mul.outputs["Result"], crev.inputs["A"])
+    crev.inputs["B"].default_value = C.hexrgb("#3a1c3a")             # crevices go violet (reference shadow colour)
+    b = n.new("ShaderNodeBsdfPrincipled"); b.inputs["Roughness"].default_value = 0.95
+    b.inputs["Specular IOR Level"].default_value = 0.1
+    l.new(crev.outputs["Result"], b.inputs["Base Color"])
+    return C._finish(m, b.outputs[0], n, l)
+
+
+def rock_wall(name, x, y, w, h, facing, mat, rng, depth=3.0):
+    """Vertical displaced grid: a jagged cliff face (real silhouette + ledges), facing +-Y."""
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=90, y_subdivisions=45, size=1, location=(x, y, h / 2),
+                                    rotation=(math.pi / 2, 0, 0))
+    ob = bpy.context.active_object
+    ob.name = name
+    ob.scale = (w, h, 1)
+    for c in list(ob.users_collection):
+        c.objects.unlink(ob)
+    C.link(ob, "DETAIL")                                                # no Freestyle: it outlined every facet ("shattered")
+    tex = bpy.data.textures.new(f"{name}_tx", "CLOUDS"); tex.noise_scale = 12.0; tex.noise_depth = 1
+    d = ob.modifiers.new("rock", "DISPLACE"); d.texture = tex; d.strength = 1.2 * facing; d.texture_coords = "GLOBAL"
+    tex2 = bpy.data.textures.new(f"{name}_tx2", "CLOUDS"); tex2.noise_scale = 1.4; tex2.noise_depth = 1
+    d2 = ob.modifiers.new("ledges", "DISPLACE"); d2.texture = tex2; d2.strength = 0.15 * facing; d2.texture_coords = "GLOBAL"
+    ob.data.materials.append(mat)
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    ob["cf_kind"] = "terrain"
+    return ob
+
+
+def scatter_stones(name, x0, x1, y0, y1, z, count, rng, size=(0.05, 0.11)):
+    """Gravel: many small low-poly stones merged into ONE mesh (fast in both engines), 3 colour slots.
+    Kept out of the INK collection so Freestyle does not outline every pebble."""
+    import bmesh
+    bm = bmesh.new()
+    mats = [M("CF_Stone1", "#9a8476", var=0.15, scale=9), M("CF_Stone2", "#b0704c", var=0.15, scale=9),
+            M("CF_Stone3", "#7a5a4e", var=0.15, scale=9)]                 # warm: blue-grey stones read as plastic
+    for i in range(count):
+        r = rng.uniform(*size)
+        res = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r)
+        m = (Matrix.Translation((rng.uniform(x0, x1), rng.uniform(y0, y1), z + r * 0.25))
+             @ Euler((rng.uniform(0, 3), rng.uniform(0, 3), rng.uniform(0, 3))).to_matrix().to_4x4()
+             @ Matrix.Diagonal((1, rng.uniform(0.6, 1.1), rng.uniform(0.45, 0.8), 1)))
+        bmesh.ops.transform(bm, matrix=m, verts=res["verts"])
+        slot = rng.randrange(3)
+        for f in {f for v in res["verts"] for f in v.link_faces}:
+            f.material_index = slot
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    for mt in mats:
+        me.materials.append(mt)
+    C.link(ob, "DETAIL")
+    ob["cf_kind"] = "terrain"
+    return ob
+
+
+def telegraph_pole(x, y, h=6.5):
+    wood = M("CF_PoleWood", "#6b4a35", var=0.15, pattern="plank:4", color2="#2e1f18")
+    C.prim("cyl", "tpole", (x, y, h / 2), (0.11, 0.11, h / 2), wood, vertices=10)
+    C.box("tpole_arm", (0.12, 1.6, 0.12), (x, y, h - 0.6), wood)
+    for sy in (-0.6, -0.2, 0.2, 0.6):
+        C.prim("cyl", "tpole_ins", (x, y + sy, h - 0.42), (0.05, 0.05, 0.08), M("CF_Insulator", "#7fb3a8", rough=0.3), vertices=8, ink=False)
+
+
+def railroad(seed=1, light="day", length=90.0, **_):
+    """Railroad through a red stratified canyon (reference v003 look): ballast + gravel, sleepers, rails, canyon walls
+    both sides, far mesas, telegraph line, trackside clutter. Track runs along X at y=0."""
+    rng = C.seeded(seed)
+    sand = M("CF_Desert", "#c8734a", var=0.2, scale=0.35, grime=0.0)
+    C.box("ground", (500, 500, 0.1), (0, 0, -0.14), sand, ink=False)
+    dirt = M("CF_Dirt", "#b5643f", var=0.25, scale=1.5, pattern="cobble:0.5", color2="#8a4630", grime=0.0)
+    C.box("trackside", (length + 60, 16, 0.04), (0, 0, -0.04), dirt, ink=False)
+    ballast = M("CF_Ballast", "#8a7a70", var=0.2, scale=14, grime=0.0)
+    v = [(-length / 2 - 30, -1.9, 0), (length / 2 + 30, -1.9, 0), (length / 2 + 30, 1.9, 0), (-length / 2 - 30, 1.9, 0),
+         (-length / 2 - 30, -1.35, 0.32), (length / 2 + 30, -1.35, 0.32), (length / 2 + 30, 1.35, 0.32), (-length / 2 - 30, 1.35, 0.32)]
+    f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)]
+    bed = C.mesh_object("ballast", v, f); bed.data.materials.append(ballast)
+    wood = M("CF_Sleeper", "#6e4a33", var=0.18, pattern="plank:3", color2="#2d1d16")
+    steel = M("CF_Rail", "#a08070", var=0.12, rough=0.4, grime=0.0)   # rusty, as in the refs
+    top = 0.32
+    x = -length / 2
+    while x < length / 2:
+        C.box("sleeper", (0.24, 2.6, 0.11), (x + rng.uniform(-0.02, 0.02), 0, top), wood,
+              rot=(0, 0, rng.uniform(-0.03, 0.03)), ink=False)
+        x += 0.62
+    for sy in (-0.72, 0.72):
+        C.box("rail", (length + 60, 0.06, 0.10), (0, sy, top + 0.12), steel, bevel=0.01, ink=False)
+        C.box("rail_foot", (length + 60, 0.16, 0.03), (0, sy, top + 0.11), steel, ink=False)
+    # gravel only where the camera looks closely (around x in +-14); the bed material carries the rest
+    scatter_stones("gravel_bed", -9, 9, -1.4, 1.4, top + 0.09, 9000, rng, (0.025, 0.05))   # fills up to the sleeper tops
+    scatter_stones("gravel_side", -9, 9, -5, -1.8, 0.0, 1800, rng, (0.03, 0.09))
+    scatter_stones("gravel_side2", -9, 9, 1.8, 5, 0.0, 1800, rng, (0.03, 0.09))
+    rock = mat_rock_bands("CF_CanyonRock")
+    for side in (1, -1):
+        for k in range(4):
+            rock_wall(f"canyon{side}_{k}", -length / 2 + k * length / 3, side * rng.uniform(11, 14), length / 2.6,
+                      rng.uniform(26, 38), side, rock, rng)
+    for k in range(6):                                              # far mesas close the view down the canyon
+        mx = rng.choice([-1, 1]) * rng.uniform(90, 160)
+        C.box("mesa", (rng.uniform(20, 45), rng.uniform(20, 45), rng.uniform(25, 50)), (mx, rng.uniform(-30, 30), 0), rock, ink=False)
+    for x in range(-int(length / 2), int(length / 2), 14):
+        telegraph_pole(x, -3.4)
+    for x in range(-int(length / 2), int(length / 2) - 14, 14):      # sagging wires between poles
+        for sy in (-0.6, 0.6):
+            C.prim("cyl", "wire", (x + 7, -3.4 + sy, 6.0), (0.012, 0.012, 7.0), M("CF_Wire", "#2a2228"),
+                   rot=(0, math.pi / 2, 0), vertices=6, ink=False)
+    for _ in range(14):
+        kind = rng.choice(["crate", "barrel", "crate", "barrel", "sign"])
+        side = rng.choice([-1, 1])
+        prop(kind, (rng.uniform(-length / 2 + 4, length / 2 - 4), side * rng.uniform(2.6, 5.5), 0.0), rot_z=rng.uniform(-0.6, 0.6), rng=rng)
+    marks = {"track": (0.0, 0.0, top + 0.08), "trackside_near": (0.0, -2.4, 0.0), "trackside_far": (0.0, 2.4, 0.0),
+             "rail_near": (0.0, -0.72, top + 0.08), "by_pole": (0.0, -3.0, 0.0)}
+    return {"marks": marks, "ground_z": 0.0, "kit": "railroad"}
+
+
+KITS = {"town_street": town_street, "interior": interior, "railroad": railroad}
