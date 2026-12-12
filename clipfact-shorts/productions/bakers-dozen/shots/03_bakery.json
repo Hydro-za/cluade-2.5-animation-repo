@@ -1,0 +1,38 @@
+{
+ "id": "03_bakery",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  137
+ ],
+ "transition": "dissolve",
+ "say": "Bread dries out and shrinks, so even honest bakers came up short.",
+ "environment": {
+  "kit": "tabletop",
+  "seed": 3,
+  "light": "interior",
+  "params": {
+   "hero": "bread_stack",
+   "surface": "#8a5a3a",
+   "clutter": [
+    "coin",
+    "paper",
+    "coin"
+   ]
+  }
+ },
+ "camera": {
+  "shot": "ECU",
+  "mark": "hero",
+  "subject_h": 0.1,
+  "frame_h": 0.45,
+  "height": 2.6,
+  "side": 20,
+  "move": "push_in",
+  "amount": 0.5,
+  "reframe": false
+ },
+ "dof": {
+  "fstop": 1.2
+ }
+}

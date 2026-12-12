@@ -187,6 +187,88 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
     elif kind == "frame":
         B("frame", (0.8, 0.05, 0.6), (x, y, z), M("CF_FrameGold", "#c99a3e", rough=0.4), rot=(0, 0, rot_z))
         B("frame_art", (0.66, 0.03, 0.46), (x, y - 0.02, z + 0.07), M("CF_FrameArt", "#6aa0b8", var=0.3, scale=6), rot=(0, 0, rot_z), ink=False)
+    # ---- story props (hero objects for close-ups; small, readable shapes, ink outlines)
+    elif kind == "coin":
+        gold = M("CF_Gold", "#e8b33a", var=0.12, rough=0.3, grime=0.1)
+        P("cyl", "coin", (x, y, z + 0.004 * scale), (0.04 * scale, 0.04 * scale, 0.004 * scale), gold, vertices=32)
+        P("cyl", "coin_rim", (x, y, z + 0.0085 * scale), (0.033 * scale, 0.033 * scale, 0.0006 * scale), M("CF_GoldDk", "#b5822a"), vertices=32, ink=False)
+    elif kind == "gold_pan":
+        pan = M("CF_PanTin", "#8f8a86", var=0.1, rough=0.4)
+        P("cyl", "pan", (x, y, z + 0.03 * scale), (0.22 * scale, 0.22 * scale, 0.03 * scale), pan, vertices=32)
+        P("cyl", "pan_in", (x, y, z + 0.05 * scale), (0.19 * scale, 0.19 * scale, 0.012 * scale), M("CF_PanSilt", "#7a6a55", var=0.2, scale=12), vertices=32, ink=False)
+        r = rng or C.seeded(5)
+        for i in range(9):
+            P("ico", "nugget", (x + r.uniform(-0.12, 0.12) * scale, y + r.uniform(-0.12, 0.12) * scale, z + 0.065 * scale),
+              (r.uniform(0.012, 0.025) * scale,) * 3, M("CF_Gold", "#e8b33a", rough=0.3), subdivisions=1, ink=False)
+    elif kind in ("paper", "letter", "newspaper", "ticket"):
+        w_, h_ = {"ticket": (0.12, 0.06), "letter": (0.21, 0.29)}.get(kind, (0.30, 0.40))
+        B(kind, (w_ * scale, h_ * scale, 0.003), (x, y, z), M("CF_Paper", "#f1e7cf", var=0.08, scale=6, grime=0.3), rot=(0, 0, rot_z))
+        lines = M("CF_PrintInk", "#3a2e30")
+        n = 3 if kind == "ticket" else 9
+        for i in range(n):
+            lw_ = w_ * (0.8 if i else 0.5) * scale
+            B(f"{kind}_line", (lw_, 0.006 * scale, 0.001), (x, y + (h_ * 0.38 - i * h_ * 0.8 / n) * scale, z + 0.003), lines,
+              rot=(0, 0, rot_z), ink=False)
+        if kind == "newspaper":
+            B("np_photo", (w_ * 0.4 * scale, h_ * 0.25 * scale, 0.001), (x + w_ * 0.2 * scale, y - h_ * 0.15 * scale, z + 0.0035),
+              M("CF_NpPhoto", "#8d8478", var=0.2, scale=20), rot=(0, 0, rot_z), ink=False)
+    elif kind in ("bread", "bread_stack"):
+        crust = M("CF_Crust", "#c9853f", var=0.15, scale=8, grime=0.2)
+        r = rng or C.seeded(3)
+        spots = [(0, 0, 0)] if kind == "bread" else [(-0.16, 0, 0), (0.16, 0, 0), (0, 0.14, 0), (0, -0.02, 0.10)]
+        for dx, dy, dz in spots:
+            P("ico", "loaf", (x + dx * scale, y + dy * scale, z + (0.06 + dz) * scale), (0.14 * scale, 0.08 * scale, 0.06 * scale),
+              crust, subdivisions=3)
+            for k in (-1, 0, 1):
+                B("score", (0.012 * scale, 0.07 * scale, 0.004 * scale), (x + (dx + k * 0.04) * scale, y + dy * scale, z + (0.112 + dz) * scale),
+                  M("CF_CrustLt", "#f0c27a"), rot=(0, 0, 0.5), ink=False)
+    elif kind == "lantern":
+        P("cyl", "lantern_base", (x, y, z + 0.03 * scale), (0.09 * scale, 0.09 * scale, 0.03 * scale), iron, vertices=12)
+        P("cyl", "lantern_glass", (x, y, z + 0.16 * scale), (0.07 * scale, 0.07 * scale, 0.1 * scale),
+          C.mat_emit("CF_LanternGlow", "#ffc46b", 8.0), vertices=12, ink=False)
+        P("cyl", "lantern_cap", (x, y, z + 0.28 * scale), (0.08 * scale, 0.08 * scale, 0.02 * scale), iron, vertices=12)
+        C.point_light("lantern_light", (x, y, z + 0.18 * scale), "#ffb35c", 220 * scale, 0.05)
+    elif kind == "pickaxe":
+        B("pick_handle", (0.04 * scale, 0.04 * scale, 0.9 * scale), (x, y, z), wood, rot=(0, math.radians(15), rot_z))
+        B("pick_head", (0.55 * scale, 0.05 * scale, 0.06 * scale), (x + 0.12 * scale, y, z + 0.84 * scale), iron, rot=(0, math.radians(15), rot_z))
+    elif kind == "pocket_watch":
+        P("cyl", "watch", (x, y, z + 0.008 * scale), (0.05 * scale, 0.05 * scale, 0.008 * scale), M("CF_Gold", "#e8b33a", rough=0.3), vertices=32)
+        P("cyl", "watch_face", (x, y, z + 0.017 * scale), (0.042 * scale, 0.042 * scale, 0.001), M("CF_WatchFace", "#f6f0e0"), vertices=32, ink=False)
+        for a_, L_ in ((0.3, 0.03), (1.9, 0.022)):
+            B("watch_hand", (0.003 * scale, L_ * scale, 0.001), (x + math.sin(a_) * L_ * 0.5 * scale, y + math.cos(a_) * L_ * 0.5 * scale, z + 0.018 * scale),
+              M("CF_PrintInk", "#3a2e30"), rot=(0, 0, -a_), ink=False)
+    elif kind == "bag":
+        P("ico", "bag", (x, y, z + 0.2 * scale), (0.2 * scale, 0.2 * scale, 0.22 * scale), M("CF_Burlap", "#b89a6a", var=0.15, pattern="plank:6", color2="#8a6f48"), subdivisions=2)
+        P("cyl", "bag_tie", (x, y, z + 0.42 * scale), (0.05 * scale, 0.05 * scale, 0.04 * scale), M("CF_Rope", "#7a5a3a"), vertices=10)
+    elif kind == "bottle":
+        P("cyl", "bottle", (x, y, z + 0.11 * scale), (0.04 * scale, 0.04 * scale, 0.11 * scale), C.mat_glass("CF_BottleGlass", "#4f8a4a"), vertices=16)
+        P("cyl", "bottle_neck", (x, y, z + 0.26 * scale), (0.015 * scale, 0.015 * scale, 0.04 * scale), C.mat_glass("CF_BottleGlass", "#4f8a4a"), vertices=12)
+    elif kind == "sack_pile":
+        r = rng or C.seeded(9)
+        for i in range(4):
+            P("ico", "sack", (x + r.uniform(-0.4, 0.4), y + r.uniform(-0.3, 0.3), z + 0.25), (0.35, 0.28, 0.25),
+              M("CF_Burlap", "#b89a6a", var=0.15), subdivisions=2)
+    elif kind == "shelf_goods":
+        B("goods_shelf", (1.6, 0.4, 2.0), (x, y, 0), wood, bevel=0.01)
+        r = rng or C.seeded(11)
+        cols = ["#d8463a", "#e9b44c", "#4f8a6e", "#3d71c4", "#e07a8a", "#f1e7cf"]
+        for row in range(4):
+            bx = x - 0.7
+            while bx < x + 0.68:
+                bw = r.uniform(0.08, 0.16)
+                if r.random() < 0.5:
+                    P("cyl", "jar", (bx + bw / 2, y - 0.08, 0.10 + row * 0.48 + 0.1), (bw / 2.2, bw / 2.2, 0.1), M("CF_Goods" + str(len(out) % 6), cols[len(out) % 6], var=0.08), vertices=12, ink=False)
+                else:
+                    B("box_good", (bw, 0.22, r.uniform(0.15, 0.3)), (bx + bw / 2, y - 0.08, 0.10 + row * 0.48), M("CF_Goods" + str(len(out) % 6), cols[len(out) % 6], var=0.08), ink=False)
+                bx += bw + 0.02
+    elif kind == "counter":
+        B("counter", (2.4, 0.7, 0.85), (x, y, 0), wood, bevel=0.02, rot=(0, 0, rot_z))
+        B("counter_top", (2.5, 0.8, 0.06), (x, y, 0.85), M("CF_CounterTop", "#6e4a33", var=0.1, pattern="plank:2", color2="#3d2a1e"), bevel=0.01, rot=(0, 0, rot_z))
+    elif kind == "timber_frame":                       # mine support: two posts + header
+        tw = M("CF_MineTimber", "#7a5636", var=0.18, pattern="plank:3", color2="#3a2618", grime=0.4)
+        for sx in (-1, 1):
+            B("post", (0.22, 0.22, 2.6), (x + sx * 1.35, y, 0), tw, rot=(0, math.radians(sx * -3), 0))
+        B("header", (3.1, 0.26, 0.26), (x, y, 2.55), tw)
     for o in out:
         o["cf_kind"] = "prop"
         if o.users_collection and o.users_collection[0].name == "WORLD":
@@ -239,7 +321,7 @@ def interior(seed=1, light="interior", w=7.0, d=6.0, h=3.2):
     floor = M("CF_Floor", "#a8744a", var=0.1, pattern="plank:1.2", color2="#3d2a1e", grime=0.0)
     wallp = M("CF_Wallpaper", "#e3c9a0", var=0.06, pattern="tile:4", color2="#cfae80", grime=0.5)
     trim = M("CF_Trim_int", "#f3ead6", var=0.04)
-    C.box("floor", (w, d, 0.1), (0, 0, -0.1), floor, ink=False)
+    C.box("floor", (w, d * 3, 0.1), (0, -d, -0.1), floor, ink=False)        # runs out past the open front: wide shots never see the void
     C.box("wall_back", (w, 0.2, h), (0, d / 2, 0), wallp)
     C.box("wall_left", (0.2, d, h), (-w / 2, 0, 0), wallp)
     C.box("wall_right", (0.2, d, h), (w / 2, 0, 0), wallp)
@@ -413,4 +495,131 @@ def railroad(seed=1, light="day", length=90.0, **_):
     return {"marks": marks, "ground_z": 0.0, "kit": "railroad"}
 
 
-KITS = {"town_street": town_street, "interior": interior, "railroad": railroad}
+# ------------------------------------------------------------------------------------------------ more location kits
+def scatter_tufts(name, x0, x1, y0, y1, count, rng, colors=("#6fa852", "#5f9a4a", "#86b85a"), h=(0.05, 0.14)):
+    """Grass/weed tufts as one merged mesh of thin cones (fast). No ink."""
+    import bmesh
+    bm = bmesh.new()
+    mats = [M(f"CF_Tuft{i}", c, var=0.2, scale=6, grime=0.0) for i, c in enumerate(colors)]
+    for i in range(count):
+        res = bmesh.ops.create_cone(bm, cap_ends=False, segments=4, radius1=rng.uniform(0.012, 0.025), radius2=0.0, depth=rng.uniform(*h))
+        m = (Matrix.Translation((rng.uniform(x0, x1), rng.uniform(y0, y1), 0.05))
+             @ Euler((rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 3))).to_matrix().to_4x4())
+        bmesh.ops.transform(bm, matrix=m, verts=res["verts"])
+        slot = rng.randrange(len(mats))
+        for f in {f for v in res["verts"] for f in v.link_faces}:
+            f.material_index = slot
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    for mt in mats:
+        me.materials.append(mt)
+    C.link(ob, "DETAIL")
+    return ob
+
+
+def mine_tunnel(seed=1, light="lantern", length=24.0, **_):
+    """Lantern-lit timber mine tunnel (refs v001): rough rock walls, timber frames every 2.4 m, ore-cart rails,
+    rock scatter, crates/barrels/sacks, hanging lanterns = warm practical lights. Tunnel runs along +Y."""
+    rng = C.seeded(seed)
+    rock = M("CF_MineRock", "#8a5a3a", var=0.3, scale=1.2, grime=0.6, pattern="cobble:0.6", color2="#4a2c1c")
+    floor = M("CF_MineFloor", "#6e4a30", var=0.3, scale=2, grime=0.3)
+    C.box("ground", (8, length + 10, 0.1), (0, length / 2 - 4, -0.1), floor, ink=False)
+    for side in (-1, 1):
+        wall = rock_wall(f"mine_wall{side}", 0, 0, length + 10, 4.0, 1, rock, rng)
+        wall.rotation_euler = (math.pi / 2, 0, math.pi / 2 * side)
+        wall.location = (side * 1.9, length / 2 - 4, 2.0)
+        wall.modifiers["rock"].strength = 0.35 * -side
+        wall.modifiers["ledges"].strength = 0.08 * -side
+    C.box("mine_roof", (4.4, length + 10, 0.4), (0, length / 2 - 4, 2.75), rock, ink=False)
+    steel = M("CF_Rail", "#a08070", var=0.12, rough=0.4, grime=0.0)
+    tw = M("CF_MineTimber", "#7a5636", var=0.18, pattern="plank:3", color2="#3a2618", grime=0.4)
+    for sx in (-0.4, 0.4):
+        C.box("mine_rail", (0.05, length + 10, 0.07), (sx, length / 2 - 4, 0.06), steel, ink=False)
+    yy = -4.0
+    while yy < length + 6:
+        C.box("mine_sleeper", (1.2, 0.16, 0.06), (0, yy, 0.0), tw, ink=False)
+        yy += 0.6
+    k = 0
+    for yy in [i * 2.4 - 2.4 for i in range(int(length / 2.4) + 3)]:
+        prop("timber_frame", (0, yy, 0), rng=rng)
+        if k % 2 == 0:                                         # lantern hung on every other frame
+            prop("lantern", (1.15 * (1 if k % 4 == 0 else -1), yy - 0.15, 1.7), rng=rng, scale=1.0)
+        k += 1
+    scatter_stones("mine_rocks", -1.8, 1.8, -4, length, 0.0, 2500, rng, (0.03, 0.12))
+    for _ in range(10):
+        side = rng.choice([-1, 1])
+        prop(rng.choice(["crate", "barrel", "sack_pile", "crate", "pickaxe"]),
+             (side * rng.uniform(1.1, 1.5), rng.uniform(-3, length), 0.0), rot_z=rng.uniform(-0.5, 0.5), rng=rng)
+    marks = {"track": (0.0, 1.0, 0.0), "near_wall": (-1.0, 1.4, 0.0), "far_wall": (1.0, 1.0, 0.0), "deep": (0.0, 8.0, 0.0)}
+    return {"marks": marks, "ground_z": 0.0, "kit": "mine_tunnel"}
+
+
+def shop(seed=1, light="interior", **_):
+    """Shop / office interior with a counter, stocked shelves, signage, window light and floor litter."""
+    out = interior(seed=seed, light=light, w=8.0, d=6.5)
+    rng = C.seeded(seed + 7)
+    for x in (-2.8, -1.1, 0.6):
+        prop("shelf_goods", (x, 3.0, 0), rng=rng)
+    prop("counter", (0.8, 0.6, 0), rng=rng)
+    for kind in ("bottle", "paper", "coin", "ticket"):
+        prop(kind, (0.2 + rng.uniform(-0.8, 0.9), 0.6 + rng.uniform(-0.2, 0.2), 0.91), rot_z=rng.uniform(-1, 1), rng=rng, scale=1.3)
+    sign = M("CF_ShopSign", "#2f5d50", var=0.08)
+    C.box("shop_sign", (2.2, 0.06, 0.55), (-1.1, 3.1, 2.35), sign, bevel=0.02)
+    for _ in range(40):                                    # floor litter (refs: tickets/paper everywhere)
+        prop("ticket", (rng.uniform(-3.5, 3.5), rng.uniform(-2.5, 2.5), 0.002), rot_z=rng.uniform(0, 6.3), rng=rng)
+    for _ in range(4):
+        prop(rng.choice(["crate", "barrel", "sack_pile"]), (rng.choice([-3.3, 3.3]), rng.uniform(-2, 2), 0.0), rng=rng)
+    # counter top z 0.91 at (0.8, 0.6). behind_counter hides the body below the waist: use camera height 0.9+ there
+    out["marks"].update({"behind_counter": (0.8, 1.3, 0.0), "at_counter": (0.6, -0.3, 0.0), "door": (-3.0, -2.0, 0.0)})
+    out["kit"] = "shop"
+    return out
+
+
+def road_field(seed=1, light="day", length=120.0, **_):
+    """Country road through grass fields (refs v005): asphalt with centre dashes, dense tufts, trees, fence,
+    telegraph line, far hills. Road runs along X at y=0."""
+    rng = C.seeded(seed)
+    grass = M("CF_Grass", "#6aa84f", var=0.25, scale=0.6, grime=0.0)
+    C.box("ground", (600, 600, 0.1), (0, 0, -0.14), grass, ink=False)
+    asphalt = M("CF_Asphalt", "#55545c", var=0.12, scale=3, grime=0.3)
+    C.box("road", (length + 80, 7.0, 0.06), (0, 0, -0.05), asphalt, ink=False)
+    paint = M("CF_RoadPaint", "#f0c23a", var=0.05)
+    x = -length / 2
+    while x < length / 2:
+        C.box("dash", (2.0, 0.14, 0.012), (x, 0, 0.012), paint, ink=False)
+        x += 4.5
+    for sy in (-3.4, 3.4):
+        C.box("edge_line", (length + 80, 0.12, 0.012), (0, sy, 0.012), M("CF_RoadWhite", "#eeeae0"), ink=False)
+    scatter_tufts("tufts_near", -25, 25, -12, -3.8, 9000, rng)
+    scatter_tufts("tufts_far", -25, 25, 3.8, 14, 3000, rng)
+    for _ in range(7):
+        side = rng.choice([-1, 1])
+        prop("tree", (rng.uniform(-40, 40), side * rng.uniform(8, 22), 0), rng=rng, scale=rng.uniform(1.2, 1.8))
+    prop("fence", (-6, -5.2, 0), rng=rng); prop("fence", (-3.3, -5.2, 0), rng=rng)
+    for x in range(-int(length / 2), int(length / 2), 16):
+        telegraph_pole(x, 5.0)
+    hill = M("CF_Hill", "#7fae62", var=0.2, scale=0.05, grime=0.0)
+    for _ in range(6):
+        C.prim("ico", "hill", (rng.uniform(-150, 150), rng.uniform(80, 160), -8), (rng.uniform(25, 50), rng.uniform(15, 30), rng.uniform(12, 22)),
+               hill, subdivisions=3, ink=False)
+    marks = {"roadside": (0.0, -4.4, 0.0), "road": (0.0, -1.6, 0.0), "field": (2.0, -7.0, 0.0), "far_side": (0.0, 4.4, 0.0)}
+    return {"marks": marks, "ground_z": 0.0, "kit": "road_field"}
+
+
+def tabletop(seed=1, light="interior", hero="coin", surface="#8a5a3a", clutter=("paper", "coin", "bottle"), **_):
+    """Prop close-up set (refs: 30-40 % of shots are hero-prop inserts): a textured surface, the hero prop at
+    mark 'hero', soft clutter around it for the out-of-focus foreground/background."""
+    rng = C.seeded(seed)
+    top = M("CF_TableTop", surface, var=0.15, pattern="plank:2", color2="#3d2a1e", grime=0.4)
+    C.box("table", (3.0, 2.0, 0.08), (0, 0, -0.08), top, ink=False)
+    C.box("ground", (40, 40, 0.1), (0, 0, -1.0), M("CF_Floor", "#5a3c28", var=0.1), ink=False)
+    C.box("backwall", (12, 0.2, 6), (0, 3.5, -1.0), M("CF_Wallpaper", "#c9a77a", var=0.08, pattern="tile:4", color2="#a98a60"), ink=False)
+    prop(hero, (0, 0, 0.0), rng=rng, scale=1.0)
+    for i, k in enumerate(clutter):
+        a = rng.uniform(0, 6.28)
+        prop(k, (math.cos(a) * rng.uniform(0.35, 0.8), math.sin(a) * rng.uniform(0.3, 0.7) + 0.2, 0.0), rot_z=rng.uniform(0, 6.3), rng=rng)
+    return {"marks": {"hero": (0.0, 0.0, 0.0)}, "ground_z": 0.0, "kit": "tabletop"}
+
+
+KITS = {"town_street": town_street, "interior": interior, "railroad": railroad, "mine_tunnel": mine_tunnel, "shop": shop,
+        "road_field": road_field, "tabletop": tabletop}

@@ -68,6 +68,7 @@ def preset_camera(cam_spec, subject_pos, subject_h, n_frames):
     """Cinematographer presets: shot size + angle + side + move -> camera keys (shot-local frames)."""
     size = cam_spec.get("shot", "MS")
     vis_h, lens = SIZES[size]
+    vis_h = cam_spec.get("frame_h", vis_h)                      # prop inserts: frame a 0.3 m object, not a person
     lens = cam_spec.get("lens", lens)
     d = vis_h * lens / 36.0                                     # distance that frames vis_h on a vertical 36 mm fit
     az = math.radians(cam_spec.get("side", 50.0))             # yaw around the subject; default 50: the street recedes (refs never shoot flat-on)
@@ -192,10 +193,13 @@ def main():
     if C.INK["mode"] in ("freestyle", "both") and not sc.render.use_freestyle:
         C.enable_freestyle(sc, cfg["output"]["height"] * profile.get("scale", 1.0))
     C.sky(light)
-    kit = E.KITS[env.get("kit", "town_street")](seed=env.get("seed", 1), light=light)
+    if env.get("kit", "town_street") not in E.KITS:
+        raise SystemExit(f"unknown kit {env.get('kit')!r}; kits: {sorted(E.KITS)}")
+    kit = E.KITS[env.get("kit", "town_street")](seed=env.get("seed", 1), light=light, **env.get("params", {}))
     marks = kit["marks"]
-    for p in spec.get("props", []):
-        E.prop(p["kind"], tuple(p["at"]), rot_z=math.radians(p.get("rot", 0)), scale=p.get("scale", 1.0), night=light == "night")
+    for p in spec.get("props", []):                      # "at" [x,y,z] or "mark" + optional "offset" [dx,dy,dz]
+        at = p.get("at") or [a + b for a, b in zip(marks[p["mark"]], p.get("offset", [0, 0, 0]))]
+        E.prop(p["kind"], tuple(at), rot_z=math.radians(p.get("rot", 0)), scale=p.get("scale", 1.0), night=light == "night")
     cam = C.camera(lens=35)
     assets = cf.project_dir() / cfg["paths"]["assets"] / "characters"
     chars, tls = {}, {}
@@ -212,7 +216,8 @@ def main():
         tl.idle(0, n - 1, cs.get("energy", 1.0))
         for p in cs.get("performance", []):
             if p["do"] == "walk" or p["do"] == "run":
-                tl.walk(p["from"], p["to"], tuple(p.get("start", at)), tuple(p["end"]), run=p["do"] == "run",
+                end = p.get("end") or marks[p["end_mark"]]              # plans give marks, hand specs give coordinates
+                tl.walk(p["from"], p["to"], tuple(p.get("start", at)), tuple(end), run=p["do"] == "run",
                         build=p.get("build", 1.0))
             else:
                 tl.gesture(p["from"], p["to"], p["do"])
@@ -243,7 +248,7 @@ def main():
             follow = bool(cam_spec.get("follow"))
         else:
             pos0 = tuple(cam_spec.get("target", marks.get(cam_spec.get("mark", ""), (0, 3.6, 0.14))))
-            sh = 1.6
+            sh = cam_spec.get("subject_h", 1.6)
         keys = reframe_keys(cam_spec, pos0, sh, n, zlib.crc32(spec["id"].encode()))
         if follow:                                     # glide with the subject: one key per 12 f on its baked path
             base = preset_camera(dict(cam_spec, move="creep"), pos0, sh, n)[0]

@@ -419,6 +419,13 @@ LIGHTS = {
     "interior": dict(sky_top="#d8c9b0", sky_hor="#f4e6cc", sun="#ffd9a8", sun_str=3.0, sun_el=35, sun_az_rel=-70,
                      fill="#a9b6ff", fill_str=0.5, rim_str=0.6, fog="#f4e6cc", fog_start=60, fog_end=400, world_str=0.5,
                      tint="#ffe9cf"),
+    # refs v001: lantern-lit timber interiors, warm brown shadows, dark world; kits add warm point lights
+    "lantern": dict(sky_top="#2a1a10", sky_hor="#4a2e1a", sun="#ffb96b", sun_str=1.8, sun_el=55, sun_az_rel=-60,
+                    fill="#8a5a3a", fill_str=0.7, rim_str=0.8, fog="#5a3820", fog_start=8, fog_end=60, world_str=0.6,
+                    tint="#ffd2a0"),
+    "storm": dict(sky_top="#3c4658", sky_hor="#8a93a3", sun="#c9d2e6", sun_str=1.4, sun_el=50, sun_az_rel=-40,
+                  fill="#6c7fd8", fill_str=0.8, rim_str=0.0, fog="#8f98a8", fog_start=10, fog_end=140, world_str=0.7,
+                  tint="#dfe4ef"),
 }
 CARD_TINT = {"rgb": (1.0, 1.0, 1.0)}        # set by sky(); read by cfb_char.card_material
 CARD_EMIT = 1.0                            # emission floor x albedo: near-white faces read 240+ under PBR Neutral

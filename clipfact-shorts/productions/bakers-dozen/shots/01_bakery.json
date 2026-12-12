@@ -1,0 +1,51 @@
+{
+ "id": "01_bakery",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  213
+ ],
+ "transition": "cut",
+ "say": "Eight hundred years ago, selling a light loaf of bread in England could get a baker whipped in the street.",
+ "environment": {
+  "kit": "shop",
+  "seed": 4,
+  "light": "interior",
+  "params": {}
+ },
+ "characters": [
+  {
+   "id": "baker",
+   "face": "right",
+   "mark": "at_counter",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "smug"
+    },
+    {
+     "f": 149,
+     "preset": "shocked"
+    }
+   ],
+   "lipsync": true
+  }
+ ],
+ "camera": {
+  "shot": "MS",
+  "side": 35,
+  "move": "push_in",
+  "subject": "baker"
+ },
+ "props": [
+  {
+   "kind": "bread_stack",
+   "mark": "at_counter",
+   "offset": [
+    0.5,
+    0.9,
+    0.91
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 ---
 name: clipfact-shorts
-description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the "near-white ink-stroke 2D characters in lit, textured 3D sets" style - script + voiceover in, finished MP4 out: draw cut-out characters (or animate the owner's own drawings), build and render shots in Blender (EEVEE on GPU, Cycles CPU headless in the cloud), grade, word-by-word captions, mix to -14 LUFS, encode and QC. Use when the user asks for a ClipFact Short, a ClipFact character, a ClipFact shot render, or to continue the ClipFact pipeline.
+description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the "near-white ink-stroke 2D characters in lit, textured 3D sets" style - any story in (the owner's or one Claude picks), finished MP4 out: a story plan decides the sets, lighting, props and costumes, draw cut-out characters (or animate the owner's own drawings), build and render shots in Blender (EEVEE on GPU, Cycles CPU headless in the cloud), grade, word-by-word captions, mix to -14 LUFS, encode and QC. Use when the user asks for a ClipFact Short, a ClipFact character, a ClipFact shot render, or to continue the ClipFact pipeline.
 ---
 
 # ClipFact Shorts
@@ -9,7 +9,8 @@ Turns a narration script + voiceover into a finished MP4 (1080x1920, 30 fps, H.2
 Scripts are in this skill folder (`$SKILL`); project data lives in the `clipfact-shorts/` folder around it.
 
 ```
-script.txt --voice.py--> audio/voice.wav + audio/words.json
+story -> script.txt --voice.py--> audio/voice.wav + audio/words.json
+plan.yaml (cast costumes, locations, beats) --plan_to_shots.py--> assets/characters/*/ + shots/*.json
 assets/characters/<id>/character.yaml --char_draw.py--> parts/ (PNG cards, rig.json, turnaround.png)
 shots/*.json --make_short.py--> render (Blender) -> grade -> cut with dissolves + captions -> mix -> out/<slug>_<profile>.mp4
 out/*.mp4 --qc.py--> review/qc_*.json (pass/fail)
@@ -33,13 +34,29 @@ out/*.mp4 --qc.py--> review/qc_*.json (pass/fail)
 2. **Voice**: `python $SKILL/scripts/production/voice.py --production productions/<slug> --script productions/<slug>/script.txt`
    (ElevenLabs with timestamps; key from `ELEVENLABS_API_KEY`), or with the owner's own `audio/voice.wav` add `--estimate`
    (estimated word times: check the captions by eye).
-3. **Characters**: write `assets/characters/<id>/character.yaml` (keys in the `char_draw.py` docstring; examples `clerk`,
+3. **Story plan** (the normal route): read the story and design its world, then write `productions/<slug>/plan.yaml`
+   (full example + comments: `templates/story-plan.yaml`, schema in the `plan_to_shots.py` docstring).
+   - **Cast**: one costume per person from the story's era, job and status (hats `hat_round` bowler, `hat_top`,
+     `hat_cap`, `hat_newsboy`, `hat_cowboy`, `hat_hard`, `hat_straw`; `top_style` shirt vest coat coat_open suit hoodie
+     overalls apron uniform; `pattern` plaid stripes pinstripe polka; neckwear tie bowtie neckerchief scarf; `extras`
+     suspenders flower moustache glasses badge belt pens). Give each person different colours so they read apart.
+   - **Locations**: kit per place (`town_street`, `interior`, `shop`, `railroad`, `mine_tunnel`, `road_field`) and light
+     per mood/time (`day`, `golden`, `night`, `interior`, `lantern` dark warm practicals, `storm`). Marks per kit are in
+     `cfb_env.py` (`marks = {...}` of each kit).
+   - **Beats**: one per narration sentence/clause, `say` = its exact words in order (the script checks them against the
+     voice). Cast with mark/face/expression/`then` swap/`talk`/`do` gesture/`walk_to`; camera shot size varied
+     (refs: ~35 % ECU/CU, ~35 % MS, ~30 % WS); 30-40 % `insert` beats = prop close-ups at f/1.2 (story props: coin,
+     gold_pan, paper, letter, newspaper, ticket, lantern, pickaxe, pocket_watch, bag, bottle, bread, bread_stack,
+     sack_pile, plus set props crate barrel lamp sign ...). Hook beat first, payoff beat last.
+   Then `python $SKILL/scripts/production/plan_to_shots.py --production productions/<slug>`: writes and draws the cast
+   (never replaces an owner's own character.yaml) and one timed shot JSON per beat. LOOK at each `turnaround.png`
+   against the rejection list, then go to step 5. Edit `plan.yaml` and rerun to change anything.
+   **Hand route** (owner's own characters / exact shots): write `assets/characters/<id>/character.yaml` (keys in the `char_draw.py` docstring; examples `clerk`,
    `miner`), run `python $SKILL/scripts/blender/char_draw.py assets/characters/<id>/character.yaml`, then LOOK at
    `parts/turnaround.png` against the rejection list. **Owner's own design**: put their PNGs next to the YAML and add
    `art: {head: head.png, torso: body.png}` (any part names from rig.json; `face: false` if the drawing has its own face).
-4. **Shots** (storyboard = one JSON per shot, cut in filename order; format in the `build_shot.py` docstring; examples
-   in `productions/demo-short/shots/`). Per shot: kit (`town_street`, `interior`), light (`day`, `golden`, `night`,
-   `interior`), characters with `performance` (`walk`/`run` with `build` > 1 for a bounce that grows every step,
+4. **Hand shots** (only without a plan; storyboard = one JSON per shot, cut in filename order; format in the
+   `build_shot.py` docstring; examples in `productions/demo-short/shots/`). Per shot: kit and light as in step 3, characters with `performance` (`walk`/`run` with `build` > 1 for a bounce that grows every step,
    `talk`, `point`, `shrug`, `surprise`, `lean_in`) and `expressions` (`{"f": 0, "preset": "shocked"}`; presets:
    neutral happy laughing whistling shocked angry determined smug sad worried content uneasy), camera (`shot` ECU..EWS,
    `move` creep push_in pull_out track orbit crane_up crane_down reveal tilt_up), `dissolve_in` (10-15 f like the

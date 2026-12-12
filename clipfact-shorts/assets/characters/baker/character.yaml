@@ -1,0 +1,14 @@
+id: baker
+generated_by: story_plan
+name: Baker
+build: stocky
+outfit:
+  top: '#d98a5a'
+  top_style: apron
+  pattern: stripes
+  bottom: '#6b4a33'
+  accent: '#c8302e'
+  hat: hat_straw
+hair:
+  style: short
+  color: '#9a5a3a'

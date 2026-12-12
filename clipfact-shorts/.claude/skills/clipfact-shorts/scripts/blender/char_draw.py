@@ -15,8 +15,12 @@ Output folder (default <yaml dir>/parts/):
     turnaround.png (model sheet for continuity checks)
 
 YAML keys: id, name, height_m, head_ratio, head_hw, build (normal|stocky), leg_hh, ink, skin, seed,
-    outfit{top, top_style shirt|coat|hoodie|dress|vest, bottom, accent, accessory none|glasses|scarf|tie|
-    hat_top|hat_round|hat_cap|hat_cowboy}, hair{style short|tuft|bun|long|bald, color},
+    outfit{top (garment colour), top_style shirt|vest|coat|coat_open|suit|hoodie|dress|overalls|apron|uniform,
+      pattern none|plaid|stripes|pinstripe|polka, shirt (colour under vest/suit/overalls), bottom, accent,
+      accessory none|tie|bowtie|neckerchief|scarf|glasses,
+      hat none|hat_top|hat_round|hat_cap|hat_cowboy|hat_newsboy|hat_hard|hat_straw, hat_color, hat_pattern none|stripes,
+      extras [suspenders, flower, moustache, glasses, badge, belt, pens]},
+    hair{style short|tuft|bun|long|bald, color},
     art{<part>: png} (owner's own drawings replace drawn parts), face (false: hide drawn eyes/mouth)
 
 Usage: python char_draw.py <character.yaml> [--out DIR] [--ppm 1100]
@@ -74,6 +78,11 @@ class Part:
         return {"file": f"{self.name}.png", "w": self.w, "h": self.h, "pivot": [self.px, self.py]}
 
 
+def arc_pts(x0, x1, y_end, y_mid, n=9):
+    """Parabola through (x0, y_end), (mid, y_mid), (x1, y_end): smooth curves for smiles and happy eyes."""
+    return [(x0 + (x1 - x0) * i / (n - 1), y_end + (y_mid - y_end) * (1 - (2 * i / (n - 1) - 1) ** 2)) for i in range(n)]
+
+
 def fill_stroke(ctx, fill, ink, lw):
     ctx.set_source_rgb(*fill)
     ctx.fill_preserve()
@@ -94,7 +103,7 @@ class Designer:
         self.H = float(g("height_m", 1.45 if stocky else 1.65))
         self.ratio = float(g("head_ratio", 2.5 if stocky else 3.1))       # refs read ~3 heads tall in frame
         self.hh = self.H / self.ratio                                   # head height
-        self.hw = self.hh / float(g("head_hw", 0.97))                   # W: near-round head
+        self.hw = self.hh / float(g("head_hw", 0.90))                   # refs: head ~1.1x wider than tall
         W, hh = self.hw, self.hh
         self.ink = hexrgb(g("ink", "#33222a"))                          # warm plum-brown, never black
         self.skin = hexrgb(g("skin", "#fcfbf9"))                        # refs: pure white face, brightest shape on screen
@@ -104,21 +113,25 @@ class Designer:
         self.bottom = hexrgb(o.get("bottom", "#3d4a7a"))
         self.accent = hexrgb(o.get("accent", "#e8b04a"))
         self.accessory = o.get("accessory", "none")
+        self.hat = o.get("hat", self.accessory if self.accessory.startswith("hat_") else "none")   # hat + neckwear together (refs)
         self.shirt = hexrgb(o.get("shirt", "#f3eee6"))                      # shirt under a vest / coat
-        self.extras = set(o.get("extras", []))                             # suspenders, pockets, flower
+        self.extras = set(o.get("extras", []))                             # suspenders, flower, moustache, glasses, badge, belt, pens
+        self.pattern = o.get("pattern", "none")
+        self.hat_color = hexrgb(o["hat_color"]) if o.get("hat_color") else None
+        self.hat_pattern = o.get("hat_pattern", "none")
         hair = g("hair", {})
         self.hair_style = hair.get("style", "short")
         self.hair = hexrgb(hair.get("color", "#ae5e3d"))
         self.seed = int(g("seed", zlib.crc32(str(g("id", "char")).encode())))
         self.lw = W * 0.04                                              # base ink (thin side of the head ring)
         self.arm_w = W * float(g("arm_w", 0.05))
-        self.leg_w = W * float(g("leg_w", 0.055))
+        self.leg_w = W * float(g("leg_w", 0.045))
         self.wobble = W * 0.007                                         # hand-drawn stroke wobble
         neck = self.H - hh * 0.90                                       # chin overlaps the bean top
-        hip = hh * float(g("leg_hh", 0.62 if stocky else 1.05))
+        hip = hh * float(g("leg_hh", 0.85 if stocky else 1.30))   # refs: legs 1.2-1.5 head heights
         self.bean_top = neck - hip + hh * 0.06                          # bean measured from the hip pivot
         self.bean_bot = -hh * (0.30 if self.top_style in ("coat", "dress") else 0.16)
-        self.bean_w = W * float(g("torso_w", 0.80 if stocky else 0.64))   # refs: body ~2/3 head width, head overhangs
+        self.bean_w = W * float(g("torso_w", 0.74 if stocky else 0.60))   # refs: torso ~0.6 head width, head overhangs a lot
         arm = hh * (0.42 if stocky else 0.52)
         self.j = {"hip_z": hip, "knee_z": hip * 0.5, "neck_z": neck, "shoulder_z": neck - hh * 0.25,
                   "shoulder_x": self.bean_w * 0.47, "hip_x": self.bean_w * 0.22, "upper_arm": arm, "fore_arm": arm}
@@ -164,17 +177,16 @@ class Designer:
     def bean_path(self, c, grow=0.0):
         """Capsule torso: narrower shoulders, widest at ~60 % down, round bottom."""
         t, b, w = self.bean_top + grow, self.bean_bot - grow, self.bean_w / 2 + grow
-        rt, rb = w * 0.55, w * 0.75                                       # soft shoulders, rounder hem (refs)
-        k = 0.55
+        wt = w * 0.84                                                     # refs: sack, narrower under the chin
+        L = t - b
         c.new_path()
-        c.move_to(-w + rt, t); c.line_to(w - rt, t)
-        c.curve_to(w - rt * (1 - k), t, w, t - rt * (1 - k), w, t - rt)
-        c.line_to(w, b + rb)
-        c.curve_to(w, b + rb * (1 - k), w - rb * (1 - k), b, w - rb, b)
-        c.line_to(-w + rb, b)
-        c.curve_to(-w + rb * (1 - k), b, -w, b + rb * (1 - k), -w, b + rb)
-        c.line_to(-w, t - rt)
-        c.curve_to(-w, t - rt * (1 - k), -w + rt * (1 - k), t, -w + rt, t)
+        c.move_to(0, t)
+        c.curve_to(wt * 0.7, t, wt, t - L * 0.05, wt, t - L * 0.20)
+        c.curve_to(wt * 1.04, t - L * 0.50, w * 1.02, b + L * 0.30, w, b + L * 0.20)
+        c.curve_to(w * 0.98, b + L * 0.02, w * 0.60, b, 0, b)
+        c.curve_to(-w * 0.60, b, -w * 0.98, b + L * 0.02, -w, b + L * 0.20)
+        c.curve_to(-w * 1.02, b + L * 0.30, -wt * 1.04, t - L * 0.50, -wt, t - L * 0.20)
+        c.curve_to(-wt, t - L * 0.05, -wt * 0.7, t, 0, t)
         c.close_path()
 
     # ---------------------------------------------------------------- head with hair, no face
@@ -189,30 +201,44 @@ class Designer:
             c.curve_to(W * 0.30, -hh * 0.04, -W * 0.30, -hh * 0.04, -W * 0.54, hh * 0.05)
             c.close_path(); fill_stroke(c, shade(self.hair, 0.85), self.ink, self.lw)
         # variable-width ink: bigger ink disc pushed to the shadow side (down-right) under the skin disc
-        self._hair_back(c)
-        self.head_path(c, grow=W * 0.05)                                  # even ink ring ~5 % W, like the refs
+        if self.hair_style == "long":
+            self._hair_back(c)
+        thin, thick = W * 0.036, W * 0.072                                # refs: brush ring, ~2-3 % lit side, 6-7 % shadow side
+        d = (thick - thin) / 2 / math.sqrt(2)
+        self.head_path(c, grow=(thin + thick) / 2, dx=d, dy=-d)
         c.set_source_rgb(*self.ink); c.fill()
         self.head_path(c)
-        g = cairo.RadialGradient(-W * 0.12, hh * 0.62, 0, -W * 0.12, hh * 0.62, W * 0.60)
+        g = cairo.RadialGradient(-W * 0.16, hh * 0.64, 0, -W * 0.16, hh * 0.64, W * 0.66)
+        cool = (0.84, 0.84, 0.93)                                         # refs: cool violet crescent #d5d6ee away from the key
         g.add_color_stop_rgb(0.0, *self.skin)
-        g.add_color_stop_rgb(0.80, *self.skin)
-        g.add_color_stop_rgb(1.0, *shade(self.skin, 0.94))                 # barely-there shading: face stays white
+        g.add_color_stop_rgb(0.70, *self.skin)
+        g.add_color_stop_rgb(1.0, *[a * 0.35 + b * 0.65 for a, b in zip(self.skin, cool)])
         c.set_source(g); c.fill()
+        self._side_hair(c)
         self._hair(c)
         self._accessory_head(c)
         return p
 
-    def _hair_back(self, c):
-        """Refs: hair is a brown patch on each side of the head behind the ink ring (sticks out under the hat)."""
+    def _side_hair(self, c):
+        """Refs: hair shows as a patch inside the head ring on each upper side, below the hat brim / fringe."""
         hh, W, st = self.hh, self.hw, self.hair_style
         if st == "bald":
             return
+        c.save()
+        self.head_path(c); c.clip()
         for sx in (-1, 1):
             c.new_path()
-            c.move_to(sx * W * 0.30, hh * 0.95)
-            c.curve_to(sx * W * 0.58, hh * 0.92, sx * W * 0.58, hh * 0.62, sx * W * 0.50, hh * 0.50)
-            c.curve_to(sx * W * 0.40, hh * 0.50, sx * W * 0.30, hh * 0.70, sx * W * 0.30, hh * 0.95)
-            c.close_path(); fill_stroke(c, self.hair, self.ink, self.lw * 0.6)
+            c.move_to(sx * W * 0.62, hh * 0.92)
+            c.line_to(sx * W * 0.30, hh * 0.92)
+            c.curve_to(sx * W * 0.32, hh * 0.78, sx * W * 0.38, hh * 0.66, sx * W * 0.47, hh * 0.56)
+            c.curve_to(sx * W * 0.52, hh * 0.54, sx * W * 0.58, hh * 0.56, sx * W * 0.62, hh * 0.60)
+            c.close_path()
+            c.set_source_rgb(*self.hair); c.fill_preserve()
+            c.set_source_rgb(*self.ink); c.set_line_width(self.lw * 0.45); c.stroke()
+        c.restore()
+
+    def _hair_back(self, c):
+        hh, W, st = self.hh, self.hw, self.hair_style
         if st == "long":
             c.new_path()
             c.move_to(-W * 0.54, hh * 0.05)
@@ -222,7 +248,7 @@ class Designer:
 
     def _hair(self, c):
         hh, W, st = self.hh, self.hw, self.hair_style
-        if st == "bald" or self.accessory.startswith("hat_"):
+        if st == "bald" or self.hat != "none":
             return                                                        # hat covers the top; side tufts already drawn
         if st == "bun":
             c.new_path(); c.arc(W * 0.02, hh * 1.06, hh * 0.15, 0, TAU)
@@ -245,27 +271,66 @@ class Designer:
 
     def _accessory_head(self, c):
         hh, W, a = self.hh, self.hw, self.accessory
-        if a == "glasses":
+        if "moustache" in self.extras:                                    # filled shape above the mouth (refs)
+            y = hh * 0.37
+            c.new_path(); c.move_to(W * 0.03, y + hh * 0.03)
+            c.curve_to(W * 0.10, y + hh * 0.06, W * 0.20, y + hh * 0.02, W * 0.22, y - hh * 0.05)
+            c.curve_to(W * 0.14, y - hh * 0.02, W * 0.08, y - hh * 0.03, W * 0.03, y)
+            c.curve_to(-W * 0.02, y - hh * 0.03, -W * 0.08, y - hh * 0.02, -W * 0.16, y - hh * 0.05)
+            c.curve_to(-W * 0.14, y + hh * 0.02, -W * 0.04, y + hh * 0.06, W * 0.03, y + hh * 0.03)
+            c.close_path(); c.set_source_rgb(*shade(self.hair, 0.7) if self.hair_style != "bald" else self.ink); c.fill()
+        if a == "glasses" or "glasses" in self.extras:
             for sx in (-1, 1):
-                c.new_path(); c.arc(sx * W * 0.145, hh * 0.5, W * 0.11, 0, TAU)
+                c.new_path(); c.arc(sx * W * 0.128, hh * 0.52, W * 0.085, 0, TAU)
                 c.set_source_rgba(1, 1, 1, 0.25); c.fill_preserve()
-                c.set_source_rgb(*self.ink); c.set_line_width(self.lw * 0.7); c.stroke()
-            c.new_path(); c.move_to(-W * 0.035, hh * 0.52); c.line_to(W * 0.035, hh * 0.52); c.stroke()
-            return
+                c.set_source_rgb(*self.ink); c.set_line_width(W * 0.02); c.stroke()
+            c.new_path(); c.move_to(-W * 0.043, hh * 0.53); c.line_to(W * 0.043, hh * 0.53); c.stroke()
+        a = self.hat
         if not a.startswith("hat_"):
             return
-        col = self.accent if a == "hat_cap" else shade(self.bottom, 0.8)
-        seat = hh * (0.66 if a == "hat_cap" else 0.70)                    # hats sit low: cover the top 30-35 %
+        col = self.hat_color or (self.accent if a in ("hat_cap", "hat_newsboy") else
+                                 (0.98, 0.72, 0.13) if a == "hat_hard" else (0.93, 0.83, 0.55) if a == "hat_straw" else shade(self.bottom, 0.8))
+        seat = hh * {"hat_cap": 0.72, "hat_newsboy": 0.74, "hat_hard": 0.76}.get(a, 0.82)   # refs: hats perch, cover the top 15-30 %
         c.new_path()
-        if a == "hat_top":
+        if a == "hat_newsboy":                                            # puffy flat cap, optional stripes, short bill
+            c.move_to(-W * 0.50, seat)
+            c.curve_to(-W * 0.60, seat + hh * 0.30, W * 0.55, seat + hh * 0.42, W * 0.52, seat)
+            c.close_path(); c.set_source_rgb(*col); c.fill_preserve()
+            if self.hat_pattern == "stripes":
+                c.save(); c.clip_preserve()
+                c.set_source_rgb(*shade(col, 0.55)); c.set_line_width(W * 0.035)
+                for i in range(-6, 7):
+                    c.new_path(); c.move_to(i * W * 0.085, seat - hh * 0.1); c.line_to(i * W * 0.085 + W * 0.05, seat + hh * 0.5); c.stroke()
+                c.restore()
+            c.set_source_rgb(*self.ink); c.set_line_width(self.lw * 0.8); c.stroke()
+            c.new_path(); c.move_to(-W * 0.10, seat + hh * 0.30); c.line_to(W * 0.05, seat + hh * 0.33); c.set_line_width(self.lw * 0.5); c.stroke()
+            c.new_path(); c.move_to(-W * 0.46, seat + hh * 0.01); c.curve_to(-W * 0.2, seat - hh * 0.07, W * 0.25, seat - hh * 0.07, W * 0.50, seat + hh * 0.01)
+            c.curve_to(W * 0.25, seat - hh * 0.02, -W * 0.2, seat - hh * 0.02, -W * 0.46, seat + hh * 0.01); c.close_path()
+            fill_stroke(c, shade(col, 0.75), self.ink, self.lw * 0.6)
+        elif a == "hat_hard":                                             # hard hat: dome, ridge, full brim
+            c.move_to(-W * 0.42, seat); c.curve_to(-W * 0.44, seat + hh * 0.46, W * 0.44, seat + hh * 0.46, W * 0.42, seat)
+            c.close_path(); fill_stroke(c, col, self.ink, self.lw * 0.8)
+            c.new_path(); c.move_to(0, seat + hh * 0.34); c.line_to(0, seat + hh * 0.02); c.set_line_width(W * 0.05)
+            c.set_source_rgb(*shade(col, 0.8)); c.stroke()
+            c.new_path(); c.rectangle(-W * 0.56, seat - hh * 0.03, W * 1.12, hh * 0.06); fill_stroke(c, col, self.ink, self.lw * 0.6)
+        elif a == "hat_straw":                                            # boater: flat crown, band, wide flat brim
+            c.rectangle(-W * 0.30, seat, W * 0.60, hh * 0.20); fill_stroke(c, col, self.ink, self.lw * 0.8)
+            c.new_path(); c.rectangle(-W * 0.30, seat + hh * 0.02, W * 0.60, hh * 0.06)
+            fill_stroke(c, self.accent, self.ink, self.lw * 0.4)
+            c.new_path(); ellipse(c, 0, seat, W * 0.58, hh * 0.045); fill_stroke(c, col, self.ink, self.lw * 0.7)
+        elif a == "hat_top":
             c.rectangle(-W * 0.32, seat, W * 0.64, hh * 0.62); fill_stroke(c, col, self.ink, self.lw)
             c.new_path(); c.rectangle(-W * 0.32, seat + hh * 0.04, W * 0.64, hh * 0.10)
             fill_stroke(c, self.accent, self.ink, self.lw * 0.6)
             c.new_path(); ellipse(c, 0, seat, W * 0.56, hh * 0.05); fill_stroke(c, col, self.ink, self.lw)
         elif a == "hat_round":                                            # bowler
-            c.move_to(-W * 0.40, seat); c.curve_to(-W * 0.42, seat + hh * 0.52, W * 0.42, seat + hh * 0.52, W * 0.40, seat)
-            c.close_path(); fill_stroke(c, col, self.ink, self.lw)
-            c.new_path(); ellipse(c, 0, seat, W * 0.60, hh * 0.05); fill_stroke(c, col, self.ink, self.lw)
+            c.move_to(-W * 0.32, seat); c.curve_to(-W * 0.34, seat + hh * 0.44, W * 0.34, seat + hh * 0.44, W * 0.32, seat)
+            c.close_path(); fill_stroke(c, col, self.ink, self.lw * 0.8)
+            c.new_path(); c.rectangle(-W * 0.32, seat + hh * 0.03, W * 0.64, hh * 0.06); fill_stroke(c, shade(col, 0.7), self.ink, self.lw * 0.5)
+            c.new_path(); c.move_to(-W * 0.52, seat + hh * 0.06)
+            c.curve_to(-W * 0.30, seat - hh * 0.03, W * 0.30, seat - hh * 0.03, W * 0.52, seat + hh * 0.06)
+            c.curve_to(W * 0.30, seat + hh * 0.01, -W * 0.30, seat + hh * 0.01, -W * 0.52, seat + hh * 0.06)
+            c.close_path(); fill_stroke(c, col, self.ink, self.lw * 0.8)
         elif a == "hat_cowboy":
             c.move_to(-W * 0.34, seat); c.curve_to(-W * 0.40, seat + hh * 0.50, -W * 0.05, seat + hh * 0.36, 0, seat + hh * 0.42)
             c.curve_to(W * 0.05, seat + hh * 0.36, W * 0.40, seat + hh * 0.50, W * 0.34, seat); c.close_path()
@@ -277,8 +342,8 @@ class Designer:
         else:                                                             # cap with a side bill
             c.move_to(-W * 0.50, seat); c.curve_to(-W * 0.50, seat + hh * 0.48, W * 0.50, seat + hh * 0.48, W * 0.50, seat)
             c.close_path(); fill_stroke(c, col, self.ink, self.lw)
-            c.new_path(); c.move_to(W * 0.20, seat); c.line_to(W * 0.66, seat - hh * 0.05)
-            c.line_to(W * 0.62, seat + hh * 0.04); c.line_to(W * 0.20, seat + hh * 0.08); c.close_path()
+            c.new_path(); c.move_to(-W * 0.40, seat + hh * 0.02); c.curve_to(-W * 0.2, seat - hh * 0.10, W * 0.2, seat - hh * 0.10, W * 0.40, seat + hh * 0.02)
+            c.curve_to(W * 0.2, seat - hh * 0.03, -W * 0.2, seat - hh * 0.03, -W * 0.40, seat + hh * 0.02); c.close_path()   # front bill
             fill_stroke(c, shade(col, 0.8), self.ink, self.lw * 0.8)
 
     # ---------------------------------------------------------------- torso (pivot = hips centre)
@@ -287,26 +352,37 @@ class Designer:
         t, b, w = self.bean_top, self.bean_bot, self.bean_w
         p = Part("torso", w * 1.4, (t - b) + hh * 0.3, w * 0.7, -b + hh * 0.15, self.ppm)
         c = p.ctx
-        self.bean_path(c, grow=self.lw * 0.55)
+        self.bean_path(c, grow=W * 0.032)                                  # refs: body outline nearly as heavy as the head ring
         c.set_source_rgb(*self.ink); c.fill()
         self.bean_path(c)
         c.save(); c.clip()
         L = t - b
         dot = lambda x, y, r: (c.new_path(), c.arc(x, y, r, 0, TAU), c.fill())
         line = lambda pts, lw: (c.new_path(), [c.line_to(*q) for q in pts], c.set_line_width(lw), c.stroke())
-        c.set_source_rgb(*self.top); c.paint()
-        if self.top_style in ("vest", "coat_open"):                     # open front: shirt panel down the middle
+        c.set_source_rgb(*(self.shirt if self.top_style == "overalls" else self.top)); c.paint()
+        self._pattern(c, w, t, b)
+        if self.top_style == "overalls":                                 # denim bib + body over the shirt, straps
+            c.new_path(); c.rectangle(-w, b - hh, w * 2, hh + L * 0.58); c.set_source_rgb(*self.bottom); c.fill()
+            c.new_path(); c.rectangle(-w * 0.26, b + L * 0.55, w * 0.52, L * 0.22); c.fill()
+            c.set_source_rgb(*shade(self.bottom, 0.85))
+            for sx in (-1, 1):
+                c.new_path(); c.move_to(sx * w * 0.20, b + L * 0.75); c.line_to(sx * w * 0.34, t); c.set_line_width(W * 0.05); c.stroke()
+            c.set_source_rgb(*self.accent); dot(-w * 0.20, b + L * 0.72, W * 0.02); dot(w * 0.20, b + L * 0.72, W * 0.02)
+        elif self.top_style == "apron":                                  # white apron over the garment
+            c.new_path(); c.move_to(-w * 0.30, t - L * 0.15); c.line_to(w * 0.30, t - L * 0.15); c.line_to(w * 0.40, b); c.line_to(-w * 0.40, b)
+            c.close_path(); c.set_source_rgb(0.96, 0.95, 0.92); c.fill_preserve(); c.set_source_rgb(*self.ink); c.set_line_width(self.lw * 0.4); c.stroke()
+        if self.top_style in ("vest", "coat_open", "suit"):              # open front: shirt panel down the middle
             c.new_path(); c.move_to(-w * 0.20, t); c.line_to(w * 0.20, t); c.line_to(w * 0.12, b); c.line_to(-w * 0.12, b)
             c.close_path(); c.set_source_rgb(*self.shirt); c.fill()
         elif self.top_style == "shirt":
             c.new_path(); c.move_to(-w * 0.16, t); c.line_to(0, t - L * 0.18); c.line_to(w * 0.16, t); c.close_path()
             c.set_source_rgb(*self.shirt); c.fill()
-        if self.top_style != "dress":                                    # trousers: short dark band under the hem
+        if self.s.get("outfit", {}).get("trousers_band"):               # refs: legs run straight out of the body, no band
             c.new_path(); c.rectangle(-w, b - hh, w * 2, hh + L * 0.10)
             c.set_source_rgb(*self.bottom); c.fill()
         c.set_source_rgb(*self.ink)
         ink = self.lw * 0.45
-        if self.top_style in ("vest", "coat_open"):
+        if self.top_style in ("vest", "coat_open", "suit"):
             for sx in (-1, 1):
                 line([(sx * w * 0.20, t), (sx * w * 0.12, b + L * 0.10)], ink)
                 line([(sx * w * 0.20, t), (sx * w * 0.36, t - L * 0.10), (sx * w * 0.22, t - L * 0.32)], ink)   # lapel
@@ -320,6 +396,13 @@ class Designer:
                 line([(0, t), (sx * w * 0.30, t - L * 0.10), (sx * w * 0.08, t - L * 0.34)], ink)
                 for k in range(3):
                     dot(sx * w * 0.24, t - L * (0.40 + k * 0.16), W * 0.022)
+        elif self.top_style == "uniform":                                   # button row, collar, belt
+            line([(0, t), (0, b)], ink)
+            for k in range(4):
+                dot(w * 0.06, t - L * (0.22 + k * 0.16), W * 0.018)
+            for sx in (-1, 1):
+                line([(0, t), (sx * w * 0.30, t - L * 0.08), (sx * w * 0.10, t - L * 0.16)], ink)
+            self.extras.add("belt")
         elif self.top_style == "hoodie":
             line([(-w * 0.25, b + L * 0.30), (w * 0.25, b + L * 0.30)], ink)
         elif self.top_style == "shirt":
@@ -333,29 +416,74 @@ class Designer:
                 line([(sx * w * 0.42, t), (sx * w * 0.36, b + L * 0.10)], W * 0.035)
                 c.set_source_rgb(*self.accent); dot(sx * w * 0.36, b + L * 0.16, W * 0.018); c.set_source_rgb(*shade(self.bottom, 0.8))
             c.set_source_rgb(*self.ink)
+        if "belt" in self.extras:
+            c.new_path(); c.rectangle(-w, b + L * 0.18, w * 2, L * 0.08); c.set_source_rgb(*shade(self.bottom, 0.6)); c.fill()
+            c.new_path(); c.rectangle(-W * 0.05, b + L * 0.17, W * 0.10, L * 0.10); fill_stroke(c, (0.85, 0.70, 0.30), self.ink, self.lw * 0.3)
+        if "badge" in self.extras:                                          # star badge on the chest
+            cx, cy, r = -w * 0.26, t - L * 0.30, W * 0.06
+            c.new_path()
+            for i in range(10):
+                a_ = -math.pi / 2 + i * math.pi / 5
+                rr = r if i % 2 == 0 else r * 0.45
+                c.line_to(cx + rr * math.cos(a_), cy - rr * math.sin(a_))
+            c.close_path(); fill_stroke(c, (0.95, 0.78, 0.25), self.ink, self.lw * 0.3)
+        if "pens" in self.extras:
+            for i, col in enumerate(((0.2, 0.4, 0.8), (0.85, 0.2, 0.2))):
+                c.new_path(); c.rectangle(w * 0.28 + i * W * 0.035, t - L * 0.36, W * 0.02, L * 0.14); fill_stroke(c, col, self.ink, self.lw * 0.2)
+        c.set_source_rgb(*self.ink)
         # flat cel shadow on the shadow side (refs: one darker tone, hard-ish edge, no gloss)
         c.new_path(); c.rectangle(w * 0.26, b - hh, w, L + hh * 2)   # w is full width: shadow the right quarter
-        c.set_source_rgba(0.12, 0.05, 0.18, 0.22); c.fill()
+        c.set_source_rgba(0.12, 0.05, 0.18, 0.12); c.fill()
         if self.accessory == "tie":
             c.new_path(); c.move_to(-W * 0.035, t); c.line_to(W * 0.035, t); c.line_to(W * 0.05, t - L * 0.55)
             c.line_to(0, t - L * 0.62); c.line_to(-W * 0.05, t - L * 0.55); c.close_path()
             fill_stroke(c, self.accent, self.ink, self.lw * 0.4)
         if self.accessory == "bowtie":
+            by = t - L * 0.27                                              # just under the chin (head overlaps the top ~21 %)
             for sx in (-1, 1):
-                c.new_path(); c.move_to(0, t - L * 0.06); c.line_to(sx * W * 0.10, t + L * 0.0); c.line_to(sx * W * 0.10, t - L * 0.13)
+                c.new_path(); c.move_to(0, by); c.line_to(sx * W * 0.13, by + L * 0.08); c.line_to(sx * W * 0.13, by - L * 0.08)
                 c.close_path(); fill_stroke(c, self.accent, self.ink, self.lw * 0.4)
-            c.set_source_rgb(*self.ink); dot(0, t - L * 0.065, W * 0.025)
+                c.set_source_rgb(1, 1, 1)
+                for dx, dy in ((0.05, 0.03), (0.09, -0.03), (0.10, 0.04)):
+                    dot(sx * W * dx, by + L * dy, W * 0.01)
+            c.set_source_rgb(*self.accent); dot(0, by, W * 0.028)
+            c.set_source_rgb(*self.ink); c.set_line_width(self.lw * 0.4); c.new_path(); c.arc(0, by, W * 0.028, 0, TAU); c.stroke()
         if self.accessory in ("scarf", "neckerchief"):                      # knotted triangle at the throat
-            c.new_path(); c.move_to(-w * 0.34, t); c.line_to(w * 0.34, t); c.line_to(0, t - L * 0.26); c.close_path()
+            c.new_path(); c.move_to(-w * 0.40, t - L * 0.16); c.line_to(w * 0.40, t - L * 0.16); c.line_to(0, t - L * 0.44); c.close_path()
             fill_stroke(c, self.accent, self.ink, self.lw * 0.4)
             c.set_source_rgb(*shade(self.accent, 1.6))
-            for (dx, dy) in ((-0.15, 0.05), (0.1, 0.06), (0.0, 0.14), (-0.05, 0.03), (0.2, 0.02)):
+            for (dx, dy) in ((-0.15, 0.20), (0.1, 0.22), (0.0, 0.30), (-0.05, 0.19), (0.2, 0.18)):
                 dot(w * dx, t - L * dy, W * 0.008)
         if "flower" in self.extras:
             c.set_source_rgb(0.85, 0.12, 0.15); dot(-w * 0.32, t - L * 0.22, W * 0.05)
             c.set_source_rgb(*self.ink); c.set_line_width(ink); c.new_path(); c.arc(-w * 0.32, t - L * 0.22, W * 0.05, 0, TAU); c.stroke()
         c.restore()
         return p
+
+    def _pattern(self, c, w, t, b):
+        """Garment pattern over the top colour (refs: plaid vests, pinstripes, polka bow ties...)."""
+        pt, L = self.pattern, t - b
+        if pt == "none":
+            return
+        dk, lt = shade(self.top, 0.62), shade(self.top, 1.25)
+        if pt in ("plaid", "stripes", "pinstripe"):
+            step = w * (0.16 if pt == "plaid" else 0.12 if pt == "stripes" else 0.09)
+            lw = w * (0.035 if pt == "plaid" else 0.05 if pt == "stripes" else 0.012)
+            x = -w
+            while x <= w:
+                c.new_path(); c.move_to(x, b - L); c.line_to(x, t + L); c.set_source_rgb(*dk); c.set_line_width(lw); c.stroke()
+                x += step
+            if pt == "plaid":
+                y = b
+                while y <= t:
+                    c.new_path(); c.move_to(-w, y); c.line_to(w, y); c.set_source_rgb(*dk); c.set_line_width(lw); c.stroke()
+                    c.new_path(); c.move_to(-w, y + step / 2); c.line_to(w, y + step / 2); c.set_source_rgb(*lt); c.set_line_width(lw * 0.4); c.stroke()
+                    y += step
+        elif pt == "polka":
+            r, step = w * 0.035, w * 0.16
+            for i, y in enumerate(range(int(b / step) - 1, int(t / step) + 2)):
+                for x in range(-8, 9):
+                    c.new_path(); c.arc(x * step + (step / 2 if i % 2 else 0), y * step, r, 0, TAU); c.set_source_rgb(*lt); c.fill()
 
     # ---------------------------------------------------------------- limbs: single ink strokes (pivot at the joint)
     def arm(self, which, depth):
@@ -392,11 +520,11 @@ class Designer:
     def eyes_atlas(self):
         W, hh, ink = self.hw, self.hh, self.ink
         cw, ch = W * 0.9, hh * 0.46
-        ex, rx, ry = W * 0.145, W * 0.043, W * 0.062                    # solid ink ovals 0.086 x 0.124 W
+        ex, rx, ry = W * 0.125, W * 0.036, W * 0.046                    # refs: small dots/ovals, set close
 
         def brow(c, x, sx, y_in, y_out):
-            pts = [(x - sx * W * 0.06, y_in), (x + sx * W * 0.02, (y_in + y_out) / 2 + W * 0.008), (x + sx * W * 0.11, y_out)]
-            self.taper(c, pts, W * 0.045, W * 0.02)
+            pts = [(x - sx * W * 0.05, y_in), (x + sx * W * 0.015, (y_in + y_out) / 2 + W * 0.01), (x + sx * W * 0.08, y_out)]
+            self.taper(c, pts, W * 0.026, W * 0.014)                       # refs: thin curved brow dashes
 
         def draw(c, k):
             for sx in (-1, 1):
@@ -408,37 +536,41 @@ class Designer:
                     c.save(); c.rectangle(x - rx * 2, -ry * 2, rx * 4, ry * 2.4); c.clip()
                     ellipse(c, x, 0, rx, ry); c.set_source_rgb(*ink); c.fill(); c.restore()
                 elif k == "wide":                                          # shock: white ring + small pupil
-                    ellipse(c, x, 0, W * 0.11, W * 0.11)
-                    fill_stroke(c, (1, 1, 1), ink, self.lw * 0.7)
-                    c.new_path(); c.arc(x, 0, W * 0.03, 0, TAU); c.set_source_rgb(*ink); c.fill()
+                    ellipse(c, x * 1.05, 0, W * 0.085, W * 0.085)
+                    fill_stroke(c, (1, 1, 1), ink, W * 0.022)
+                    c.new_path(); c.arc(x * 1.05, 0, W * 0.026, 0, TAU); c.set_source_rgb(*ink); c.fill()
                 elif k == "blink":
                     self.taper(c, [(x - rx * 1.3, 0), (x, -ry * 0.25), (x + rx * 1.3, 0)], self.lw * 0.8, self.lw * 0.8)
                 elif k == "happy":                                         # closed arc ∩
-                    self.taper(c, [(x - rx * 1.3, -ry * 0.3), (x, ry * 0.5), (x + rx * 1.3, -ry * 0.3)], self.lw * 0.9, self.lw * 0.9)
-                elif k == "squint":
-                    self.taper(c, [(x - rx * 1.3, 0), (x + rx * 1.3, 0)], self.lw * 0.9, self.lw * 0.9)
-                by = ry * 1.9
+                    self.taper(c, arc_pts(x - rx * 1.4, x + rx * 1.4, -ry * 0.3, ry * 0.55), W * 0.026, W * 0.026)
+                elif k == "squint":                                        # refs' signature smug half-lid: flat lid over a half oval
+                    c.save(); c.rectangle(x - rx * 3, -ry * 2, rx * 6, ry * 2.0); c.clip()
+                    ellipse(c, x, ry * 0.05, rx * 1.35, ry * 0.95); c.set_source_rgb(*ink); c.fill(); c.restore()
+                    self.taper(c, [(x - rx * 1.75, ry * 0.05), (x + rx * 1.75, ry * 0.05)], W * 0.022, W * 0.022)
+                by = ry * 2.3
                 if k == "angry":
                     brow(c, x, sx, by - W * 0.04, by + W * 0.035)                # V brows
                 elif k == "sad":
                     brow(c, x, sx, by + W * 0.03, by - W * 0.02)
                 elif k == "wide":
-                    brow(c, x, sx, W * 0.17, W * 0.17)
+                    brow(c, x, sx, W * 0.15, W * 0.15)
+                elif k in ("open", "side", "squint"):
+                    self.taper(c, [(x - W * 0.045, by), (x, by + W * 0.014), (x + W * 0.045, by)], W * 0.02, W * 0.02)   # refs: thin arc brows
 
         return self._atlas("eyes_atlas", 4, 2, cw, ch, EYES, draw)
 
     def mouth_atlas(self):
         W, hh = self.hw, self.hh
         cw, ch = W * 0.6, hh * 0.3
-        m = W * 0.13
-        lip, inside = self.ink, shade(self.ink, 0.8)
+        m = W * 0.11
+        lip, inside = self.ink, (0.55, 0.16, 0.22)                         # refs: open mouths are dark red inside
 
         def draw(c, k):
             if k in ("A", "X"):                                            # closed dash (M B P / rest)
                 self.taper(c, [(-m * 0.45, 0), (0, -m * 0.04), (m * 0.45, 0)], self.lw * 0.7, self.lw * 0.7); return
             if k in ("smile", "frown"):
                 d = -1 if k == "frown" else 1
-                self.taper(c, [(-m * 0.6, d * m * 0.12), (0, -d * m * 0.18), (m * 0.6, d * m * 0.12)], self.lw * 0.75, self.lw * 0.75)
+                self.taper(c, arc_pts(-m * 0.55, m * 0.55, d * m * 0.12, -d * m * 0.16), W * 0.024, W * 0.024)
                 return
             if k == "grin":                                                # teeth-grid box 0.28 W
                 bw, bh = W * 0.28, W * 0.12
@@ -473,8 +605,8 @@ class Designer:
                 "upper_arm": j["upper_arm"], "fore_arm": j["fore_arm"],
                 "thigh": j["hip_z"] - j["knee_z"], "shin": j["knee_z"]},
             "parts": {k: v.save(out) for k, v in parts.items()},
-            "eyes": {**eyes.save(out), "cols": 4, "rows": 2, "keys": EYES, "center": [0, hh * 0.50]},
-            "mouth": {**mouth.save(out), "cols": 4, "rows": 3, "keys": MOUTHS, "center": [0, hh * 0.27]},
+            "eyes": {**eyes.save(out), "cols": 4, "rows": 2, "keys": EYES, "center": [0, hh * 0.52]},
+            "mouth": {**mouth.save(out), "cols": 4, "rows": 3, "keys": MOUTHS, "center": [W * 0.03, hh * 0.30]},   # refs: mouth a touch off-centre
         }
         self.apply_art(out, rig)
         (out / "rig.json").write_text(json.dumps(rig, indent=2))

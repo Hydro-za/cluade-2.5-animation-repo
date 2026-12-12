@@ -1,0 +1,16 @@
+id: inspector
+generated_by: story_plan
+name: Inspector
+outfit:
+  top: '#4a5f8a'
+  top_style: uniform
+  bottom: '#2f3550'
+  accent: '#c9a23c'
+  hat: hat_round
+  hat_color: '#2b2a33'
+  extras:
+  - badge
+  - moustache
+hair:
+  style: short
+  color: '#2b2020'

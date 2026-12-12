@@ -1,0 +1,54 @@
+{
+ "id": "05_street",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  127
+ ],
+ "transition": "whip",
+ "say": "That thirteenth loaf is why a baker's dozen means thirteen.",
+ "environment": {
+  "kit": "town_street",
+  "seed": 2,
+  "light": "golden",
+  "params": {}
+ },
+ "characters": [
+  {
+   "id": "baker",
+   "face": "right",
+   "at": [
+    -0.7,
+    3.6,
+    0.14
+   ],
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "laughing"
+    }
+   ],
+   "lipsync": true
+  },
+  {
+   "id": "inspector",
+   "face": "left",
+   "at": [
+    0.7,
+    3.6,
+    0.14
+   ],
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "MLS",
+  "side": 45,
+  "subject": "baker"
+ }
+}

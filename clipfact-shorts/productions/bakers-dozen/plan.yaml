@@ -1,0 +1,45 @@
+# Story plan: the story decides the sets, light, props and costumes. Every beat = one shot, in narration order.
+# Write "say" as the exact narration words of that beat (stars not needed). See SKILL.md step 2.
+title: Why a Baker's Dozen Is Thirteen
+cast:
+  baker:            # 13th-century baker: apron over a striped smock, straw hat
+    name: Baker
+    build: stocky
+    outfit: {top: "#d98a5a", top_style: apron, pattern: stripes, bottom: "#6b4a33", accent: "#c8302e", hat: hat_straw}
+    hair: {style: short, color: "#9a5a3a"}
+  inspector:        # the King's assize man: uniform, badge, moustache, bowler
+    name: Inspector
+    outfit: {top: "#4a5f8a", top_style: uniform, bottom: "#2f3550", accent: "#c9a23c", hat: hat_round, hat_color: "#2b2a33",
+             extras: [badge, moustache]}
+    hair: {style: short, color: "#2b2020"}
+locations:
+  bakery: {kit: shop, light: interior, seed: 4}
+  street: {kit: town_street, light: golden, seed: 2}
+beats:
+  - say: "Eight hundred years ago, selling a light loaf of bread in England could get a baker whipped in the street."
+    at: bakery
+    cast: [{id: baker, mark: at_counter, face: right, expression: smug, then: [shocked, 0.7], talk: true}]
+    camera: {shot: MS, side: 35, move: push_in}
+    props: [{kind: bread_stack, mark: at_counter, offset: [0.5, 0.9, 0.91]}]
+  - say: "So inspectors would walk into bakeries and weigh the loaves without warning."
+    at: bakery
+    transition: whip
+    cast:
+      - {id: inspector, mark: door, face: right, walk_to: at_counter, expression: determined}
+      - {id: baker, mark: behind_counter, face: left, expression: worried}
+    camera: {shot: WS, side: 25}
+  - say: "Bread dries out and shrinks, so even honest bakers came up short."
+    at: bakery
+    insert: {prop: bread_stack, clutter: [coin, paper, coin], move: push_in}
+  - say: "Their fix was simple: for every twelve loaves, throw in one extra."
+    at: bakery
+    cast: [{id: baker, mark: behind_counter, face: right, expression: happy, do: point, talk: true}]
+    camera: {shot: MCU, side: 40, height: 1.0}
+    props: [{kind: bread, mark: behind_counter, offset: [-0.3, -0.6, 0.91]}]
+  - say: "That thirteenth loaf is why a baker's dozen means thirteen."
+    at: street
+    transition: whip
+    cast:
+      - {id: baker, at_xyz: [-0.7, 3.6, 0.14], face: right, expression: laughing, talk: true}
+      - {id: inspector, at_xyz: [0.7, 3.6, 0.14], face: left, expression: content}
+    camera: {shot: MLS, side: 45}

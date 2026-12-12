@@ -1,0 +1,54 @@
+{
+ "id": "04_bakery",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  140
+ ],
+ "transition": "dissolve",
+ "say": "Their fix was simple: for every twelve loaves, throw in one extra.",
+ "environment": {
+  "kit": "shop",
+  "seed": 4,
+  "light": "interior",
+  "params": {}
+ },
+ "characters": [
+  {
+   "id": "baker",
+   "face": "right",
+   "mark": "behind_counter",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "point",
+     "from": 21,
+     "to": 140
+    }
+   ],
+   "lipsync": true
+  }
+ ],
+ "camera": {
+  "shot": "MCU",
+  "side": 40,
+  "height": 1.0,
+  "subject": "baker"
+ },
+ "props": [
+  {
+   "kind": "bread",
+   "mark": "behind_counter",
+   "offset": [
+    -0.3,
+    -0.6,
+    0.91
+   ]
+  }
+ ]
+}

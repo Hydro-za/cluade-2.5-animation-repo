@@ -1,0 +1,53 @@
+{
+ "id": "02_bakery",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  152
+ ],
+ "transition": "whip",
+ "say": "So inspectors would walk into bakeries and weigh the loaves without warning.",
+ "environment": {
+  "kit": "shop",
+  "seed": 4,
+  "light": "interior",
+  "params": {}
+ },
+ "characters": [
+  {
+   "id": "inspector",
+   "face": "right",
+   "mark": "door",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "determined"
+    }
+   ],
+   "performance": [
+    {
+     "do": "walk",
+     "from": 0,
+     "to": 122,
+     "end_mark": "at_counter"
+    }
+   ]
+  },
+  {
+   "id": "baker",
+   "face": "left",
+   "mark": "behind_counter",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "worried"
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "WS",
+  "side": 25,
+  "subject": "inspector"
+ }
+}

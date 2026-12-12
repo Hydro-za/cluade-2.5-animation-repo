@@ -62,7 +62,7 @@ def card_material(name, img_path, atlas=None):
         l.new(tex.outputs["Color"], nd.inputs["Color"])
     tint = n.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"    # floor takes the scene light colour
     tint.inputs["Factor"].default_value = 1.0
-    tint.inputs["B"].default_value = (*C.CARD_TINT["rgb"], 1)
+    tint.inputs["B"].default_value = (*[1 - 0.4 * (1 - v) for v in C.CARD_TINT["rgb"]], 1)   # refs: heads stay near-white, 40 % scene tint
     l.new(tex.outputs["Color"], tint.inputs["A"]); l.new(tint.outputs["Result"], em.inputs["Color"])
     lit = n.new("ShaderNodeMixShader"); lit.inputs[0].default_value = 0.35       # back-lit cards still read
     l.new(dif.outputs[0], lit.inputs[1]); l.new(tr.outputs[0], lit.inputs[2])
