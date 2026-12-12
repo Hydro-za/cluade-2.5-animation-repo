@@ -13,6 +13,16 @@
   "light": "interior",
   "params": {}
  },
+ "grade": {
+  "saturation": 1.2,
+  "gain": [
+   1.05,
+   1.0,
+   0.93
+  ],
+  "vignette": 0.34,
+  "bloom_strength": 0.3
+ },
  "characters": [
   {
    "id": "baker",
@@ -26,6 +36,18 @@
     {
      "f": 149,
      "preset": "shocked"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 32,
+     "to": 213
+    },
+    {
+     "do": "surprise",
+     "from": 145,
+     "to": 169
     }
    ],
    "lipsync": true

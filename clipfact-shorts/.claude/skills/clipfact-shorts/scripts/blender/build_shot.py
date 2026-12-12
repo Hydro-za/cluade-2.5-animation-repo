@@ -140,8 +140,10 @@ def reframe_keys(cam_spec, pos0, sh, n, seed):
         elif kind == "size":
             k = ORDER.index(cur.get("shot", "MS"))
             v["shot"] = ORDER[max(1, min(len(ORDER) - 2, k + rng.choice([-1, 1, 1])))]
+            if cam_spec.get("fit_lock"):                   # a group shot only loosens or pushes 10 %, never cuts people out
+                v["shot"], v["frame_h"] = cur.get("shot", "MS"), cam_spec["frame_h"] * rng.choice([0.9, 1.12])
         elif kind == "third":
-            v["third"] = -cur.get("third", 0.0) or rng.choice([-0.8, 0.8])
+            v["third"] = 0.0 if cam_spec.get("fit_lock") else -cur.get("third", 0.0) or rng.choice([-0.8, 0.8])
         else:
             v["height"] = rng.choice([0.30, 0.45, 0.62, 0.9])
         poses.append(v); cur = v
@@ -242,7 +244,16 @@ def main():
     else:
         subj = cam_spec.get("subject")
         follow = False
-        if subj and subj in chars:
+        fit = [c for c in cam_spec.get("fit", []) if c in chars]
+        if len(fit) > 1:                               # two-shot: frame the group centre, wide enough for all of them
+            pts = [Vector(tls[c].loc[0]) for c in fit] + [Vector(tls[c].loc[n - 1]) for c in fit]
+            pos0 = tuple(sum(pts, Vector()) / len(pts))
+            sh = max(chars[c].rig_info["height_m"] for c in fit)
+            spread = max(max(p.x for p in pts) - min(p.x for p in pts), max(p.y for p in pts) - min(p.y for p in pts))
+            need = (spread + 1.4) * 16 / 9                             # frame width = height * 9/16, plus a margin
+            vis = SIZES[cam_spec.get("shot", "MS")][0]
+            cam_spec = dict(cam_spec, frame_h=max(vis, need), third=0.0, fit_lock=True)
+        elif subj and subj in chars:
             pos0 = tls[subj].loc[0]
             sh = chars[subj].rig_info["height_m"]
             follow = bool(cam_spec.get("follow"))
@@ -256,6 +267,11 @@ def main():
             for f in list(range(0, n, 12)) + [n - 1]:
                 d = Vector(tls[subj].loc[f]) - Vector(pos0)
                 keys.append(dict(base, f=f, pos=tuple(Vector(base["pos"]) + d), look=tuple(Vector(base["look"]) + d)))
+    if kit.get("cam_x"):                               # rooms: keep the lens inside the side walls
+        x0, x1 = kit["cam_x"]
+        for k in keys:                                 # slide pos and look together: same angle, nothing swings out of frame
+            dx = min(x1, max(x0, k["pos"][0])) - k["pos"][0]
+            k["pos"] = (k["pos"][0] + dx,) + tuple(k["pos"][1:]); k["look"] = (k["look"][0] + dx,) + tuple(k["look"][1:])
     yaw = math.degrees(math.atan2(keys[0]["look"][0] - keys[0]["pos"][0], keys[0]["look"][1] - keys[0]["pos"][1]))
     C.light_rig(light, yaw)
     # refs: prop ECU f/1-1.4, MCU f/1.4-2.8, MS f/2.8-4, WS f/5.6-8 (our sets are full scale, 36 mm sensor)

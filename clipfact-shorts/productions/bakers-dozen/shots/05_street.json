@@ -13,6 +13,15 @@
   "light": "golden",
   "params": {}
  },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
  "characters": [
   {
    "id": "baker",
@@ -26,6 +35,13 @@
     {
      "f": 0,
      "preset": "laughing"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 19,
+     "to": 127
     }
    ],
    "lipsync": true
@@ -49,6 +65,10 @@
  "camera": {
   "shot": "MLS",
   "side": 45,
-  "subject": "baker"
+  "subject": "baker",
+  "fit": [
+   "baker",
+   "inspector"
+  ]
  }
 }

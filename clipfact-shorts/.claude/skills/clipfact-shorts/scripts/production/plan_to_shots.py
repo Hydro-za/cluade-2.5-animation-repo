@@ -43,7 +43,17 @@ PRESETS = {"neutral", "happy", "laughing", "whistling", "shocked", "angry", "det
            "content", "uneasy"}
 GESTURES = {"talk", "point", "shrug", "surprise"}
 SHOTS = {"ECU", "CU", "MCU", "MS", "MLS", "WS", "EWS"}
-DISSOLVE = {"dissolve": 7, "whip": 6, "cut": 0}                       # must match make_short.timeline defaults
+DISSOLVE = {"dissolve": 7, "whip": 6, "cut": 0}
+# refs: each location gets its own grade: amber interiors, saturated exteriors, deep vignette + bloom at night
+GRADE = {"interior": {"saturation": 1.2, "gain": [1.05, 1.0, 0.93], "vignette": 0.34, "bloom_strength": 0.3},
+         "lantern": {"saturation": 1.25, "gain": [1.08, 0.98, 0.88], "vignette": 0.5, "bloom_strength": 0.45, "bloom_threshold": 0.8},
+         "night": {"saturation": 1.15, "vignette": 0.68, "bloom_strength": 0.5, "bloom_threshold": 0.75},
+         "golden": {"saturation": 1.3, "gain": [1.06, 1.0, 0.92], "vignette": 0.3},
+         "day": {"saturation": 1.3, "contrast": 1.08, "vignette": 0.22},
+         "storm": {"saturation": 1.05, "vignette": 0.4}}
+REACT = {"shocked", "angry", "laughing", "happy"}                   # swaps that also get a jump (surprise gesture)
+INSERT_FRAME = {"coin": 0.25, "ticket": 0.3, "pocket_watch": 0.3, "bread": 0.5, "bottle": 0.6, "bread_stack": 0.85,
+                "gold_pan": 0.8, "paper": 0.7, "letter": 0.6, "newspaper": 0.8, "lantern": 0.7, "bag": 0.8}                       # must match make_short.timeline defaults
 
 
 def norm(w):
@@ -87,16 +97,18 @@ def build_shots(plan, words, voice_s, fps):
             spec["environment"] = {"kit": "tabletop", "seed": k + 1, "light": ins.get("light", src.get("light", "interior")),
                                    "params": {"hero": ins["prop"], "surface": ins.get("surface", "#8a5a3a"),
                                               "clutter": ins.get("clutter", ["paper", "coin"])}}
-            spec["camera"] = {"shot": "ECU", "mark": "hero", "subject_h": 0.1, "frame_h": ins.get("frame_h", 0.45),
+            spec["camera"] = {"shot": "ECU", "mark": "hero", "subject_h": 0.1, "frame_h": ins.get("frame_h", INSERT_FRAME.get(ins["prop"], 0.6)),
                               "height": ins.get("height", 2.6), "side": ins.get("side", 20), "move": ins.get("move", "push_in"),
                               "amount": 0.5, "reframe": False}
-            spec["dof"] = {"fstop": 1.2}
+            spec["dof"] = {"fstop": 1.4}
+            spec["grade"] = {**GRADE.get(spec["environment"]["light"], {}), **src.get("grade", {})}
         else:
             if b.get("at") not in locs:
                 raise SystemExit(f"beat {k + 1}: location {b.get('at')!r} not in plan locations {sorted(locs)}")
             L = locs[b["at"]]
             spec["environment"] = {"kit": L["kit"], "seed": L.get("seed", 1), "light": L.get("light", "day"),
                                    "params": L.get("params", {})}
+            spec["grade"] = {**GRADE.get(L.get("light", "day"), {}), **L.get("grade", {})}
             chars = []
             for c in b.get("cast", []):
                 if c["id"] not in cast:
@@ -116,10 +128,14 @@ def build_shots(plan, words, voice_s, fps):
                 perf = []
                 if c.get("walk_to"):
                     perf.append({"do": "walk", "from": 0, "to": int(n * 0.8), "end_mark": c["walk_to"]})
-                if c.get("do"):
-                    if c["do"] not in GESTURES:
-                        raise SystemExit(f"beat {k + 1}: do {c['do']!r} not in {sorted(GESTURES)}")
-                    perf.append({"do": c["do"], "from": int(n * 0.15), "to": n - 1})
+                do = c.get("do") or ("talk" if c.get("talk") and not c.get("walk_to") else None)   # speakers gesture
+                if do:
+                    if do not in GESTURES:
+                        raise SystemExit(f"beat {k + 1}: do {do!r} not in {sorted(GESTURES)}")
+                    perf.append({"do": do, "from": int(n * 0.15), "to": n - 1})
+                if c.get("then") and c["then"][0] in REACT:
+                    f = int(n * c["then"][1])
+                    perf.append({"do": "surprise", "from": max(0, f - 4), "to": min(n - 1, f + 20)})
                 if perf:
                     cs["performance"] = perf
                 if c.get("talk"):
@@ -131,6 +147,8 @@ def build_shots(plan, words, voice_s, fps):
                 raise SystemExit(f"beat {k + 1}: shot {cam.get('shot')!r} not in {sorted(SHOTS)}")
             if "subject" not in cam and "mark" not in cam and chars:
                 cam["subject"] = chars[0]["id"]
+                if len(chars) > 1:                                   # group shot: frame everyone in the beat
+                    cam["fit"] = [c["id"] for c in chars]
             spec["camera"] = cam
             if b.get("props"):
                 spec["props"] = b["props"]
@@ -197,6 +215,8 @@ def selftest():
     s = build_shots(plan, words, 2.6, 30)
     assert s[0]["frames"] == [0, 35] and s[1]["frames"] == [0, 6 + 42 - 1], [x["frames"] for x in s]
     assert s[0]["characters"][0]["expressions"][1] == {"f": 18, "preset": "shocked"} and s[0]["camera"]["subject"] == "a"
+    perf = [p["do"] for p in s[0]["characters"][0]["performance"]]
+    assert perf == ["talk", "surprise"] and s[0]["grade"]["vignette"] == GRADE["lantern"]["vignette"], (perf, s[0]["grade"])
     assert s[1]["environment"]["kit"] == "tabletop" and s[1]["environment"]["params"]["hero"] == "coin"
     # make_short.timeline starts shot 2 at 36 - 6: the whip finishes exactly on word "four"; total = voice length
     import importlib.util

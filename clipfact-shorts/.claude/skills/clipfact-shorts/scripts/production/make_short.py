@@ -75,8 +75,8 @@ def render(prod, shots, profile, engine, cfg, log):
 
 
 def grade(prod, shots, profile, cfg):
-    g = cfg["look"]["grade"]
     for sh in shots:
+        g = {**cfg["look"]["grade"], **json.loads(sh["file"].read_text(encoding="utf-8")).get("grade", {})}
         raw = prod / "renders" / ("preview" if profile == "preview" else "final") / sh["id"]
         out = raw.with_name(raw.name + "_graded")
         out.mkdir(parents=True, exist_ok=True)

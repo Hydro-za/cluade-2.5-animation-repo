@@ -325,6 +325,16 @@ def _pattern(n, l, tc, pattern, col_in, seam_col):
         l.new(mulc.outputs["Result"], mix.inputs["A"])
         l.new(b.outputs["Fac"], mix.inputs["Factor"])
         return mix.outputs["Result"]
+    if kind == "stripe":                                 # vertical wallpaper stripes on x+y (both wall orientations)
+        sep = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Object"], sep.inputs[0])
+        add = n.new("ShaderNodeMath"); l.new(sep.outputs["X"], add.inputs[0]); l.new(sep.outputs["Y"], add.inputs[1])
+        mul = n.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 6.0 * sc
+        l.new(add.outputs[0], mul.inputs[0])
+        sin = n.new("ShaderNodeMath"); sin.operation = "SINE"; l.new(mul.outputs[0], sin.inputs[0])
+        gt = n.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.2
+        l.new(sin.outputs[0], gt.inputs[0])
+        l.new(gt.outputs[0], mix.inputs["Factor"])
+        return mix.outputs["Result"]
     vor = n.new("ShaderNodeTexVoronoi")
     vor.feature = "DISTANCE_TO_EDGE"
     vor.inputs["Scale"].default_value = {"cobble": 2.2, "plank": 1.0, "shingle": 3.0, "tile": 1.6}.get(kind, 2.0) * sc
@@ -416,8 +426,8 @@ LIGHTS = {
     "night":  dict(sky_top="#0b1430", sky_hor="#24365e", sun="#9fb4ff", sun_str=0.7, sun_el=40, sun_az_rel=-30,
                    fill="#3b4c8f", fill_str=0.6, rim_str=0.8, fog="#1d2b4f", fog_start=15, fog_end=180, world_str=0.6,
                    tint="#9aa6e0"),
-    "interior": dict(sky_top="#d8c9b0", sky_hor="#f4e6cc", sun="#ffd9a8", sun_str=3.0, sun_el=35, sun_az_rel=-70,
-                     fill="#a9b6ff", fill_str=0.5, rim_str=0.6, fog="#f4e6cc", fog_start=60, fog_end=400, world_str=0.5,
+    "interior": dict(sky_top="#d8c9b0", sky_hor="#f4e6cc", sun="#ffcf8a", sun_str=3.2, sun_el=35, sun_az_rel=-70,
+                     fill="#6fa8e0", fill_str=1.0, rim_str=0.6, fog="#f4e6cc", fog_start=60, fog_end=400, world_str=0.5,
                      tint="#ffe9cf"),
     # refs v001: lantern-lit timber interiors, warm brown shadows, dark world; kits add warm point lights
     "lantern": dict(sky_top="#2a1a10", sky_hor="#4a2e1a", sun="#ffb96b", sun_str=1.8, sun_el=55, sun_az_rel=-60,

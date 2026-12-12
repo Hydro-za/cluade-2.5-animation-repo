@@ -25,7 +25,7 @@
   "shot": "ECU",
   "mark": "hero",
   "subject_h": 0.1,
-  "frame_h": 0.45,
+  "frame_h": 0.85,
   "height": 2.6,
   "side": 20,
   "move": "push_in",
@@ -33,6 +33,16 @@
   "reframe": false
  },
  "dof": {
-  "fstop": 1.2
+  "fstop": 1.4
+ },
+ "grade": {
+  "saturation": 1.2,
+  "gain": [
+   1.05,
+   1.0,
+   0.93
+  ],
+  "vignette": 0.34,
+  "bloom_strength": 0.3
  }
 }

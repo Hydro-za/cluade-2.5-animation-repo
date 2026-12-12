@@ -316,10 +316,11 @@ def town_street(seed=1, light="day", length=60.0, palette="storybook", props=Tru
     return {"marks": marks, "ground_z": 0.14, "kit": "town_street"}
 
 
-def interior(seed=1, light="interior", w=7.0, d=6.0, h=3.2):
+def interior(seed=1, light="interior", w=7.0, d=6.0, h=3.2, wall="#e3c9a0", wall2="#cfae80", furnish=True, **_):
+    """Room open to the front (camera side). wall/wall2: wallpaper stripe colours, picked per story location."""
     rng = C.seeded(seed)
     floor = M("CF_Floor", "#a8744a", var=0.1, pattern="plank:1.2", color2="#3d2a1e", grime=0.0)
-    wallp = M("CF_Wallpaper", "#e3c9a0", var=0.06, pattern="tile:4", color2="#cfae80", grime=0.5)
+    wallp = M("CF_Wallpaper", wall, var=0.06, pattern="stripe:1", color2=wall2, grime=0.5)
     trim = M("CF_Trim_int", "#f3ead6", var=0.04)
     C.box("floor", (w, d * 3, 0.1), (0, -d, -0.1), floor, ink=False)        # runs out past the open front: wide shots never see the void
     C.box("wall_back", (w, 0.2, h), (0, d / 2, 0), wallp)
@@ -336,14 +337,24 @@ def interior(seed=1, light="interior", w=7.0, d=6.0, h=3.2):
     ao.location = (1.6, d / 2 - 0.4, 1.8)
     ao.rotation_euler = (math.radians(-70), 0, 0)
     C.link(ao, "LIGHTS")
-    prop("bookshelf", (-2.4, d / 2 - 0.3, 0), rng=rng)
-    prop("table", (0.3, 0.4, 0), rng=rng)
-    prop("chair", (-0.6, 0.9, 0), rng=rng)
-    prop("rug", (0.3, 0.2, 0), rng=rng)
-    prop("frame", (-0.6, d / 2 - 0.13, 1.6), rng=rng)
+    if furnish:
+        prop("bookshelf", (-2.4, d / 2 - 0.3, 0), rng=rng)
+        prop("table", (0.3, 0.4, 0), rng=rng)
+        prop("chair", (-0.6, 0.9, 0), rng=rng)
+        prop("rug", (0.3, 0.2, 0), rng=rng)
+        prop("frame", (-0.6, d / 2 - 0.13, 1.6), rng=rng)
+    # wainscot + rail on the three walls (refs: rooms have a dark lower band, lines painted in)
+    wain = M("CF_Wainscot", "#6e4a33", var=0.12, pattern="plank:2", color2="#3d2a1e", grime=0.3)
+    C.box("wain_back", (w, 0.06, 1.0), (0, d / 2 - 0.12, 0), wain)
+    for sx in (-1, 1):
+        C.box("wain_side", (0.06, d, 1.0), (sx * (w / 2 - 0.12), 0, 0), wain)
+    C.box("rail_back", (w, 0.1, 0.06), (0, d / 2 - 0.14, 1.0), trim)
+    beam = M("CF_Beam", "#5a3c28", var=0.15, pattern="plank:3", color2="#2e1e14", grime=0.3)
+    for i in range(int(w / 1.3)):
+        C.box("ceiling_beam", (0.16, d, 0.18), (-w / 2 + 0.65 + i * 1.3, 0, h - 0.18), beam, ink=False)
     C.point_light("CF_Bounce", (0, -1.5, 2.6), "#ffd9a8", 120, 1.5)
     marks = {"center": (0.0, 0.0, 0.0), "by_table": (1.4, -0.2, 0.0), "by_shelf": (-2.0, 1.4, 0.0), "window": (1.6, 2.2, 0.0)}
-    return {"marks": marks, "ground_z": 0.0, "kit": "interior"}
+    return {"marks": marks, "ground_z": 0.0, "kit": "interior", "cam_x": (-w / 2 + 0.35, w / 2 - 0.35)}
 
 
 # ------------------------------------------------------------------------------------------------ railroad canyon
@@ -554,11 +565,42 @@ def mine_tunnel(seed=1, light="lantern", length=24.0, **_):
     return {"marks": marks, "ground_z": 0.0, "kit": "mine_tunnel"}
 
 
-def shop(seed=1, light="interior", **_):
-    """Shop / office interior with a counter, stocked shelves, signage, window light and floor litter."""
-    out = interior(seed=seed, light=light, w=8.0, d=6.5)
+def bunting(name, p0, p1, sag, rng, n=14, colors=("#e0463a", "#f2c14e", "#3d8fd1", "#5fb35a", "#f28ab2")):
+    """Flag string between two points (refs: bunting/garlands over shops and streets)."""
+    for i in range(n):
+        u = (i + 0.5) / n
+        x = p0[0] + (p1[0] - p0[0]) * u; y = p0[1] + (p1[1] - p0[1]) * u
+        z = p0[2] + (p1[2] - p0[2]) * u - sag * 4 * u * (1 - u)
+        C.prim("cone", name, (x, y, z - 0.09), (0.09, 0.012, 0.11), M("CF_Flag" + str(i % len(colors)), colors[i % len(colors)], var=0.05),
+               vertices=3, rot=(math.pi, 0, math.atan2(p1[1] - p0[1], p1[0] - p0[0])), ink=False)
+
+
+def pendant(x, y, h, color="#2f5d50"):
+    """Hanging lamp: cord, coloured shade, glowing bulb, warm point light (refs: practical light pools + bloom)."""
+    C.box("lamp_cord", (0.012, 0.012, 0.6), (x, y, h - 0.6), M("CF_Cord", "#2a2024"), ink=False)
+    C.prim("cone", "lamp_shade", (x, y, h - 0.72), (0.26, 0.26, 0.16), M("CF_Shade" + color, color, var=0.08), vertices=16)
+    C.prim("sphere", "lamp_bulb", (x, y, h - 0.86), (0.07, 0.07, 0.07), C.mat_emit("CF_Bulb", "#ffe2a8", 12.0), ink=False)
+    C.point_light("pendant_light", (x, y, h - 0.95), "#ffc07a", 90, 0.1)
+
+
+def shop(seed=1, light="interior", wall="#3f8f86", wall2="#4fa197", accent="#c8302e", **_):
+    """Shop / bakery / office: counter, stocked shelves, hanging lamps, bunting, signs, frames, plants, crates and
+    floor litter. wall/wall2/accent set the colours per story (default teal against warm wood, like the refs)."""
+    out = interior(seed=seed, light=light, w=8.0, d=6.5, wall=wall, wall2=wall2, furnish=False)
     rng = C.seeded(seed + 7)
-    for x in (-2.8, -1.1, 0.6):
+    for x in (-2.6, 0.6, 2.6):
+        pendant(x, 0.4, 3.2, accent if x == 0.6 else "#2f5d50")
+    bunting("bunting", (-3.9, 3.1, 2.9), (3.9, 3.1, 2.9), 0.25, rng)
+    bunting("bunting", (-3.9, -0.5, 3.0), (3.9, 1.5, 3.0), 0.35, rng)
+    for sx in (-1, 1):
+        for yy in (-1.6, 0.6):
+            prop("frame", (sx * 3.86, yy, 1.5 + rng.uniform(0, 0.3)), rot_z=math.pi / 2, rng=rng)
+        prop("flowerpot", (sx * 3.4, 2.7, 0), rng=rng)
+    C.box("hang_sign", (1.4, 0.05, 0.45), (0.8, 0.9, 2.35), M("CF_HangSign", accent, var=0.08), bevel=0.02)
+    C.box("hang_sign_txt", (1.0, 0.06, 0.08), (0.8, 0.88, 2.48), M("CF_SignTxt", "#f3ead6"), ink=False)
+    for sx in (-0.5, 0.5):
+        C.box("sign_chain", (0.01, 0.01, 0.45), (0.8 + sx * 1.1, 0.9, 2.58), M("CF_Cord", "#2a2024"), ink=False)
+    for x in (-2.8, -1.1, 3.2):
         prop("shelf_goods", (x, 3.0, 0), rng=rng)
     prop("counter", (0.8, 0.6, 0), rng=rng)
     for kind in ("bottle", "paper", "coin", "ticket"):
@@ -570,7 +612,7 @@ def shop(seed=1, light="interior", **_):
     for _ in range(4):
         prop(rng.choice(["crate", "barrel", "sack_pile"]), (rng.choice([-3.3, 3.3]), rng.uniform(-2, 2), 0.0), rng=rng)
     # counter top z 0.91 at (0.8, 0.6). behind_counter hides the body below the waist: use camera height 0.9+ there
-    out["marks"].update({"behind_counter": (0.8, 1.3, 0.0), "at_counter": (0.6, -0.3, 0.0), "door": (-3.0, -2.0, 0.0)})
+    out["marks"].update({"behind_counter": (0.8, 1.3, 0.0), "at_counter": (0.6, -0.3, 0.0), "door": (-1.8, -1.0, 0.0)})
     out["kit"] = "shop"
     return out
 

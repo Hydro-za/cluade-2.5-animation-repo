@@ -357,6 +357,11 @@ class Timeline:
             pe, pm = PRESETS[preset]
             eyes, mouth = eyes or pe, mouth or pm
         end = self.f1 if hold is None else f + hold
+        if f > self.f0:
+            for g in range(f, min(f + 6, self.f1) + 1):
+                i = self.idx(g)
+                self.lift[i] += self.ch.hh * 0.05 * math.sin(math.pi * (g - f) / 6)
+                self.squash[i] *= 1 + 0.04 * math.sin(math.pi * (g - f) / 6)
         if preset == "laughing":                         # shoulders shake with the laugh: 4 f up / 4 f down
             for g in range(f, min(end, self.f1) + 1):
                 i = self.idx(g)
