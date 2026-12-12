@@ -1,9 +1,9 @@
-"""Finish: one linear gain to the loudness target, a -1 dBFS peak limiter, the single delivery encode, then QA.
+"""Finish: one linear gain to the loudness target, a peak limiter (-1.5 dBFS sample peak, so true peak stays under -1), the single delivery encode, then QA.
 
   python tools/finish.py out/picture.mp4 work/mix.wav out/final.mp4 [--lufs -14] [--title "..."] [--storyboard SB.json]
 
 Loudness is measured on the mix (ffmpeg ebur128), the gain is computed once, and applied as volume=<dB> followed by
-alimiter (limit -1 dBFS; it only acts on peaks above that). Video: H.264 CRF 17, yuv420p, AAC 192k 48 kHz.
+alimiter (limit -1.5 dBFS sample peak; it only acts on peaks above that). Video: H.264 CRF 17, yuv420p, AAC 192k 48 kHz.
 """
 import argparse, json, re, subprocess, sys
 from pathlib import Path
@@ -33,7 +33,8 @@ def main():
     I0, tp0 = loudness(a.mix)
     gain = a.lufs - I0
     # apad: the audio track runs exactly as long as the picture (silence after the narration ends)
-    af = f"volume={gain:.2f}dB,alimiter=limit=0.891:level=false:attack=5:release=60,apad"
+    # limit -1.5 dBFS sample peak: AAC + true-peak metering adds up to ~0.5 dB on sharp voices, QA wants <= -1 true peak
+    af = f"volume={gain:.2f}dB,alimiter=limit=0.841:level=false:attack=5:release=60,apad"
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", a.picture]))
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.picture, "-i", a.mix, "-map", "0:v:0", "-map", "1:a:0",
            "-af", af, "-c:v", "libx264", "-crf", str(a.crf), "-preset", a.preset, "-pix_fmt", "yuv420p", "-movflags", "+faststart",

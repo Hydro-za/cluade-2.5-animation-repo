@@ -294,5 +294,7 @@ sb = {"title": "10 Real-Life Mysteries That Sound Completely Made Up", "fps": 30
       "captions": {"enabled": True, "max_words": 7, "size": 58}, "scenes": scenes}
 starts = [int(s["start"][1:]) for s in scenes if isinstance(s["start"], str)]
 assert starts == sorted(starts) and len(set(starts)) == len(starts), "scene starts must increase"
+if OUT.with_name("work").joinpath("voice_el.wav").exists():  # the user's voiceover (kept out of git) wins over the TTS
+    sb["voice"] = "work/voice_el.wav"
 OUT.write_text(json.dumps(sb, indent=1))
 print(len(scenes), "scenes ->", OUT)
