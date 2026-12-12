@@ -1,0 +1,5358 @@
+{
+ "title": "10 Real-Life Mysteries That Sound Completely Made Up",
+ "fps": 30,
+ "size": [
+  1920,
+  1080
+ ],
+ "tail": 1.2,
+ "words": "work/words.json",
+ "characters": "characters",
+ "locations": "locations.json",
+ "captions": {
+  "enabled": true,
+  "max_words": 7,
+  "size": 58
+ },
+ "scenes": [
+  {
+   "id": "s001",
+   "start": "w0",
+   "location": "map_world",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      520,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "text",
+     "text": "?",
+     "at": "w3",
+     "x": 560,
+     "y": 380,
+     "size": 160
+    },
+    {
+     "type": "text",
+     "text": "?",
+     "at": "w6",
+     "x": 1380,
+     "y": 420,
+     "size": 140
+    },
+    {
+     "type": "text",
+     "text": "?",
+     "at": "w9",
+     "x": 1000,
+     "y": 760,
+     "size": 120
+    }
+   ]
+  },
+  {
+   "id": "s002",
+   "start": "w11",
+   "location": "curon_lake",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      700,
+      520,
+      1.05
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      520,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "TRUE STORIES",
+     "at": "w18",
+     "x": 1350,
+     "y": 330,
+     "rot": -10,
+     "size": 90
+    }
+   ]
+  },
+  {
+   "id": "s003",
+   "start": "w20",
+   "location": "title_main",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      520,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   }
+  },
+  {
+   "id": "s004",
+   "start": "w30",
+   "location": "card_1",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE TOWN THAT DISAPPEARED UNDERWATER",
+     "at": "w32",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s005",
+   "start": "w37",
+   "location": "map_italy",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      470,
+      1.6
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "1950",
+     "at": "w38",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s006",
+   "start": "w40",
+   "location": "curon_village",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      700,
+      560,
+      1.05
+     ]
+    ],
+    [
+     "p1",
+     [
+      1150,
+      540,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "villager_it",
+     "x": 300,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w40",
+       "walk_to": 820,
+       "speed": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s007",
+   "start": "w46",
+   "location": "paper_curon",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      420,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 0.3
+  },
+  {
+   "id": "s008",
+   "start": "w55",
+   "location": "curon_village",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      1150,
+      620,
+      1.35
+     ]
+    ],
+    [
+     "p1",
+     [
+      1250,
+      560,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "villager_it",
+     "x": 840,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "CURON",
+     "at": "w59",
+     "x": 600,
+     "y": 150,
+     "size": 62,
+     "sub": "South Tyrol, Italy"
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s009",
+   "start": "w60",
+   "location": "curon_village",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      640,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      760,
+      640,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "scientist",
+     "x": 640,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w61",
+       "pose": "present"
+      },
+      {
+       "at": "w65",
+       "pose": "point"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "arrow",
+     "from": [
+      1240,
+      260
+     ],
+     "to": [
+      1460,
+      360
+     ],
+     "at": "w62"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      1760,
+      260
+     ],
+     "to": [
+      1560,
+      360
+     ],
+     "at": "w63"
+    },
+    {
+     "type": "label",
+     "text": "2 LAKES = 1 RESERVOIR",
+     "at": "w66",
+     "x": 1440,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s010",
+   "start": "w69",
+   "location": "curon_village",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      900,
+      620,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      600,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "villager_it",
+     "x": 1000,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": -1,
+     "expr": "sad",
+     "pose": "hold_r",
+     "track": [
+      {
+       "at": "w71",
+       "walk_to": 500,
+       "speed": 110
+      }
+     ],
+     "prop": "bag"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "DEMOLISHED",
+     "at": "w73",
+     "x": 1400,
+     "y": 300,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s011",
+   "start": "w76",
+   "location": "curon_lake",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      700,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "xfade",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s012",
+   "start": "w79",
+   "location": "curon_lake",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1180,
+      420,
+      1.7
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "14TH CENTURY",
+     "at": "w93",
+     "x": 700,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s013",
+   "start": "w95",
+   "location": "curon_lake",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      1180,
+      480,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      540,
+      1.05
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 2,
+   "repeat_ok": true
+  },
+  {
+   "id": "s014",
+   "start": "w108",
+   "location": "curon_ice",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1060,
+      540,
+      1.08
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "xfade",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s015",
+   "start": "w114",
+   "location": "curon_ice",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      640,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      600,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "villager_it",
+     "x": 420,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w114",
+       "walk_to": 960,
+       "speed": 120
+      }
+     ]
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s016",
+   "start": "w121",
+   "location": "card_2",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE MAN WHO SURVIVED TWO ATOMIC BOMBS",
+     "at": "w123",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s017",
+   "start": "w130",
+   "location": "japan_town",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      560,
+      1.05
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      560,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 400,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "hold_r",
+     "track": [
+      {
+       "at": "w130",
+       "walk_to": 1000,
+       "speed": 140
+      }
+     ],
+     "prop": "briefcase"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "AUGUST 1945",
+     "at": "w131",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s018",
+   "start": "w135",
+   "location": "japan_town",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.8
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.9
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 900,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "hold_r",
+     "track": [],
+     "prop": "briefcase"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "TSUTOMU YAMAGUCHI",
+     "at": "w137",
+     "x": 1380,
+     "y": 200,
+     "size": 56,
+     "sub": "engineer, 1916-2010"
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s019",
+   "start": "w140",
+   "location": "map_hiroshima",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      820,
+      520,
+      1.6
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0
+  },
+  {
+   "id": "s020",
+   "start": "w146",
+   "location": "japan_blast",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      500,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 600,
+     "y": 930,
+     "scale": 1.0,
+     "view": "back",
+     "facing": 1,
+     "expr": "surprised",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w150",
+       "pose": "shocked"
+      }
+     ]
+    }
+   ],
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   }
+  },
+  {
+   "id": "s021",
+   "start": "w152",
+   "location": "japan_blast",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      760,
+      640,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      760,
+      660,
+      1.6
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 700,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "shocked",
+     "track": [],
+     "look": [
+      3,
+      -1
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 3,
+     "at": "w155",
+     "suffix": " KM AWAY",
+     "prefix": "",
+     "x": 1340,
+     "y": 260,
+     "dur": 1.4,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s022",
+   "start": "w158",
+   "location": "japan_town",
+   "tod": "dusk",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "sad",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w163",
+       "expr": "neutral"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "SURVIVED",
+     "at": "w164",
+     "x": 1420,
+     "y": 330,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s023",
+   "start": "w165",
+   "location": "map_nagasaki",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      600,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "2 DAYS LATER",
+     "at": "w165",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    },
+    {
+     "type": "arrow",
+     "from": [
+      760,
+      560
+     ],
+     "to": [
+      1110,
+      620
+     ],
+     "at": "w168"
+    }
+   ]
+  },
+  {
+   "id": "s024",
+   "start": "w177",
+   "location": "japan_town",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      600,
+      560,
+      1.1
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      560,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 500,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w177",
+       "walk_to": 900,
+       "speed": 120
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "NAGASAKI",
+     "at": "w180",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s025",
+   "start": "w181",
+   "location": "office_jp",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      620,
+      1.35
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 700,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "talk",
+     "pose": "present",
+     "track": []
+    },
+    {
+     "char": "scientist",
+     "x": 1180,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "worried",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "9 AUGUST 1945",
+     "at": "w183",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s026",
+   "start": "w189",
+   "location": "japan_blast",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1300,
+      480,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "repeat_ok": true
+  },
+  {
+   "id": "s027",
+   "start": "w193",
+   "location": "japan_town",
+   "tod": "dusk",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      2.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "yamaguchi",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "surprised",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w196",
+       "expr": "neutral"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "SURVIVED TWICE",
+     "at": "w195",
+     "x": 1450,
+     "y": 300,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s028",
+   "start": "w199",
+   "location": "japan_town",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.12
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 93,
+     "at": "w204",
+     "suffix": " YEARS OLD",
+     "prefix": "",
+     "x": 960,
+     "y": 300,
+     "dur": 1.4,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s029",
+   "start": "w206",
+   "location": "paper_yamaguchi",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      440,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 0.3,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "OFFICIAL",
+     "at": "w208",
+     "x": 1300,
+     "y": 760,
+     "rot": -10,
+     "size": 90
+    }
+   ]
+  },
+  {
+   "id": "s030",
+   "start": "w216",
+   "location": "card_3",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE LAKE THAT EXPLODED",
+     "at": "w218",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s031",
+   "start": "w222",
+   "location": "map_cameroon",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "21 AUGUST 1986",
+     "at": "w226",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s032",
+   "start": "w231",
+   "location": "nyos_lake",
+   "tod": "dusk",
+   "camera": [
+    [
+     0,
+     [
+      700,
+      540,
+      1.05
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      540,
+      1.05
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "LAKE NYOS",
+     "at": "w231",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s033",
+   "start": "w235",
+   "location": "nyos_gas",
+   "tod": "dusk",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "text",
+     "text": "CO2",
+     "at": "w241",
+     "x": 960,
+     "y": 320,
+     "size": 110
+    }
+   ]
+  },
+  {
+   "id": "s034",
+   "start": "w243",
+   "location": "nyos_lake",
+   "tod": "dusk",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      880,
+      1.7
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "TRAPPED DEEP BELOW",
+     "at": "w249",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s035",
+   "start": "w253",
+   "location": "nyos_gas",
+   "tod": "night",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.0
+     ],
+     "out"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   }
+  },
+  {
+   "id": "s036",
+   "start": "w260",
+   "location": "office_research",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.25
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      620,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "scientist",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "talk",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w262",
+       "pose": "present"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "HEAVIER THAN AIR",
+     "at": "w263",
+     "x": 1300,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s037",
+   "start": "w266",
+   "location": "nyos_gas",
+   "tod": "night",
+   "camera": [
+    [
+     0,
+     [
+      600,
+      560,
+      1.1
+     ]
+    ],
+    [
+     "p1",
+     [
+      1300,
+      600,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "repeat_ok": true
+  },
+  {
+   "id": "s038",
+   "start": "w274",
+   "location": "nyos_village",
+   "tod": "night",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1150,
+      600,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0
+  },
+  {
+   "id": "s039",
+   "start": "w279",
+   "location": "nyos_village",
+   "tod": "night",
+   "camera": [
+    [
+     0,
+     [
+      1300,
+      640,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      1200,
+      620,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 2,
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   },
+   "repeat_ok": true
+  },
+  {
+   "id": "s040",
+   "start": "w292",
+   "location": "nyos_lake",
+   "tod": "night",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      560,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 1700,
+     "at": "w293",
+     "suffix": "",
+     "prefix": "AROUND ",
+     "x": 960,
+     "y": 320,
+     "dur": 1.4,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s041",
+   "start": "w299",
+   "location": "nyos_lake",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      700,
+      620,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      620,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "scientist",
+     "x": 600,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "talk",
+     "pose": "point",
+     "track": []
+    },
+    {
+     "char": "herder",
+     "x": 1000,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "PIPES INSTALLED, 2001",
+     "at": "w302",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "transition": {
+    "type": "xfade",
+    "dur": 0.5
+   },
+   "repeat_ok": true
+  },
+  {
+   "id": "s042",
+   "start": "w306",
+   "location": "nyos_lake",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      640,
+      620,
+      1.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      640,
+      640,
+      2.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "scientist",
+     "x": 600,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w307",
+       "pose": "point_up"
+      }
+     ]
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s043",
+   "start": "w318",
+   "location": "card_4",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE ISLAND FULL OF SNAKES",
+     "at": "w320",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s044",
+   "start": "w325",
+   "location": "map_brazil",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1060,
+      600,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0
+  },
+  {
+   "id": "s045",
+   "start": "w333",
+   "location": "snake_island",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      500,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "ILHA DA QUEIMADA GRANDE",
+     "at": "w338",
+     "x": 960,
+     "y": 150,
+     "size": 54
+    }
+   ]
+  },
+  {
+   "id": "s046",
+   "start": "w342",
+   "location": "snake_island",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      1100,
+      480,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      480,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "SNAKE ISLAND",
+     "at": "w347",
+     "x": 960,
+     "y": 760,
+     "rot": -6,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s047",
+   "start": "w349",
+   "location": "snake_jungle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      600,
+      760,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      1300,
+      760,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "GOLDEN LANCEHEAD",
+     "at": "w354",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s048",
+   "start": "w357",
+   "location": "snake_jungle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      900,
+      1.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      1060,
+      900,
+      2.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "DANGER",
+     "at": "w360",
+     "x": 960,
+     "y": 300,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s049",
+   "start": "w366",
+   "location": "snake_island",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "ONLY HERE",
+     "at": "w368",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s050",
+   "start": "w372",
+   "location": "snake_island",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      940,
+      560,
+      1.08
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "navy",
+     "x": 520,
+     "y": 1200,
+     "scale": 1.5,
+     "view": "front",
+     "facing": 1,
+     "expr": "angry",
+     "pose": "hips",
+     "track": [
+      {
+       "at": "w380",
+       "pose": "cross"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "NO LANDING",
+     "at": "w380",
+     "x": 1300,
+     "y": 300,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s051",
+   "start": "w385",
+   "location": "snake_jungle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      700,
+      1.15
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      680,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "navy",
+     "x": 500,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w386",
+       "walk_to": 900,
+       "speed": 120
+      }
+     ]
+    },
+    {
+     "char": "scientist",
+     "x": 250,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w387",
+       "walk_to": 650,
+       "speed": 120
+      }
+     ]
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s052",
+   "start": "w396",
+   "location": "card_5",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE MAN WHO BUILT A CASTLE FOR A LOST LOVE",
+     "at": "w398",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s053",
+   "start": "w408",
+   "location": "coral_castle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      700,
+      600,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      800,
+      620,
+      1.35
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 640,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w417",
+       "pose": "present"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "FLORIDA, 1923",
+     "at": "w409",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    },
+    {
+     "type": "label",
+     "text": "EDWARD LEEDSKALNIN",
+     "at": "w415",
+     "x": 1350,
+     "y": 320,
+     "size": 52,
+     "sub": "1887-1951"
+    }
+   ]
+  },
+  {
+   "id": "s054",
+   "start": "w417",
+   "location": "coral_castle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1150,
+      520,
+      1.15
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "repeat_ok": true
+  },
+  {
+   "id": "s055",
+   "start": "w425",
+   "location": "latvia",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.35
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      640,
+      1.45
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w433",
+       "expr": "sad"
+      }
+     ]
+    },
+    {
+     "char": "agnes",
+     "x": 1160,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w433",
+       "facing": 1,
+       "view": "side",
+       "expr": "sad"
+      },
+      {
+       "at": "w436",
+       "walk_to": 1600,
+       "speed": 140
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "BACK HOME IN LATVIA",
+     "at": "w426",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   }
+  },
+  {
+   "id": "s056",
+   "start": "w442",
+   "location": "latvia",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      1100,
+      620,
+      1.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      640,
+      2.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "agnes",
+     "x": 1100,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "text",
+     "text": "SWEET SIXTEEN",
+     "at": "w446",
+     "x": 960,
+     "y": 220,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s057",
+   "start": "w448",
+   "location": "latvia",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      760,
+      620,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 2,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "sad",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s058",
+   "start": "w451",
+   "location": "coral_castle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      600,
+      640,
+      1.35
+     ]
+    ],
+    [
+     "p1",
+     [
+      700,
+      620,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 700,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "hold",
+     "track": [
+      {
+       "at": "w457",
+       "pose": "lean_in"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "1923 - 1951",
+     "at": "w454",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    },
+    {
+     "type": "stamp",
+     "text": "SEVERAL TONS",
+     "at": "w464",
+     "x": 1400,
+     "y": 320,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s059",
+   "start": "w467",
+   "location": "coral_castle",
+   "tod": "night",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      560,
+      1.12
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 900,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w468",
+       "walk_to": 1150,
+       "speed": 90
+      }
+     ]
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s060",
+   "start": "w474",
+   "location": "coral_castle",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      600,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      600,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 600,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "hold",
+     "track": [
+      {
+       "at": "w476",
+       "walk_to": 1150,
+       "speed": 110
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "10 MILES",
+     "at": "w484",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s061",
+   "start": "w486",
+   "location": "paper_castle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      660,
+      760,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 0.3,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "PULLEYS + TRIPODS",
+     "at": "w492",
+     "x": 1300,
+     "y": 160,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s062",
+   "start": "w496",
+   "location": "coral_castle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      480,
+      600,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      560,
+      620,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 650,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "think",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 1000,
+     "at": "w502",
+     "suffix": "+ TONS",
+     "prefix": "",
+     "x": 1300,
+     "y": 300,
+     "dur": 1.4,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s063",
+   "start": "w509",
+   "location": "coral_castle",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      650,
+      620,
+      2.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      650,
+      640,
+      2.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "leedskalnin",
+     "x": 650,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "smug",
+     "pose": "think",
+     "track": []
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s064",
+   "start": "w513",
+   "location": "card_6",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE DAY IT RAINED MEAT",
+     "at": "w515",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s065",
+   "start": "w520",
+   "location": "kentucky_farm",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      560,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "KENTUCKY, MARCH 1876",
+     "at": "w525",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s066",
+   "start": "w528",
+   "location": "kentucky_farm",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      760,
+      640,
+      1.45
+     ]
+    ],
+    [
+     "p1",
+     [
+      800,
+      640,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "farm_woman",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "hold",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "OLYMPIA SPRINGS",
+     "at": "w537",
+     "x": 1300,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s067",
+   "start": "w540",
+   "location": "kentucky_meat",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      600,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      800,
+      560,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "farm_woman",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "surprised",
+     "pose": "shocked",
+     "track": [],
+     "look": [
+      0,
+      -3
+     ]
+    }
+   ],
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   }
+  },
+  {
+   "id": "s068",
+   "start": "w549",
+   "location": "kentucky_meat",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      0.9
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "ABOUT 100 YARDS",
+     "at": "w553",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s069",
+   "start": "w559",
+   "location": "kentucky_meat",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      640,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      640,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "farmer",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "hold",
+     "track": []
+    },
+    {
+     "char": "farmer2",
+     "x": 1160,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "worried",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w565",
+       "expr": "surprised"
+      }
+     ]
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s070",
+   "start": "w567",
+   "location": "kentucky_meat",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      1160,
+      620,
+      1.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      1160,
+      640,
+      2.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "farmer2",
+     "x": 1160,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "think",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "text",
+     "text": "MUTTON?",
+     "at": "w571",
+     "x": 700,
+     "y": 300,
+     "size": 80
+    },
+    {
+     "type": "text",
+     "text": "VENISON?",
+     "at": "w573",
+     "x": 1600,
+     "y": 300,
+     "size": 80
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s071",
+   "start": "w574",
+   "location": "office_doctor",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.25
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      620,
+      1.35
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "doctor",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "read",
+     "track": [
+      {
+       "at": "w583",
+       "pose": "point_up"
+      },
+      {
+       "at": "w583",
+       "prop": null
+      }
+     ],
+     "prop": "newspaper"
+    }
+   ]
+  },
+  {
+   "id": "s072",
+   "start": "w584",
+   "location": "kentucky_vultures",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      700,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      380,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0
+  },
+  {
+   "id": "s073",
+   "start": "w594",
+   "location": "paper_meat",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      420,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 0.3
+  },
+  {
+   "id": "s074",
+   "start": "w602",
+   "location": "card_7",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE SHIP FOUND WITH NOBODY ON BOARD",
+     "at": "w604",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s075",
+   "start": "w611",
+   "location": "gratia_deck",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      600,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "captain",
+     "x": 800,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": []
+    },
+    {
+     "char": "sailor",
+     "x": 1150,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "surprised",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w623",
+       "pose": "point"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "DECEMBER 1872",
+     "at": "w612",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s076",
+   "start": "w623",
+   "location": "celeste_sea",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      480,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "ATLANTIC OCEAN",
+     "at": "w629",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s077",
+   "start": "w631",
+   "location": "celeste_sea",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      1100,
+      440,
+      1.6
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      420,
+      1.75
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "MARY CELESTE",
+     "at": "w634",
+     "x": 960,
+     "y": 900,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s078",
+   "start": "w636",
+   "location": "map_atlantic",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      760,
+      500,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "arrow",
+     "from": [
+      720,
+      470
+     ],
+     "to": [
+      1500,
+      560
+     ],
+     "at": "w640"
+    }
+   ]
+  },
+  {
+   "id": "s079",
+   "start": "w644",
+   "location": "celeste_sea",
+   "tod": "dusk",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      520,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 10,
+     "at": "w645",
+     "suffix": " ON BOARD",
+     "prefix": "",
+     "x": 960,
+     "y": 200,
+     "dur": 1.4,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s080",
+   "start": "w657",
+   "location": "celeste_deck",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      400,
+      700,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      680,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "captain",
+     "x": 1100,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "worried",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w662",
+       "look": [
+        -3,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "CARGO: UNTOUCHED",
+     "at": "w658",
+     "x": 1100,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s081",
+   "start": "w669",
+   "location": "celeste_deck",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 2,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "VANISHED",
+     "at": "w673",
+     "x": 960,
+     "y": 330,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s082",
+   "start": "w675",
+   "location": "celeste_deck",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      1200,
+      620,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      1200,
+      620,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "sailor",
+     "x": 1100,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "point",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "LIFEBOAT: MISSING",
+     "at": "w681",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s083",
+   "start": "w684",
+   "location": "paper_celeste",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      440,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 0.3,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "UNSOLVED",
+     "at": "w690",
+     "x": 1300,
+     "y": 760,
+     "rot": -10,
+     "size": 90
+    }
+   ]
+  },
+  {
+   "id": "s084",
+   "start": "w695",
+   "location": "card_8",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE MAN WHO LIVED IN AN AIRPORT",
+     "at": "w697",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s085",
+   "start": "w704",
+   "location": "map_paris",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      480,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "1988",
+     "at": "w705",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s086",
+   "start": "w707",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      600,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      600,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "nasseri",
+     "x": 400,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "hold_r",
+     "track": [
+      {
+       "at": "w707",
+       "walk_to": 1000,
+       "speed": 130
+      }
+     ],
+     "prop": "briefcase"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "MEHRAN KARIMI NASSERI",
+     "at": "w711",
+     "x": 960,
+     "y": 140,
+     "size": 54,
+     "sub": "refugee, c.1945-2022"
+    }
+   ]
+  },
+  {
+   "id": "s087",
+   "start": "w716",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1300,
+      540,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "CHARLES DE GAULLE AIRPORT",
+     "at": "w716",
+     "x": 960,
+     "y": 820,
+     "size": 54
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s088",
+   "start": "w722",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      2.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "nasseri",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "read",
+     "track": [],
+     "prop": "letter"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "NO PAPERS",
+     "at": "w726",
+     "x": 1450,
+     "y": 330,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s089",
+   "start": "w733",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "nasseri",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w734",
+       "pose": "shrug"
+      }
+     ]
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s090",
+   "start": "w736",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      700,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      700,
+      1.6
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "nasseri",
+     "x": 900,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "sleep",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "TERMINAL 1",
+     "at": "w743",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s091",
+   "start": "w745",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      1100,
+      640,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      640,
+      1.6
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "nasseri",
+     "x": 1050,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "read",
+     "track": [
+      {
+       "at": "w756",
+       "pose": "hold",
+       "prop": "pen"
+      }
+     ],
+     "prop": "newspaper"
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s092",
+   "start": "w760",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      700,
+      540,
+      1.05
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "nasseri",
+     "x": 900,
+     "y": 930,
+     "scale": 0.8,
+     "view": "front",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 18,
+     "at": "w764",
+     "suffix": " YEARS",
+     "prefix": "",
+     "x": 960,
+     "y": 300,
+     "dur": 1.4,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s093",
+   "start": "w766",
+   "location": "paper_terminal",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      420,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 0.3
+  },
+  {
+   "id": "s094",
+   "start": "w775",
+   "location": "card_9",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE SCHOOLS WHERE NOBODY COULD STOP LAUGHING",
+     "at": "w777",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s095",
+   "start": "w784",
+   "location": "map_tanganyika",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      600,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "JANUARY 1962",
+     "at": "w785",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ]
+  },
+  {
+   "id": "s096",
+   "start": "w788",
+   "location": "school_out",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1250,
+      560,
+      1.15
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "GIRLS' BOARDING SCHOOL",
+     "at": "w790",
+     "x": 960,
+     "y": 150,
+     "size": 56
+    }
+   ]
+  },
+  {
+   "id": "s097",
+   "start": "w799",
+   "location": "classroom",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "girl1",
+     "x": 640,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w801",
+       "expr": "happy"
+      },
+      {
+       "at": "w802",
+       "pose": "arms_up"
+      }
+     ]
+    },
+    {
+     "char": "girl2",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w802",
+       "expr": "happy"
+      },
+      {
+       "at": "w803",
+       "pose": "shrug"
+      }
+     ]
+    },
+    {
+     "char": "girl3",
+     "x": 1280,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "surprised",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w803",
+       "expr": "happy"
+      },
+      {
+       "at": "w804",
+       "pose": "arms_up"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "text",
+     "text": "HA HA HA!",
+     "at": "w802",
+     "x": 1640,
+     "y": 430,
+     "size": 70
+    }
+   ]
+  },
+  {
+   "id": "s098",
+   "start": "w806",
+   "location": "school_out",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      900,
+      620,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      620,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "girl1",
+     "x": 500,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w806",
+       "walk_to": 1000,
+       "speed": 160
+      }
+     ]
+    },
+    {
+     "char": "girl3",
+     "x": 700,
+     "y": 930,
+     "scale": 1.0,
+     "view": "side",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w807",
+       "walk_to": 1250,
+       "speed": 170
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "MORE THAN HALF",
+     "at": "w809",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s099",
+   "start": "w815",
+   "location": "classroom",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.6
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "girl2",
+     "x": 760,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "arms_up",
+     "track": [
+      {
+       "at": "w823",
+       "expr": "sad",
+       "pose": "stand"
+      }
+     ]
+    },
+    {
+     "char": "girl3",
+     "x": 1160,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w825",
+       "expr": "sleep",
+       "pose": "shocked"
+      }
+     ]
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s100",
+   "start": "w826",
+   "location": "school_out",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      1250,
+      560,
+      1.3
+     ]
+    ],
+    [
+     "p1",
+     [
+      1250,
+      560,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "CLOSED",
+     "at": "w829",
+     "x": 1250,
+     "y": 360,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s101",
+   "start": "w831",
+   "location": "map_tanganyika",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      1000,
+      600,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "arrow",
+     "from": [
+      1000,
+      560
+     ],
+     "to": [
+      760,
+      420
+     ],
+     "at": "w834"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      1000,
+      560
+     ],
+     "to": [
+      1250,
+      420
+     ],
+     "at": "w836"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      1000,
+      560
+     ],
+     "to": [
+      1260,
+      720
+     ],
+     "at": "w838"
+    },
+    {
+     "type": "label",
+     "text": "HUNDREDS AFFECTED",
+     "at": "w840",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s102",
+   "start": "w847",
+   "location": "office_research",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.35
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "scientist",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "neutral",
+     "pose": "read",
+     "track": [],
+     "prop": "letter"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "MASS PSYCHOGENIC ILLNESS",
+     "at": "w852",
+     "x": 960,
+     "y": 150,
+     "size": 54
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s103",
+   "start": "w855",
+   "location": "classroom",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      600,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "girl1",
+     "x": 640,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "stand",
+     "track": []
+    },
+    {
+     "char": "girl2",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "stand",
+     "track": []
+    },
+    {
+     "char": "girl3",
+     "x": 1280,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": -1,
+     "expr": "worried",
+     "pose": "stand",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "arrow",
+     "from": [
+      700,
+      400
+     ],
+     "to": [
+      900,
+      400
+     ],
+     "at": "w857"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      1020,
+      400
+     ],
+     "to": [
+      1220,
+      400
+     ],
+     "at": "w859"
+    },
+    {
+     "type": "label",
+     "text": "STRESS",
+     "at": "w856",
+     "x": 960,
+     "y": 180,
+     "size": 62
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s104",
+   "start": "w868",
+   "location": "card_10",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      530,
+      1.16
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "label",
+     "text": "THE WOMAN WHO FELL FROM THE SKY",
+     "at": "w870",
+     "x": 960,
+     "y": 860,
+     "size": 58
+    }
+   ],
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s105",
+   "start": "w879",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.4
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.5
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "vesna",
+     "x": 800,
+     "y": 930,
+     "scale": 1.0,
+     "view": "3q",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w886",
+       "pose": "wave"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "label",
+     "text": "JANUARY 1972",
+     "at": "w880",
+     "x": 960,
+     "y": 150,
+     "size": 62
+    },
+    {
+     "type": "label",
+     "text": "VESNA VULOVIC",
+     "at": "w888",
+     "x": 1400,
+     "y": 330,
+     "size": 54,
+     "sub": "flight attendant, 1950-2016"
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s106",
+   "start": "w890",
+   "location": "sky_plane",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.15
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0
+  },
+  {
+   "id": "s107",
+   "start": "w895",
+   "location": "map_czech",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      1000,
+      470,
+      1.4
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0
+  },
+  {
+   "id": "s108",
+   "start": "w897",
+   "location": "sky_plane",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.3
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "repeat_ok": true
+  },
+  {
+   "id": "s109",
+   "start": "w901",
+   "location": "sky_broken",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.1
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "flash",
+    "dur": 0.3
+   }
+  },
+  {
+   "id": "s110",
+   "start": "w907",
+   "location": "sky_fall",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.05
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 2,
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "s111",
+   "start": "w913",
+   "location": "sky_fall",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      1900,
+      1.0
+     ],
+     "inout"
+    ]
+   ],
+   "drift": 1.0,
+   "repeat_ok": true
+  },
+  {
+   "id": "s112",
+   "start": "w923",
+   "location": "snow_forest",
+   "tod": "night",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      540,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      600,
+      1.15
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 2
+  },
+  {
+   "id": "s113",
+   "start": "w933",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      800,
+      600,
+      1.9
+     ]
+    ],
+    [
+     "p1",
+     [
+      800,
+      620,
+      2.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "vesna",
+     "x": 800,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "stand",
+     "track": [
+      {
+       "at": "w934",
+       "pose": "wave"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "SURVIVED",
+     "at": "w934",
+     "x": 1400,
+     "y": 330,
+     "rot": -10,
+     "size": 90
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s114",
+   "start": "w936",
+   "location": "sky_fall",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      900,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      1300,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "counter",
+     "from": 0,
+     "to": 10000,
+     "at": "w941",
+     "suffix": "+ METRES",
+     "prefix": "",
+     "x": 960,
+     "y": 300,
+     "dur": 1.4,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s115",
+   "start": "w946",
+   "location": "paper_vesna",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      500,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      420,
+      1.25
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 0.3,
+   "overlays": [
+    {
+     "type": "stamp",
+     "text": "RECORD",
+     "at": "w948",
+     "x": 1300,
+     "y": 760,
+     "rot": -10,
+     "size": 90
+    }
+   ]
+  },
+  {
+   "id": "s116",
+   "start": "w953",
+   "location": "office_research",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      620,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      620,
+      1.6
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "scientist",
+     "x": 960,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "worried",
+     "pose": "think",
+     "track": []
+    }
+   ],
+   "overlays": [
+    {
+     "type": "text",
+     "text": "10,000 M?",
+     "at": "w955",
+     "x": 1400,
+     "y": 260,
+     "size": 80
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s117",
+   "start": "w958",
+   "location": "airport",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.2
+     ]
+    ],
+    [
+     "p1",
+     [
+      900,
+      600,
+      1.35
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "actors": [
+    {
+     "char": "vesna",
+     "x": 900,
+     "y": 930,
+     "scale": 1.0,
+     "view": "front",
+     "facing": 1,
+     "expr": "happy",
+     "pose": "hips",
+     "track": []
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s118",
+   "start": "w969",
+   "location": "nyos_gas",
+   "tod": "dusk",
+   "camera": [
+    [
+     0,
+     [
+      700,
+      560,
+      1.1
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      560,
+      1.1
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "xfade",
+    "dur": 0.5
+   },
+   "repeat_ok": true
+  },
+  {
+   "id": "s119",
+   "start": "w975",
+   "location": "curon_lake",
+   "tod": "golden",
+   "camera": [
+    [
+     0,
+     [
+      1180,
+      460,
+      1.5
+     ]
+    ],
+    [
+     "p1",
+     [
+      1100,
+      520,
+      1.2
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "repeat_ok": true
+  },
+  {
+   "id": "s120",
+   "start": "w980",
+   "location": "map_world",
+   "tod": "day",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      520,
+      1.25
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      540,
+      1.0
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "overlays": [
+    {
+     "type": "text",
+     "text": "?",
+     "at": "w982",
+     "x": 560,
+     "y": 380,
+     "size": 160
+    },
+    {
+     "type": "text",
+     "text": "?",
+     "at": "w984",
+     "x": 1380,
+     "y": 420,
+     "size": 140
+    },
+    {
+     "type": "text",
+     "text": "?",
+     "at": "w986",
+     "x": 1000,
+     "y": 760,
+     "size": 120
+    }
+   ],
+   "repeat_ok": true
+  },
+  {
+   "id": "s121",
+   "start": "w990",
+   "location": "title_end",
+   "tod": "interior",
+   "camera": [
+    [
+     0,
+     [
+      960,
+      560,
+      1.0
+     ]
+    ],
+    [
+     "p1",
+     [
+      960,
+      520,
+      1.22
+     ],
+     "smoother"
+    ]
+   ],
+   "drift": 1.0,
+   "transition": {
+    "type": "dip",
+    "dur": 0.5
+   }
+  }
+ ]
+}

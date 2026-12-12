@@ -905,7 +905,7 @@ def kit_lake(sc, rng, prm, tod):
     if prm.get("gas", False):
         def gas(cv, t):  # pale CO2 cloud spilling out and rolling right, hugging the ground
             for k in range(14):
-                x = -400 + k * 170 + 120 * t
+                x = (k * 210 + 90 * t) % 2940 - 500  # frames get absolute time, so wrap to stay on screen
                 y = GY - 120 + 30 * math.sin(k * 1.7 + t)
                 r_ = 150 + 40 * math.sin(k * 2.3)
                 cv.drawPath(D.ellipse(x, y, r_ * 1.4, r_ * 0.6), D.fill("#e8eef0", 150))
@@ -1177,19 +1177,19 @@ def kit_sky(sc, rng, prm, tod):
 
     def ground(cv):
         r = np.random.default_rng(seed + 9)
-        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, 1700, WORLD_X1 + 800, 4000), D.fill("#8cbf6a"))
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, 1250, WORLD_X1 + 800, 4000), D.fill("#8cbf6a"))
         for i in range(60):
-            x, y = r.uniform(WORLD_X0 - 800, WORLD_X1 + 800), r.uniform(1720, 3600)
+            x, y = r.uniform(WORLD_X0 - 800, WORLD_X1 + 800), r.uniform(1270, 3600)
             cv.drawRect(skia.Rect.MakeXYWH(x, y, r.uniform(120, 300), r.uniform(60, 160)),
                         D.fill(["#a8c97a", "#d8c47a", "#7fae5a", "#c9a46a"][int(r.integers(4))]))
-        D.line(cv, [(WORLD_X0 - 800, 1700), (WORLD_X1 + 800, 1700)], 4)
+        D.line(cv, [(WORLD_X0 - 800, 1250), (WORLD_X1 + 800, 1250)], 4)
     sc.add(0.5, ground)
     plane = prm.get("plane", "whole")
     if plane != "none":
         def jet(cv, t):
             x, y = prm.get("plane_x", 960), 520 + 8 * math.sin(t * 1.3)
             if plane == "broken":
-                cv.save(); cv.translate(x - 120 - 30 * t, y + 40 * t); cv.rotate(-8 - 6 * t)
+                cv.save(); cv.translate(x - 160, y + 30); cv.rotate(-10 + 3 * math.sin(t * 1.7))  # absolute t: wobble, not drift
             else:
                 cv.save(); cv.translate(x, y)
             D.shape(cv, D.rrect(-320, -40, 520 if plane == "broken" else 640, 80, 40), "#f7f3ea", 5)
@@ -1201,7 +1201,7 @@ def kit_sky(sc, rng, prm, tod):
             if plane == "whole":
                 D.shape(cv, D.poly([(x + 260, y - 30), (x + 320, y - 170), (x + 360, y - 170), (x + 330, y - 30)]), "#2f4f8a", 4)
             else:  # the tail section tumbling away on its own
-                cv.save(); cv.translate(x + 330 + 60 * t, y + 60 + 90 * t); cv.rotate(20 + 25 * t)
+                cv.save(); cv.translate(x + 420, y + 140); cv.rotate(28 + 6 * math.sin(t * 2.3))
                 D.shape(cv, D.rrect(-60, -40, 160, 80, 30), "#f7f3ea", 5)
                 D.shape(cv, D.poly([(40, -30), (90, -160), (130, -160), (110, -30)]), "#2f4f8a", 4)
                 cv.restore()

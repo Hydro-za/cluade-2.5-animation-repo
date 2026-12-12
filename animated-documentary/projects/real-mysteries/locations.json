@@ -674,5 +674,16 @@
   "tods": [
    "day"
   ]
+ },
+ "gratia_deck": {
+  "kit": "sailing",
+  "seed": 93,
+  "params": {
+   "mode": "deck",
+   "mast_x": 400
+  },
+  "tods": [
+   "day"
+  ]
  }
 }
