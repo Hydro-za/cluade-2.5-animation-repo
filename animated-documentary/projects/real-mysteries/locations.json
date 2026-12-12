@@ -1,0 +1,678 @@
+{
+ "title_main": {
+  "kit": "title_wall",
+  "seed": 3,
+  "params": {
+   "text": "10 REAL MYSTERIES"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_1": {
+  "kit": "title_wall",
+  "seed": 4,
+  "params": {
+   "text": "NUMBER 1"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_2": {
+  "kit": "title_wall",
+  "seed": 5,
+  "params": {
+   "text": "NUMBER 2"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_3": {
+  "kit": "title_wall",
+  "seed": 6,
+  "params": {
+   "text": "NUMBER 3"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_4": {
+  "kit": "title_wall",
+  "seed": 7,
+  "params": {
+   "text": "NUMBER 4"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_5": {
+  "kit": "title_wall",
+  "seed": 8,
+  "params": {
+   "text": "NUMBER 5"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_6": {
+  "kit": "title_wall",
+  "seed": 9,
+  "params": {
+   "text": "NUMBER 6"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_7": {
+  "kit": "title_wall",
+  "seed": 10,
+  "params": {
+   "text": "NUMBER 7"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_8": {
+  "kit": "title_wall",
+  "seed": 11,
+  "params": {
+   "text": "NUMBER 8"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_9": {
+  "kit": "title_wall",
+  "seed": 12,
+  "params": {
+   "text": "NUMBER 9"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "card_10": {
+  "kit": "title_wall",
+  "seed": 13,
+  "params": {
+   "text": "NUMBER 10"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "title_end": {
+  "kit": "title_wall",
+  "seed": 21,
+  "params": {
+   "text": "THE END?"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "map_world": {
+  "kit": "paper_map",
+  "seed": 2,
+  "params": {
+   "pin": [
+    960,
+    520
+   ],
+   "label": "EARTH"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "curon_village": {
+  "kit": "lake",
+  "seed": 31,
+  "params": {
+   "hills": "alpine",
+   "mode": "village",
+   "tower": true,
+   "tower_x": 1180
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "curon_lake": {
+  "kit": "lake",
+  "seed": 31,
+  "params": {
+   "hills": "alpine",
+   "mode": "lake",
+   "tower": true,
+   "tower_x": 1180
+  },
+  "tods": [
+   "day",
+   "golden"
+  ]
+ },
+ "curon_ice": {
+  "kit": "lake",
+  "seed": 31,
+  "params": {
+   "hills": "alpine",
+   "mode": "ice",
+   "tower": true,
+   "tower_x": 1180
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "map_italy": {
+  "kit": "paper_map",
+  "seed": 3,
+  "params": {
+   "pin": [
+    1000,
+    470
+   ],
+   "label": "CURON, ITALY"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "paper_curon": {
+  "kit": "paper",
+  "seed": 4,
+  "params": {
+   "masthead": "ALPINE TIMES",
+   "date": "JULY 1950",
+   "headline": [
+    "VILLAGE VANISHES",
+    "UNDER NEW LAKE"
+   ],
+   "picture": "tower"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "japan_town": {
+  "kit": "japan_town",
+  "seed": 41,
+  "params": {},
+  "tods": [
+   "day",
+   "dusk"
+  ]
+ },
+ "japan_blast": {
+  "kit": "japan_town",
+  "seed": 41,
+  "params": {
+   "blast": true,
+   "blast_x": 1500
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "map_hiroshima": {
+  "kit": "paper_map",
+  "seed": 5,
+  "params": {
+   "pin": [
+    820,
+    560
+   ],
+   "label": "HIROSHIMA"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "map_nagasaki": {
+  "kit": "paper_map",
+  "seed": 5,
+  "params": {
+   "pin": [
+    1150,
+    640
+   ],
+   "label": "NAGASAKI"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "office_jp": {
+  "kit": "office",
+  "seed": 42,
+  "params": {
+   "wall": "#d9c9a0"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "paper_yamaguchi": {
+  "kit": "paper",
+  "seed": 6,
+  "params": {
+   "masthead": "WORLD NEWS",
+   "date": "JANUARY 2010",
+   "headline": [
+    "SURVIVOR OF",
+    "BOTH BOMBS"
+   ],
+   "picture": "none"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "nyos_lake": {
+  "kit": "lake",
+  "seed": 51,
+  "params": {
+   "hills": "tropical",
+   "mode": "lake"
+  },
+  "tods": [
+   "day",
+   "dusk",
+   "night"
+  ]
+ },
+ "nyos_gas": {
+  "kit": "lake",
+  "seed": 51,
+  "params": {
+   "hills": "tropical",
+   "mode": "lake",
+   "gas": true
+  },
+  "tods": [
+   "dusk",
+   "night"
+  ]
+ },
+ "nyos_village": {
+  "kit": "countryside",
+  "seed": 52,
+  "params": {
+   "building": "farm",
+   "trees": "acacia"
+  },
+  "tods": [
+   "night",
+   "day"
+  ]
+ },
+ "map_cameroon": {
+  "kit": "paper_map",
+  "seed": 7,
+  "params": {
+   "pin": [
+    960,
+    600
+   ],
+   "label": "LAKE NYOS, CAMEROON"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "snake_island": {
+  "kit": "island",
+  "seed": 61,
+  "params": {
+   "mode": "far"
+  },
+  "tods": [
+   "day",
+   "golden"
+  ]
+ },
+ "snake_jungle": {
+  "kit": "island",
+  "seed": 61,
+  "params": {
+   "mode": "jungle",
+   "snakes": 10
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "map_brazil": {
+  "kit": "paper_map",
+  "seed": 8,
+  "params": {
+   "pin": [
+    1060,
+    640
+   ],
+   "label": "SAO PAULO, BRAZIL"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "coral_castle": {
+  "kit": "countryside",
+  "seed": 71,
+  "params": {
+   "building": "castle",
+   "trees": "palm",
+   "tripod": true,
+   "tripod_x": 420
+  },
+  "tods": [
+   "day",
+   "night",
+   "golden"
+  ]
+ },
+ "latvia": {
+  "kit": "countryside",
+  "seed": 72,
+  "params": {
+   "building": "farm",
+   "trees": "oak"
+  },
+  "tods": [
+   "golden"
+  ]
+ },
+ "paper_castle": {
+  "kit": "paper",
+  "seed": 9,
+  "params": {
+   "masthead": "FLORIDA NEWS",
+   "date": "1940",
+   "headline": [
+    "ONE MAN BUILT",
+    "A CASTLE"
+   ],
+   "picture": "castle"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "kentucky_farm": {
+  "kit": "countryside",
+  "seed": 81,
+  "params": {
+   "building": "farm",
+   "trees": "oak"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "kentucky_meat": {
+  "kit": "countryside",
+  "seed": 81,
+  "params": {
+   "building": "farm",
+   "trees": "oak",
+   "meat": true
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "kentucky_vultures": {
+  "kit": "countryside",
+  "seed": 81,
+  "params": {
+   "building": "farm",
+   "trees": "oak",
+   "vultures": true,
+   "meat": true
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "paper_meat": {
+  "kit": "paper",
+  "seed": 10,
+  "params": {
+   "masthead": "KENTUCKY GAZETTE",
+   "date": "MARCH 1876",
+   "headline": [
+    "IT RAINED",
+    "MEAT!"
+   ],
+   "picture": "none"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "office_doctor": {
+  "kit": "office",
+  "seed": 82,
+  "params": {
+   "wall": "#c9b48a"
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "celeste_sea": {
+  "kit": "sailing",
+  "seed": 91,
+  "params": {
+   "mode": "far",
+   "ship_x": 1100
+  },
+  "tods": [
+   "day",
+   "dusk"
+  ]
+ },
+ "celeste_deck": {
+  "kit": "sailing",
+  "seed": 92,
+  "params": {
+   "mode": "deck"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "paper_celeste": {
+  "kit": "paper",
+  "seed": 11,
+  "params": {
+   "masthead": "THE MARITIME POST",
+   "date": "DECEMBER 1872",
+   "headline": [
+    "SHIP FOUND",
+    "WITH NO CREW"
+   ],
+   "picture": "ship"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "map_atlantic": {
+  "kit": "paper_map",
+  "seed": 12,
+  "params": {
+   "pin": [
+    700,
+    470
+   ],
+   "label": "NEW YORK"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "airport": {
+  "kit": "airport",
+  "seed": 101,
+  "params": {
+   "red_x": 960
+  },
+  "tods": [
+   "interior"
+  ]
+ },
+ "map_paris": {
+  "kit": "paper_map",
+  "seed": 13,
+  "params": {
+   "pin": [
+    960,
+    480
+   ],
+   "label": "PARIS"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "paper_terminal": {
+  "kit": "paper",
+  "seed": 14,
+  "params": {
+   "masthead": "CINEMA WEEKLY",
+   "date": "2004",
+   "headline": [
+    "NOW SHOWING:",
+    "THE TERMINAL"
+   ],
+   "picture": "plane"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "classroom": {
+  "kit": "classroom",
+  "seed": 111,
+  "params": {
+   "board": "ENGLISH"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "school_out": {
+  "kit": "countryside",
+  "seed": 112,
+  "params": {
+   "building": "school",
+   "trees": "acacia"
+  },
+  "tods": [
+   "day",
+   "golden"
+  ]
+ },
+ "map_tanganyika": {
+  "kit": "paper_map",
+  "seed": 15,
+  "params": {
+   "pin": [
+    1000,
+    600
+   ],
+   "label": "TANGANYIKA"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "office_research": {
+  "kit": "office",
+  "seed": 113,
+  "params": {
+   "wall": "#cfc3a0"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "sky_plane": {
+  "kit": "sky",
+  "seed": 121,
+  "params": {
+   "plane": "whole"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "sky_broken": {
+  "kit": "sky",
+  "seed": 121,
+  "params": {
+   "plane": "broken"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "sky_fall": {
+  "kit": "sky",
+  "seed": 122,
+  "params": {
+   "plane": "none"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "snow_forest": {
+  "kit": "night_forest",
+  "seed": 123,
+  "params": {},
+  "tods": [
+   "night"
+  ]
+ },
+ "paper_vesna": {
+  "kit": "paper",
+  "seed": 16,
+  "params": {
+   "masthead": "WORLD RECORDS",
+   "date": "1985",
+   "headline": [
+    "HIGHEST FALL",
+    "SURVIVED"
+   ],
+   "picture": "plane"
+  },
+  "tods": [
+   "day"
+  ]
+ },
+ "map_czech": {
+  "kit": "paper_map",
+  "seed": 17,
+  "params": {
+   "pin": [
+    1000,
+    470
+   ],
+   "label": "CZECHOSLOVAKIA"
+  },
+  "tods": [
+   "day"
+  ]
+ }
+}

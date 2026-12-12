@@ -1,0 +1,20 @@
+{
+ "id": "girl1",
+ "name": "Schoolgirl 1",
+ "skin": "brown",
+ "height": 0.78,
+ "build": 0.85,
+ "eyes": {
+  "size": 1.12
+ },
+ "hair": {
+  "style": "short",
+  "color": "#1c1a22"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#5f9ad0",
+  "pants": "#2f4f8a",
+  "shoes": "#2a2228"
+ }
+}

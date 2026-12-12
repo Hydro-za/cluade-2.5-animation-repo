@@ -1,0 +1,23 @@
+{
+ "id": "leedskalnin",
+ "name": "Edward Leedskalnin",
+ "skin": "fair",
+ "height": 0.86,
+ "build": 0.82,
+ "hair": {
+  "style": "short",
+  "color": "#8a6a4a"
+ },
+ "hat": {
+  "type": "cap",
+  "color": "#5a4a3a"
+ },
+ "outfit": {
+  "type": "coat",
+  "top": "#8a6a4a",
+  "pants": "#5a4a3a",
+  "shoes": "#3d2a22",
+  "shirt": "#e8dcc0",
+  "tie": null
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "id": "farmer2",
+ "name": "Farmer 2",
+ "skin": "fair",
+ "height": 0.94,
+ "build": 0.95,
+ "beard": "goatee",
+ "hair": {
+  "style": "bald",
+  "color": "#c9a46a"
+ },
+ "hat": {
+  "type": "bowler",
+  "color": "#5a4a3a",
+  "band": "#2a1d22"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#6f9ac4",
+  "pants": "#6b4a34",
+  "shoes": "#3d2a22",
+  "belt": "#3a2a22"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "id": "farm_woman",
+ "name": "Farm woman, Kentucky 1876",
+ "skin": "fair",
+ "height": 0.95,
+ "build": 1.0,
+ "hair": {
+  "style": "long",
+  "color": "#5a3a22"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#5f8a6a",
+  "pants": "#6b4a34",
+  "shoes": "#3d2a22",
+  "belt": "#f3ead6"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "id": "vesna",
+ "name": "Vesna Vulovic (flight attendant, 1972)",
+ "skin": "light",
+ "height": 0.94,
+ "build": 0.88,
+ "eyes": {
+  "size": 1.05
+ },
+ "hair": {
+  "style": "long",
+  "color": "#4a2a1e"
+ },
+ "hat": {
+  "type": "beret",
+  "color": "#2f4f8a"
+ },
+ "outfit": {
+  "type": "uniform",
+  "top": "#2f4f8a",
+  "pants": "#2f4f8a",
+  "shoes": "#1f1a1e",
+  "buttons": "#d9b45a",
+  "shirt": "#f7f3ea"
+ }
+}

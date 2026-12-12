@@ -1,0 +1,20 @@
+{
+ "id": "nasseri",
+ "name": "Mehran Karimi Nasseri (traveller)",
+ "skin": "tan",
+ "height": 0.98,
+ "build": 0.88,
+ "mustache": "brush",
+ "hair": {
+  "style": "side_tufts",
+  "color": "#2a2228"
+ },
+ "outfit": {
+  "type": "suit",
+  "top": "#7a7a84",
+  "pants": "#4f5868",
+  "shoes": "#2a2228",
+  "shirt": "#f7f3ea",
+  "tie": null
+ }
+}

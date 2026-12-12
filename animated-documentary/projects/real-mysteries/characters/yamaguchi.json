@@ -1,0 +1,19 @@
+{
+ "id": "yamaguchi",
+ "name": "Tsutomu Yamaguchi (engineer, 1945)",
+ "skin": "light",
+ "height": 1.0,
+ "build": 0.9,
+ "hair": {
+  "style": "short",
+  "color": "#1c1a22"
+ },
+ "glasses": null,
+ "outfit": {
+  "type": "shirt",
+  "top": "#f2efe6",
+  "pants": "#3a4258",
+  "shoes": "#2a2228",
+  "belt": "#3a2a22"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "id": "doctor",
+ "name": "Country doctor, 1876",
+ "skin": "fair",
+ "height": 1.1,
+ "build": 0.9,
+ "mustache": "handlebar",
+ "hair": {
+  "style": "slick",
+  "color": "#3a3038"
+ },
+ "hat": {
+  "type": "top",
+  "color": "#2a2530",
+  "band": "#7a2834"
+ },
+ "outfit": {
+  "type": "suit",
+  "top": "#2f2a38",
+  "pants": "#2f2a38",
+  "shoes": "#1f1a1e",
+  "vest": "#7a2834",
+  "tie": "#f3ead6"
+ }
+}

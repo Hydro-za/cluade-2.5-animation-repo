@@ -1,0 +1,20 @@
+{
+ "id": "agnes",
+ "name": "Agnes (the fiancee)",
+ "skin": "light",
+ "height": 0.86,
+ "build": 0.85,
+ "eyes": {
+  "size": 1.1
+ },
+ "hair": {
+  "style": "long",
+  "color": "#e0b45a"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#e88aa0",
+  "pants": "#7a4a6a",
+  "shoes": "#5a3a4a"
+ }
+}

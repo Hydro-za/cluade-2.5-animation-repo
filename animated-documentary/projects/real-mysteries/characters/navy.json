@@ -1,0 +1,23 @@
+{
+ "id": "navy",
+ "name": "Brazilian navy officer",
+ "skin": "brown",
+ "height": 1.05,
+ "build": 1.05,
+ "mustache": "brush",
+ "hair": {
+  "style": "short",
+  "color": "#1c1a22"
+ },
+ "hat": {
+  "type": "kepi",
+  "color": "#f4f4f0"
+ },
+ "outfit": {
+  "type": "uniform",
+  "top": "#f4f4f0",
+  "pants": "#f4f4f0",
+  "shoes": "#1f1a1e",
+  "buttons": "#d9b45a"
+ }
+}

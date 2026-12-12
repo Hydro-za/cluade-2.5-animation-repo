@@ -1,0 +1,23 @@
+{
+ "id": "villager_it",
+ "name": "Curon villager",
+ "skin": "fair",
+ "height": 1.02,
+ "build": 1.08,
+ "mustache": "walrus",
+ "hair": {
+  "style": "short",
+  "color": "#7a7068"
+ },
+ "hat": {
+  "type": "fedora",
+  "color": "#6b4a34",
+  "band": "#3a2a22"
+ },
+ "outfit": {
+  "type": "coat",
+  "top": "#5a6a4a",
+  "pants": "#4a3a2e",
+  "shoes": "#2a2228"
+ }
+}

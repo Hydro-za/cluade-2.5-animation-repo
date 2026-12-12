@@ -1,0 +1,24 @@
+{
+ "id": "farmer",
+ "name": "Farmer 1",
+ "skin": "tan",
+ "height": 1.08,
+ "build": 1.15,
+ "mustache": "brush",
+ "hair": {
+  "style": "short",
+  "color": "#3a2a22"
+ },
+ "hat": {
+  "type": "cap",
+  "color": "#8a6a4a"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#c95f3a",
+  "pants": "#3f5a8a",
+  "shoes": "#3d2a22",
+  "pattern": "plaid",
+  "pattern_color": "#8a3a22"
+ }
+}

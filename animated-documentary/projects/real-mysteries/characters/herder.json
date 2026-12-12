@@ -1,0 +1,23 @@
+{
+ "id": "herder",
+ "name": "Villager near Lake Nyos",
+ "skin": "dark",
+ "height": 1.0,
+ "build": 1.0,
+ "hair": {
+  "style": "short",
+  "color": "#1c1a22"
+ },
+ "hat": {
+  "type": "cap",
+  "color": "#c9862a"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#d9573d",
+  "pants": "#4a3a2e",
+  "shoes": "#3d2a22",
+  "pattern": "plaid",
+  "pattern_color": "#a8323c"
+ }
+}

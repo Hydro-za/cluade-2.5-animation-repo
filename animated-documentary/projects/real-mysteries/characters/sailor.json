@@ -1,0 +1,25 @@
+{
+ "id": "sailor",
+ "name": "Sailor of the Dei Gratia",
+ "skin": "tan",
+ "height": 1.04,
+ "build": 1.1,
+ "beard": "goatee",
+ "mustache": "walrus",
+ "hair": {
+  "style": "short",
+  "color": "#6a3a22"
+ },
+ "hat": {
+  "type": "beret",
+  "color": "#2f4f8a"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#f3ead6",
+  "pants": "#2f4f8a",
+  "shoes": "#3d2a22",
+  "pattern": "stripe",
+  "pattern_color": "#2f4f8a"
+ }
+}

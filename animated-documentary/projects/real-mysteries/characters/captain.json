@@ -1,0 +1,23 @@
+{
+ "id": "captain",
+ "name": "Captain of the Dei Gratia",
+ "skin": "fair",
+ "height": 1.0,
+ "build": 1.0,
+ "mustache": "handlebar",
+ "hair": {
+  "style": "short",
+  "color": "#c9c4bc"
+ },
+ "hat": {
+  "type": "kepi",
+  "color": "#1f2a44"
+ },
+ "outfit": {
+  "type": "coat",
+  "top": "#1f2a44",
+  "pants": "#1f2a44",
+  "shoes": "#1f1a1e",
+  "buttons": "#d9b45a"
+ }
+}

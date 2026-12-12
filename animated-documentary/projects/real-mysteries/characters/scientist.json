@@ -1,0 +1,20 @@
+{
+ "id": "scientist",
+ "name": "Scientist",
+ "skin": "tan",
+ "height": 1.0,
+ "build": 0.95,
+ "glasses": "round",
+ "hair": {
+  "style": "side_tufts",
+  "color": "#9a9a9a"
+ },
+ "outfit": {
+  "type": "coat",
+  "top": "#f4f4f0",
+  "pants": "#4f5868",
+  "shoes": "#2a2228",
+  "shirt": "#9fd0ea",
+  "tie": "#2f4f8a"
+ }
+}

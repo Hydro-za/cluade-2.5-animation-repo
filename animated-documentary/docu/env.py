@@ -780,3 +780,551 @@ def kit_sea(sc, rng, prm, tod):
 KITS = {"paris_street": kit_paris_street, "eiffel_plaza": kit_eiffel_plaza, "hotel_salon": kit_hotel_salon,
         "title_wall": kit_title_wall, "desk_insert": kit_desk_insert, "paper_map": kit_paper_map,
         "night_forest": kit_night_forest, "stone_interior": kit_stone_interior, "office": kit_office, "sea": kit_sea}
+
+
+# ---------------- kits added for "10 real-life mysteries" (generic, reusable) ----------------
+
+def water_layers(sc, base_y, cols=("#4f86b8", "#3d72a6", "#2f5f92", "#244e7e"), p0=0.45, dp=0.2, gap=90, amp=16):
+    """Animated layered water (shared by lake / island / sailing kits)."""
+    for k, col in enumerate(cols):
+        def waves(cv, t, k=k, col=col):
+            base = base_y + k * gap
+            pts = [(WORLD_X0 - 800, 2400)]
+            for i in range(120):
+                x = WORLD_X0 - 800 + i * 60
+                pts.append((x, base + amp * math.sin(x * 0.012 + t * (1.1 + 0.25 * k) + k) + amp / 2 * math.sin(x * 0.031 - t * 0.7)))
+            pts.append((WORLD_X1 + 800, 2400))
+            D.shape(cv, D.poly(pts), col, 4, "#1c3550")
+        sc.add(p0 + dp * k, None, waves)
+
+
+def day_sky(sc, seed, tod, clouds=((300, 160, 1.2), (1200, 110, 1.0), (1900, 210, 1.3)), moon_x=1450):
+    def sky(cv, t):
+        if TOD[tod]["moon"]:
+            stars(cv, seed, 100, t); moon(cv, moon_x, 190)
+        else:
+            for i, (x, y, s_) in enumerate(clouds):
+                cloud(cv, (x + t * 10 * (1 + i % 2) + 400) % 2900 - 500, y, s_)
+    sc.sky(sky)
+
+
+def ridge(cv, y, amp, col, rng, step=180, snow=None, x0=WORLD_X0 - 800, x1=WORLD_X1 + 800, ink=4):
+    pts = [(x0, 2400)]
+    x = x0
+    while x < x1:
+        pts.append((x, y - rng.uniform(0.3, 1.0) * amp)); x += step * rng.uniform(0.7, 1.3)
+    pts.append((x1, 2400))
+    D.shape(cv, D.poly(pts), col, ink)
+    if snow:
+        for (px, py), (qx, qy) in zip(pts[1:-1], pts[2:-1]):
+            if py < y - amp * 0.7:
+                D.shape(cv, D.poly([(px - 50, py + 60), (px, py), (px + 50, py + 60)]), snow, 3)
+
+
+def bell_tower(cv, x, base_y, h=620, w=130):
+    """Romanesque stone campanile with a pointed roof and arched bell openings."""
+    D.shape(cv, D.rrect(x - w / 2, base_y - h, w, h + 300, 4), "#d9cbb0", 5)
+    r = np.random.default_rng(int(x))
+    for k in range(int(h // 46)):
+        y = base_y - h + 30 + k * 46
+        D.line(cv, [(x - w / 2, y), (x + w / 2, y)], 2, "#b3a387")
+        xo = x - w / 2 + (20 if k % 2 else 50)
+        D.line(cv, [(xo, y), (xo, y + 46)], 2, "#b3a387")
+    for k in range(2):
+        y = base_y - h + 70 + k * 120
+        for dx in (-30, 30):
+            D.shape(cv, D.rrect(x + dx - 16, y, 32, 70, 15), "#3b2f35", 3.5)
+    D.shape(cv, D.poly([(x - w / 2 - 12, base_y - h), (x + w / 2 + 12, base_y - h), (x, base_y - h - 260)]), "#6f7d93", 5)
+    D.shape(cv, D.rrect(x - 4, base_y - h - 310, 8, 56, 2), "#3b2230", 0)
+    D.line(cv, [(x - 18, base_y - h - 290), (x + 18, base_y - h - 290)], 6)
+
+
+def cottage(cv, x, base_y, w, h, wall, roof, rng, lit=False):
+    D.shape(cv, D.rrect(x, base_y - h, w, h + 40, 3), wall, 4)
+    D.shape(cv, D.poly([(x - 20, base_y - h), (x + w / 2, base_y - h - w * 0.45), (x + w + 20, base_y - h)]), roof, 4)
+    D.shape(cv, D.rrect(x + w * 0.4, base_y - 80, w * 0.2, 80, 4), "#6b4a34", 3)
+    for wx in (x + w * 0.12, x + w * 0.7):
+        D.shape(cv, D.rrect(wx, base_y - h + 30, w * 0.18, h * 0.3, 3), "#ffd77a" if lit else "#4e6283", 3)
+
+
+def kit_lake(sc, rng, prm, tod):
+    """Mountain lake. mode: lake | ice | village (before the flood). alpine/tropical hills, optional bell tower,
+    optional rolling gas cloud (gas: true) for a limnic eruption."""
+    seed = int(rng.integers(1 << 30))
+    alpine = prm.get("hills", "alpine") == "alpine"
+    mode = prm.get("mode", "lake")
+    tx = prm.get("tower_x", 1180)
+    day_sky(sc, seed, tod)
+
+    def far(cv):
+        r = np.random.default_rng(seed + 1)
+        if alpine:
+            ridge(cv, GY - 380, 420, "#8b94ad", r, 260, snow="#f4f6fb")
+        else:
+            ridge(cv, GY - 300, 240, "#6f9a5e", r, 320)
+    sc.add(0.2, far)
+
+    def mid(cv):
+        r = np.random.default_rng(seed + 2)
+        ridge(cv, GY - 230, 160, "#5f8a5a" if alpine else "#4f8a4a", r, 220)
+        for _ in range(26):
+            tree(cv, r.uniform(WORLD_X0, WORLD_X1), GY - 200 + r.uniform(0, 40), r.uniform(0.45, 0.7), r, "#3f7a3e")
+    sc.add(0.45, mid)
+
+    if mode == "village":
+        def village(cv):
+            r = np.random.default_rng(seed + 3)
+            cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY - 140, WORLD_X1 + 800, 2400), D.fill("#8cbf6a"))
+            D.line(cv, [(WORLD_X0 - 800, GY - 140), (WORLD_X1 + 800, GY - 140)], 4)
+            x = -500
+            while x < 2500:
+                if abs(x + 110 - tx) > 200:
+                    cottage(cv, x, GY - 60, r.uniform(170, 230), r.uniform(120, 170), ["#f0e2c4", "#efe6cf", "#e9d6b4"][int(r.integers(3))],
+                            ["#b8563a", "#8a4a3a", "#6f7d93"][int(r.integers(3))], r, lit=TOD[tod]["lights"])
+                x += r.uniform(260, 340)
+            if prm.get("tower", True):
+                D.shape(cv, D.rrect(tx - 220, GY - 220, 300, 200, 3), "#f0e2c4", 4)
+                D.shape(cv, D.poly([(tx - 240, GY - 220), (tx - 70, GY - 330), (tx + 100, GY - 220)]), "#6f7d93", 4)
+                bell_tower(cv, tx + 120, GY - 40, 520, 110)
+        sc.add(0.8, village)
+    else:
+        if prm.get("tower", False):
+            sc.add(0.62, lambda cv: bell_tower(cv, tx, GY - 150, 560, 120))
+        if mode == "ice":
+            def ice(cv):
+                cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY - 140, WORLD_X1 + 800, 2400), D.fill("#e4eef6"))
+                D.line(cv, [(WORLD_X0 - 800, GY - 140), (WORLD_X1 + 800, GY - 140)], 4)
+                r = np.random.default_rng(seed + 4)
+                for _ in range(40):
+                    x, y = r.uniform(WORLD_X0, WORLD_X1), r.uniform(GY - 120, 1300)
+                    D.line(cv, [(x, y), (x + r.uniform(40, 160), y + r.uniform(-10, 10))], 2.5, "#b9cfe0")
+            sc.add(1.0, ice)
+        else:
+            cols = ("#5d9bc4", "#4d8ab6", "#3f79a6", "#336896") if alpine else ("#4f8a8a", "#427a7c", "#386c6e", "#2d5e60")
+            water_layers(sc, GY - 150, cols, 0.62, 0.14, 70, 10)
+    if prm.get("gas", False):
+        def gas(cv, t):  # pale CO2 cloud spilling out and rolling right, hugging the ground
+            for k in range(14):
+                x = -400 + k * 170 + 120 * t
+                y = GY - 120 + 30 * math.sin(k * 1.7 + t)
+                r_ = 150 + 40 * math.sin(k * 2.3)
+                cv.drawPath(D.ellipse(x, y, r_ * 1.4, r_ * 0.6), D.fill("#e8eef0", 150))
+        sc.add(0.9, None, gas)
+
+
+def kit_island(sc, rng, prm, tod):
+    """mode far: a green island with a lighthouse in the sea. mode jungle: forest floor crawling with golden snakes."""
+    seed = int(rng.integers(1 << 30))
+    day_sky(sc, seed, tod)
+    if prm.get("mode", "far") == "far":
+        def island(cv):
+            r = np.random.default_rng(seed + 1)
+            cx = prm.get("island_x", 960)
+            D.shape(cv, D.smooth_poly([(cx - 620, GY - 150), (cx - 420, GY - 330), (cx - 120, GY - 470), (cx + 200, GY - 420),
+                                       (cx + 480, GY - 300), (cx + 640, GY - 150)], k=0.45), "#4f8a4a", 5)
+            for _ in range(30):
+                x = cx + r.uniform(-480, 480); y = GY - 160 - (1 - abs(x - cx) / 560) * r.uniform(150, 300)
+                D.shape(cv, D.ellipse(x, y, r.uniform(40, 70), r.uniform(30, 50)), D.mix_hex("#3f7a3e", "#5f9a48", r.uniform()), 3)
+            D.shape(cv, D.poly([(cx - 650, GY - 150), (cx - 560, GY - 210), (cx - 460, GY - 150)]), "#8a7a6a", 4)
+            lx, ly = cx + 260, GY - 400
+            D.shape(cv, D.poly([(lx - 22, ly), (lx + 22, ly), (lx + 14, ly - 130), (lx - 14, ly - 130)]), "#fbf6e8", 4)
+            for k in range(2):
+                D.shape(cv, D.rrect(lx - 20 + k * 3, ly - 40 - k * 50, 40 - k * 6, 18, 2), "#b3263a", 3)
+            D.shape(cv, D.rrect(lx - 16, ly - 160, 32, 30, 4), "#ffe27a", 3.5)
+        sc.add(0.4, island)
+        water_layers(sc, GY - 160)
+    else:
+        def floor(cv):
+            r = np.random.default_rng(seed + 2)
+            cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, -1500, WORLD_X1 + 800, 2400), D.fill("#2f5a34"))
+            for _ in range(70):
+                x, y = r.uniform(WORLD_X0, WORLD_X1), r.uniform(-200, GY - 200)
+                D.shape(cv, D.ellipse(x, y, r.uniform(60, 130), r.uniform(40, 90)), D.mix_hex("#3f7a3e", "#4f8a4a", r.uniform()), 3)
+            cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY - 120, WORLD_X1 + 800, 2400), D.fill("#7a6a4a"))
+            D.line(cv, [(WORLD_X0 - 800, GY - 120), (WORLD_X1 + 800, GY - 120)], 4)
+            for _ in range(80):
+                x, y = r.uniform(WORLD_X0, WORLD_X1), r.uniform(GY - 100, 1350)
+                D.shape(cv, D.ellipse(x, y, r.uniform(10, 26), r.uniform(5, 10)), "#9a7a4a", 2)
+        sc.add(1.0, floor)
+        n = prm.get("snakes", 9)
+
+        def snakes(cv, t):
+            r = np.random.default_rng(seed + 3)
+            for i in range(n):
+                x0, y = r.uniform(-300, 2200), r.uniform(GY - 80, 1280)
+                sp, ph = r.uniform(20, 45) * (1 if i % 2 else -1), r.uniform(0, 6)
+                x = (x0 + sp * t + 400) % 2900 - 500
+                pts = [(x - sp / abs(sp) * k * 16, y + 12 * math.sin(k * 0.6 + t * 4 + ph)) for k in range(14)]
+                D.tube(cv, pts, 9, "#d9a83a", 3.5)
+                hx, hy = pts[0]
+                D.shape(cv, D.ellipse(hx, hy, 15, 10), "#c9962a", 3.5)
+                cv.drawPath(D.ellipse(hx + 6 * (1 if sp > 0 else -1), hy - 3, 2.5, 2.5), D.fill("#1a1014"))
+        sc.add(1.0, None, snakes)
+
+        def leaves(cv):
+            for x in (-250, 2150):
+                for k in range(5):
+                    a = -1.2 + k * 0.6
+                    D.shape(cv, D.smooth_poly([(x, 1200), (x + math.cos(a) * 420, 1200 + math.sin(a) * 420 - 120),
+                                               (x + math.cos(a) * 520, 1200 + math.sin(a) * 520)], k=0.5), "#2a5a2e", 4)
+        sc.add(1.3, leaves, front=True)
+
+
+def kit_countryside(sc, rng, prm, tod):
+    """Open country with a building. building: farm | castle (coral-stone walls) | school | none;
+    trees: oak | palm | acacia; meat: true rains red chunks."""
+    seed = int(rng.integers(1 << 30))
+    trees = prm.get("trees", "oak")
+    grass = {"oak": "#8cbf6a", "palm": "#9cc46a", "acacia": "#c9b45a"}[trees]
+    day_sky(sc, seed, tod)
+
+    def far(cv):
+        r = np.random.default_rng(seed + 1)
+        ridge(cv, GY - 230, 120, D.shade(grass, -0.12), r, 360)
+    sc.add(0.25, far)
+
+    def trees_fn(cv):
+        r = np.random.default_rng(seed + 2)
+        for i in range(18):
+            x = WORLD_X0 + i * 300 + r.uniform(-60, 60)
+            if trees == "palm":
+                D.tube(cv, [(x, GY - 110), (x + 20, GY - 300), (x + 40, GY - 420)], 9, "#8a6a4a", 4)
+                for k in range(6):
+                    a = -math.pi + k * math.pi / 5
+                    D.shape(cv, D.smooth_poly([(x + 40, GY - 420), (x + 40 + math.cos(a) * 110, GY - 450 + math.sin(a) * 40),
+                                               (x + 40 + math.cos(a) * 160, GY - 400 + abs(math.cos(a)) * 30)], k=0.5), "#3f8a4a", 3.5)
+            elif trees == "acacia":
+                D.tube(cv, [(x, GY - 110), (x + 10, GY - 260)], 8, "#6b4a34", 4)
+                D.shape(cv, D.smooth_poly([(x - 150, GY - 270), (x - 60, GY - 330), (x + 80, GY - 335), (x + 170, GY - 275), (x, GY - 255)], k=0.4), "#6f9a3e", 4)
+            else:
+                tree(cv, x, GY - 110, r.uniform(0.6, 0.9), r, "#4f8a4a")
+    sc.add(0.5, trees_fn)
+
+    def ground(cv):
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY - 110, WORLD_X1 + 800, 2400), D.fill(grass))
+        D.line(cv, [(WORLD_X0 - 800, GY - 110), (WORLD_X1 + 800, GY - 110)], 4)
+        r = np.random.default_rng(seed + 3)
+        for _ in range(140):
+            x, y = r.uniform(WORLD_X0, WORLD_X1), r.uniform(GY - 90, 1300)
+            D.line(cv, [(x, y), (x + 4, y - 10), (x + 8, y)], 2, D.shade(grass, -0.25))
+        b = prm.get("building", "farm"); bx = prm.get("building_x", 1250)
+        if b == "farm":
+            cottage(cv, bx - 200, GY - 100, 400, 230, "#f0e2c4", "#8a3a2a", r)
+            D.shape(cv, D.rrect(bx + 210, GY - 300, 60, 200, 4), "#b85a3a", 4)
+            for k in range(9):  # fence
+                fx = bx - 1000 + k * 90
+                D.shape(cv, D.rrect(fx, GY - 160, 14, 80, 3), "#c9a46a", 3)
+            D.line(cv, [(bx - 1000, GY - 140), (bx - 280, GY - 140)], 6, "#c9a46a"); D.line(cv, [(bx - 1000, GY - 110), (bx - 280, GY - 110)], 6, "#c9a46a")
+        elif b == "castle":
+            for k in range(7):
+                wx = bx - 700 + k * 200
+                D.shape(cv, D.rrect(wx, GY - 330, 200, 240, 6), "#d8cba8", 4)
+                for j in range(5):
+                    cv.drawPath(D.ellipse(wx + 30 + j * 35, GY - 290 + (j * 53) % 180, 7, 5), D.fill("#b8a888"))
+            D.shape(cv, D.rrect(bx - 120, GY - 520, 240, 430, 8), "#cfc19c", 5)
+            for k in range(4):
+                D.shape(cv, D.rrect(bx - 120 + k * 64, GY - 560, 48, 44, 4), "#cfc19c", 4)
+            D.shape(cv, D.rrect(bx - 30, GY - 430, 60, 90, 28), "#3b2f35", 3.5)
+            mx, my = bx - 520, GY - 520
+            D.shape(cv, D.ellipse(mx, my, 90, 90), "#d8cba8", 5)
+            cv.drawPath(D.ellipse(mx + 40, my - 10, 70, 80), D.fill("#7fc4e8"))
+        elif b == "school":
+            D.shape(cv, D.rrect(bx - 380, GY - 300, 760, 200, 4), "#efe2c4", 4)
+            D.shape(cv, D.poly([(bx - 410, GY - 300), (bx + 410, GY - 300), (bx + 340, GY - 380), (bx - 340, GY - 380)]), "#b8863a", 4)
+            for k in range(5):
+                D.shape(cv, D.rrect(bx - 330 + k * 140, GY - 260, 80, 80, 4), "#4e6283", 3)
+            D.shape(cv, D.rrect(bx - 30, GY - 400, 8, 120, 2), "#5a4a3a", 0)
+    sc.add(1.0, ground)
+
+    if prm.get("tripod", False):
+        def tripod(cv):
+            tx = prm.get("tripod_x", 500)
+            for dx in (-120, 0, 120):
+                D.line(cv, [(tx, GY - 520), (tx + dx, GY - 90)], 9, "#6b4a34")
+            D.line(cv, [(tx, GY - 520), (tx, GY - 300)], 3)
+            D.shape(cv, D.rrect(tx - 90, GY - 300, 180, 120, 8), "#d8cba8", 4)
+        sc.add(1.0, tripod)
+
+    if prm.get("meat", False):
+        def meat(cv, t):
+            r = np.random.default_rng(seed + 9)
+            for i in range(40):
+                x, sp, ph = r.uniform(-200, 2200), r.uniform(300, 520), r.uniform(0, 1400)
+                y = (ph + sp * t) % 1400 - 300
+                rot = (t * 3 + i) % 6.28
+                w_, h_ = r.uniform(14, 26), r.uniform(9, 16)
+                cv.save(); cv.translate(x, y); cv.rotate(math.degrees(rot))
+                D.shape(cv, D.smooth_poly([(-w_, 0), (0, -h_), (w_, -h_ * 0.3), (w_ * 0.6, h_), (-w_ * 0.5, h_)], k=0.6), "#c0474a", 3)
+                cv.drawPath(D.ellipse(-w_ * 0.2, -h_ * 0.2, w_ * 0.3, h_ * 0.25), D.fill("#f3d2c6"))
+                cv.restore()
+        sc.add(1.05, None, meat)
+    if prm.get("vultures", False):
+        def vultures(cv, t):
+            for i in range(5):
+                x = (300 + i * 380 + t * 70) % 2600 - 300; y = 140 + 50 * math.sin(t * 0.8 + i * 1.3)
+                fl = math.sin(t * 5 + i) * 0.5
+                for sd in (-1, 1):
+                    D.shape(cv, D.poly([(x, y), (x + sd * 50, y - 22 * fl - 6), (x + sd * 80, y + 4), (x + sd * 40, y + 8)]), "#2a2028", 2)
+                cv.drawPath(D.ellipse(x, y + 2, 12, 9), D.fill("#2a2028")); cv.drawPath(D.ellipse(x + 13, y - 2, 5, 5), D.fill("#c95f5a"))
+        sc.add(0.3, None, vultures)
+
+
+def kit_sailing(sc, rng, prm, tod):
+    """19th-century brigantine. mode far: drifting under ragged sail on open sea; mode deck: its empty deck."""
+    seed = int(rng.integers(1 << 30))
+    day_sky(sc, seed, tod)
+
+    def brig(cv, t, x, y, s):
+        sway = 2.5 * math.sin(t * 0.9)
+        cv.save(); cv.translate(x, y); cv.rotate(sway); cv.scale(s, s)
+        D.shape(cv, D.poly([(-300, 0), (320, 0), (260, 90), (-240, 90)]), "#4a3228", 5)
+        D.line(cv, [(-290, 22), (310, 22)], 4, "#c9a46a")
+        for mx, mh in ((-90, 430), (130, 470)):
+            D.line(cv, [(mx, 0), (mx, -mh)], 9, "#5a3a28")
+        D.shape(cv, D.poly([(-200, -380), (20, -380), (40, -230), (-210, -240)]), "#efe6cf", 4)
+        D.shape(cv, D.poly([(30, -420), (230, -420), (240, -330), (40, -300)]), "#e8dcc0", 4)
+        D.shape(cv, D.poly([(140, -250), (300, -60), (140, -60)]), "#efe6cf", 4)
+        D.line(cv, [(130, -470), (360, -10)], 3)
+        cv.restore()
+    if prm.get("mode", "far") == "far":
+        sc.add(0.42, None, lambda cv, t: brig(cv, t, prm.get("ship_x", 1100), GY - 190, prm.get("ship_s", 0.9)))
+        water_layers(sc, GY - 160)
+    else:
+        def sea_far(cv, t):
+            pts = [(WORLD_X0 - 800, 2400)] + [(WORLD_X0 - 800 + i * 60, 560 + 6 * math.sin(i * 0.7 + t)) for i in range(120)] + [(WORLD_X1 + 800, 2400)]
+            D.shape(cv, D.poly(pts), "#3d72a6", 3, "#1c3550")
+        sc.add(0.3, None, sea_far)
+
+        def deck(cv):
+            D.shape(cv, D.rrect(WORLD_X0 - 800, GY - 260, WORLD_X1 - WORLD_X0 + 1600, 70, 6), "#6b4a34", 5)
+            for x in range(WORLD_X0 - 800, WORLD_X1 + 800, 120):
+                D.shape(cv, D.rrect(x, GY - 320, 18, 70, 3), "#6b4a34", 3)
+            D.line(cv, [(WORLD_X0 - 800, GY - 320), (WORLD_X1 + 800, GY - 320)], 8, "#5a3a28")
+            cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY - 190, WORLD_X1 + 800, 2400), D.fill("#b8865a"))
+            for y in range(GY - 190, 1400, 46):
+                D.line(cv, [(WORLD_X0 - 800, y), (WORLD_X1 + 800, y)], 2.5, "#9a6e48")
+            D.line(cv, [(WORLD_X0 - 800, GY - 190), (WORLD_X1 + 800, GY - 190)], 4)
+            mx = prm.get("mast_x", 1400)
+            D.shape(cv, D.rrect(mx - 26, -1500, 52, GY + 1400, 6), "#6b4a34", 5)
+            for k in range(3):
+                D.line(cv, [(mx, -400 + k * 200), (mx + 600 - k * 150, GY - 300)], 3, "#8a6a4a")
+            for k, bx in enumerate((300, 380, 340)):
+                by = GY - 60 - (k // 2) * 110
+                D.shape(cv, D.rrect(bx - 50 + k * 30, by - 110, 100, 110, 20), "#9a6a3a", 4)
+                D.line(cv, [(bx - 50 + k * 30, by - 75), (bx + 50 + k * 30, by - 75)], 3)
+            D.shape(cv, D.rrect(780, GY - 120, 320, 90, 6), "#5a3a28", 4)
+            D.shape(cv, D.rrect(800, GY - 105, 280, 60, 4), "#2a1d22", 3)
+        sc.add(1.0, deck)
+
+
+def kit_airport(sc, rng, prm, tod):
+    """1980s airport terminal: tall windows onto parked planes, a departures board, rows of seats (one red bench)."""
+    seed = int(rng.integers(1 << 30))
+
+    def back(cv):
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0, -1500, WORLD_X1, GY), D.fill("#d8d2c4"))
+        for wx in range(WORLD_X0, WORLD_X1, 420):
+            D.shape(cv, D.rrect(wx + 20, 60, 380, 560, 4), "#9fd0ea", 5)
+            cv.drawRect(skia.Rect.MakeXYWH(wx + 22, 470, 376, 148), D.fill("#9a9a8a"))
+            px = wx + 210
+            D.shape(cv, D.rrect(px - 150, 430, 300, 46, 23), "#f7f3ea", 3.5)
+            D.shape(cv, D.poly([(px - 40, 455), (px + 40, 455), (px - 10, 520), (px - 60, 520)]), "#e8e2d4", 3)
+            D.shape(cv, D.poly([(px + 110, 435), (px + 150, 360), (px + 170, 360), (px + 150, 440)]), "#b3263a", 3)
+            D.line(cv, [(wx + 210, 60), (wx + 210, 620)], 5)
+        bx = prm.get("board_x", 960)
+        D.shape(cv, D.rrect(bx - 260, 120, 520, 260, 8), "#2a2730", 5)
+        D.text(cv, "DEPARTURES", bx, 175, 40, "#ffd23a")
+        for k, row in enumerate(("LONDON   10:40", "TEHRAN   11:15", "NEW YORK 12:05", "ROME     13:30")):
+            D.text(cv, row, bx, 230 + k * 40, 30, "#f7f3ea")
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0, GY - 120, WORLD_X1, GY), D.fill("#b8b0a0"))
+        D.line(cv, [(WORLD_X0, GY - 120), (WORLD_X1, GY - 120)], 4)
+    sc.add(0.85, back)
+
+    def floor(cv):
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY, WORLD_X1 + 800, 2400), D.fill("#e8e2d4"))
+        for x in range(WORLD_X0 - 800, WORLD_X1 + 800, 110):
+            D.line(cv, [(x, GY), (x - (x - 960) * 0.35, 1400)], 2, "#c9c1b0")
+        for y in (GY + 60, GY + 150, GY + 270):
+            D.line(cv, [(WORLD_X0 - 800, y), (WORLD_X1 + 800, y)], 2, "#c9c1b0")
+        D.line(cv, [(WORLD_X0 - 800, GY), (WORLD_X1 + 800, GY)], 4)
+    sc.add(1.0, floor)
+
+    def seats(cv):
+        rx = prm.get("red_x", 960)
+        for k, sx in enumerate(range(WORLD_X0 + 100, WORLD_X1, 700)):
+            col = "#c0392b" if abs(sx + 250 - rx) < 360 else "#6f7d93"
+            for j in range(4):
+                x = sx + j * 125
+                D.shape(cv, D.rrect(x, GY - 150, 110, 110, 14), col, 4)
+                D.shape(cv, D.rrect(x - 4, GY - 60, 118, 34, 10), D.shade(col, -0.1), 4)
+            D.line(cv, [(sx - 10, GY - 20), (sx + 500, GY - 20)], 8, "#5a5a62")
+    sc.add(0.95, seats)
+
+
+def kit_sky(sc, rng, prm, tod):
+    """High altitude: clouds streaming past, optional airliner (plane: whole | broken | none), farmland far below
+    (tilt the camera down past y ~1500 to see it)."""
+    seed = int(rng.integers(1 << 30))
+
+    def clouds(cv, t, k):
+        r = np.random.default_rng(seed + k)
+        sp = 60 + 90 * k
+        for i in range(10):
+            x = (r.uniform(0, 2900) - sp * t) % 2900 - 500; y = r.uniform(-400, 1500)
+            cloud(cv, x, y, r.uniform(1.4, 2.6) * (0.7 + 0.3 * k), 230)
+    for k in range(3):
+        sc.add(0.3 + 0.3 * k, None, lambda cv, t, k=k: clouds(cv, t, k))
+
+    def ground(cv):
+        r = np.random.default_rng(seed + 9)
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, 1700, WORLD_X1 + 800, 4000), D.fill("#8cbf6a"))
+        for i in range(60):
+            x, y = r.uniform(WORLD_X0 - 800, WORLD_X1 + 800), r.uniform(1720, 3600)
+            cv.drawRect(skia.Rect.MakeXYWH(x, y, r.uniform(120, 300), r.uniform(60, 160)),
+                        D.fill(["#a8c97a", "#d8c47a", "#7fae5a", "#c9a46a"][int(r.integers(4))]))
+        D.line(cv, [(WORLD_X0 - 800, 1700), (WORLD_X1 + 800, 1700)], 4)
+    sc.add(0.5, ground)
+    plane = prm.get("plane", "whole")
+    if plane != "none":
+        def jet(cv, t):
+            x, y = prm.get("plane_x", 960), 520 + 8 * math.sin(t * 1.3)
+            if plane == "broken":
+                cv.save(); cv.translate(x - 120 - 30 * t, y + 40 * t); cv.rotate(-8 - 6 * t)
+            else:
+                cv.save(); cv.translate(x, y)
+            D.shape(cv, D.rrect(-320, -40, 520 if plane == "broken" else 640, 80, 40), "#f7f3ea", 5)
+            D.shape(cv, D.poly([(-60, 0), (60, 0), (-60, 190), (-130, 190)]), "#e8e2d4", 4)
+            for k in range(8):
+                cv.drawPath(D.ellipse(-250 + k * 52, -8, 9, 11), D.fill("#4e6283"))
+            D.line(cv, [(-320, 20), (200 if plane == "broken" else 320, 20)], 5, "#2f4f8a")
+            cv.restore()
+            if plane == "whole":
+                D.shape(cv, D.poly([(x + 260, y - 30), (x + 320, y - 170), (x + 360, y - 170), (x + 330, y - 30)]), "#2f4f8a", 4)
+            else:  # the tail section tumbling away on its own
+                cv.save(); cv.translate(x + 330 + 60 * t, y + 60 + 90 * t); cv.rotate(20 + 25 * t)
+                D.shape(cv, D.rrect(-60, -40, 160, 80, 30), "#f7f3ea", 5)
+                D.shape(cv, D.poly([(40, -30), (90, -160), (130, -160), (110, -30)]), "#2f4f8a", 4)
+                cv.restore()
+        sc.add(0.75, None, jet)
+
+
+def kit_classroom(sc, rng, prm, tod):
+    """1960s classroom: blackboard (board text param), windows, wooden desks in front."""
+    wall = prm.get("wall", "#e9d9a8")
+
+    def back(cv):
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0, -1500, WORLD_X1, GY), D.fill(wall))
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0, GY - 220, WORLD_X1, GY), D.fill(D.shade(wall, -0.2)))
+        D.line(cv, [(WORLD_X0, GY - 220), (WORLD_X1, GY - 220)], 5)
+        D.shape(cv, D.rrect(560, 160, 800, 400, 8), "#6b4a34", 6)
+        D.shape(cv, D.rrect(580, 180, 760, 360, 4), "#2f5a44", 4)
+        D.text(cv, prm.get("board", "LESSON 1"), 960, 330, 64, "#f2f0e6")
+        D.line(cv, [(640, 400), (1280, 400)], 4, "#cfd8cf")
+        for wx in (-300, 160, 1700, 2160):
+            D.shape(cv, D.rrect(wx, 140, 280, 380, 6), "#9fd0ea", 5)
+            D.line(cv, [(wx + 140, 140), (wx + 140, 520)], 5); D.line(cv, [(wx, 330), (wx + 280, 330)], 5)
+    sc.add(0.85, back)
+
+    def floor(cv):
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY, WORLD_X1 + 800, 2400), D.fill("#a07a52"))
+        for x in range(WORLD_X0 - 800, WORLD_X1 + 800, 90):
+            D.line(cv, [(x, GY), (x - (x - 960) * 0.3, 1400)], 2, "#86643f")
+        D.line(cv, [(WORLD_X0 - 800, GY), (WORLD_X1 + 800, GY)], 5)
+    sc.add(1.0, floor)
+    if prm.get("desks", True):
+        def desks(cv):
+            for x in (-200, 420, 1040, 1660):
+                D.shape(cv, D.rrect(x, GY + 10, 420, 46, 8), "#8a5a34", 5)
+                D.shape(cv, D.rrect(x + 30, GY + 56, 26, 180, 4), "#6b4a34", 4)
+                D.shape(cv, D.rrect(x + 364, GY + 56, 26, 180, 4), "#6b4a34", 4)
+        sc.add(1.2, desks, front=True)
+
+
+def kit_japan_town(sc, rng, prm, tod):
+    """1940s Japanese town: low wooden houses with tiled roofs, green hills, a factory chimney; blast: a distant
+    bright glow on the horizon (kept symbolic: no damage, no people)."""
+    seed = int(rng.integers(1 << 30))
+    day_sky(sc, seed, tod)
+
+    def hills(cv):
+        r = np.random.default_rng(seed + 1)
+        ridge(cv, GY - 330, 200, "#7aa070", r, 300)
+    sc.add(0.2, hills)
+    if prm.get("blast", False):
+        def blast(cv, t):
+            bx = prm.get("blast_x", 1300)
+            D.glow(cv, bx, GY - 420, 620, "#fff3c0", 230)
+            D.glow(cv, bx, GY - 420, 300, "#ffffff", 255)
+        sc.add(0.25, None, blast, emissive=True)
+
+    def town(cv):
+        r = np.random.default_rng(seed + 2)
+        x = WORLD_X0
+        while x < WORLD_X1:
+            w = r.uniform(220, 320); h = r.uniform(110, 170)
+            y = GY - 70
+            D.shape(cv, D.rrect(x, y - h, w, h + 40, 2), ["#efe2c4", "#e6d4b0", "#d9c49a"][int(r.integers(3))], 4)
+            for k in range(int(w // 60)):
+                D.line(cv, [(x + 30 + k * 60, y - h), (x + 30 + k * 60, y)], 2.5, "#8a6a4a")
+            roof = D.smooth_poly([(x - 40, y - h + 10), (x + 30, y - h - 70), (x + w - 30, y - h - 70), (x + w + 40, y - h + 10)], k=0.25)
+            D.shape(cv, roof, ["#4f5868", "#5a4a5a", "#3f4a5a"][int(r.integers(3))], 4)
+            x += w + r.uniform(30, 90)
+        cx = prm.get("chimney_x", 500)
+        D.shape(cv, D.rrect(cx - 30, GY - 560, 60, 500, 4), "#a8624a", 4)
+    sc.add(0.6, town)
+
+    def street(cv):
+        cv.drawRect(skia.Rect.MakeLTRB(WORLD_X0 - 800, GY - 60, WORLD_X1 + 800, 2400), D.fill("#d8c8a8"))
+        D.line(cv, [(WORLD_X0 - 800, GY - 60), (WORLD_X1 + 800, GY - 60)], 4)
+    sc.add(1.0, street)
+
+
+def kit_paper(sc, rng, prm, tod):
+    """Generic newspaper insert on a desk: masthead, date, 1-2 line headline, a simple picture
+    (picture: tower | lake | ship | plane | snake | castle | none), then text columns."""
+    pic = prm.get("picture", "none")
+
+    def desk(cv):
+        cv.drawRect(skia.Rect.MakeLTRB(-1500, -1500, 3500, 2500), D.fill("#7a4a30"))
+        r = np.random.default_rng(int(rng.integers(1 << 30)))
+        for y in range(-1500, 2500, 26):
+            D.line(cv, [(-1500, y + r.uniform(-4, 4)), (3500, y + r.uniform(-4, 4))], 2, "#6a3e28", 150)
+        D.shape(cv, D.rrect(330, 40, 1260, 1100, 8), "#efe6cf", 7)
+        D.text(cv, prm.get("masthead", "THE DAILY HERALD"), 960, 190, 110, "#2a1d22")
+        D.line(cv, [(380, 225), (1540, 225)], 5, "#2a1d22"); D.line(cv, [(380, 240), (1540, 240)], 2, "#2a1d22")
+        D.text(cv, prm.get("date", ""), 960, 280, 36, "#5a4a3a")
+        lines = prm.get("headline", ["HEADLINE"])
+        for i, ln in enumerate(lines):
+            D.text(cv, ln, 960, 400 + i * 115, 100, "#2a1d22")
+        y0 = 400 + len(lines) * 115 - 40
+        D.shape(cv, D.rrect(400, y0, 520, 400, 4), "#d8cdb8", 4)
+        cx, cy = 660, y0 + 200
+        cv.save(); cv.clipRect(skia.Rect.MakeXYWH(402, y0 + 2, 516, 396))
+        if pic == "tower":
+            D.shape(cv, D.rrect(400, cy + 60, 520, 140, 0), "#9fb8c8", 0); bell_tower(cv, cx, cy + 120, 200, 50)
+        elif pic == "lake":
+            D.shape(cv, D.poly([(400, cy + 80), (520, cy - 80), (640, cy + 20), (780, cy - 120), (920, cy + 80)]), "#8a9a7a", 3)
+            D.shape(cv, D.rrect(400, cy + 80, 520, 120, 0), "#7f9fb0", 3)
+        elif pic == "ship":
+            D.shape(cv, D.poly([(520, cy + 60), (800, cy + 60), (770, cy + 110), (550, cy + 110)]), "#4a3a3a", 3)
+            for mx in (600, 720):
+                D.line(cv, [(mx, cy + 60), (mx, cy - 140)], 5)
+            D.shape(cv, D.poly([(560, cy - 110), (650, cy - 110), (660, cy - 20), (555, cy - 20)]), "#fbf6e8", 3)
+        elif pic == "plane":
+            D.shape(cv, D.rrect(470, cy - 25, 380, 50, 25), "#fbf6e8", 3); D.shape(cv, D.poly([(620, cy), (690, cy), (600, cy + 110), (560, cy + 110)]), "#e8e2d4", 3)
+        elif pic == "snake":
+            D.tube(cv, [(460 + k * 30, cy + 40 * math.sin(k * 0.8)) for k in range(14)], 14, "#d9a83a", 3)
+        elif pic == "castle":
+            D.shape(cv, D.rrect(560, cy - 100, 200, 260, 4), "#cfc19c", 3)
+            for k in range(4):
+                D.shape(cv, D.rrect(560 + k * 54, cy - 130, 40, 34, 3), "#cfc19c", 3)
+        cv.restore()
+        for col in (960, 1260):
+            for k in range(13):
+                D.line(cv, [(col, y0 + 10 + k * 30), (col + 250 - (k % 4) * 20, y0 + 10 + k * 30)], 6, "#9b8f7a")
+    sc.add(1.0, desk)
+
+
+KITS.update({"lake": kit_lake, "island": kit_island, "countryside": kit_countryside, "sailing": kit_sailing,
+             "airport": kit_airport, "sky": kit_sky, "classroom": kit_classroom, "japan_town": kit_japan_town,
+             "paper": kit_paper})

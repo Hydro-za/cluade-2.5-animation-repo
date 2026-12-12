@@ -1,0 +1,24 @@
+{
+ "id": "girl3",
+ "name": "Schoolgirl 3",
+ "skin": "brown",
+ "height": 0.74,
+ "build": 0.8,
+ "eyes": {
+  "size": 1.15
+ },
+ "hair": {
+  "style": "long",
+  "color": "#3a2a22"
+ },
+ "hat": {
+  "type": "beret",
+  "color": "#e0b440"
+ },
+ "outfit": {
+  "type": "shirt",
+  "top": "#5f9ad0",
+  "pants": "#2f4f8a",
+  "shoes": "#2a2228"
+ }
+}
