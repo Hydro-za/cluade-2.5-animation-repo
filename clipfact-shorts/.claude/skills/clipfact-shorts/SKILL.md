@@ -5,8 +5,8 @@ description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the "near-whit
 
 # ClipFact Shorts
 
-Turns a narration script + voiceover into a finished MP4 (1080x1920, 30 fps, H.264 + AAC, length = voiceover).
-Scripts are in this skill folder (`$SKILL`); project data lives in the `clipfact-shorts/` folder around it.
+Turns any story (the owner's, or one Claude picks) into a finished MP4 (1080x1920, 30 fps, H.264 + AAC, length =
+voiceover): a story plan decides the sets, light, props and costumes, Blender renders, then grade, captions, mix, QC.
 
 ```
 story -> script.txt --voice.py--> audio/voice.wav + audio/words.json
@@ -16,16 +16,34 @@ shots/*.json --make_short.py--> render (Blender) -> grade -> cut with dissolves 
 out/*.mp4 --qc.py--> review/qc_*.json (pass/fail)
 ```
 
-## Setup
-- Cloud container: the SessionStart hook in the repo-root `.claude/settings.json` runs `scripts/environment-check/setup_linux.sh`
-  once (apt libs, pip deps, Blender 5.3.1 into /opt/blender) and exports `BLENDER_PATH`. Log: `/tmp/clipfact-setup.log`.
-  If `BLENDER_PATH` is empty, run `bash $SKILL/scripts/environment-check/setup_linux.sh /opt` yourself. It needs network
-  access to download.blender.org and the apt/PyPI mirrors.
-- Local Windows: `python -m pip install -r $SKILL/requirements.txt`, and PyYAML inside Blender's Python
-  (`<blender>/<ver>/python/bin/python -m pip install --user pyyaml`). `cfcommon.find_blender` locates Blender.
-- **Run every command from the `clipfact-shorts/` project folder** (the one holding `assets/`, `productions/`,
-  `reference/`), with `CLAUDE_PROJECT_DIR` pointing at it, because Claude sets it to the repo root and asset paths
-  resolve from it: `cd <repo>/clipfact-shorts && export CLAUDE_PROJECT_DIR="$PWD" SKILL="$PWD/.claude/skills/clipfact-shorts"`.
+## Step 0: get the toolkit (always first, automatically; never ask the user)
+This file is all the user installs. Everything else (scripts, templates, characters, reference spec, examples) lives
+in the repo https://github.com/Hydro-za/cluade-2.5-animation-repo, folder `clipfact-shorts/`: the **toolkit**, `$CF`
+below. It is separate from the repo's other video skill (`animated-documentary/`): never use or change its files.
+
+```bash
+# 1. find the toolkit, or fetch only its folder from the repo (a few MB)
+CF=$(find "$PWD" "$HOME" /tmp -maxdepth 9 -type f -path "*clipfact-shorts/.claude/skills/clipfact-shorts/scripts/production/make_short.py" 2>/dev/null | head -1 | sed 's#/.claude/skills/.*##')
+if [ -z "$CF" ]; then
+  git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Hydro-za/cluade-2.5-animation-repo "$HOME/cf-toolkit"
+  git -C "$HOME/cf-toolkit" sparse-checkout set clipfact-shorts   # cone mode: no leading / (Git Bash would rewrite it)
+  CF="$HOME/cf-toolkit/clipfact-shorts"
+fi
+export CLAUDE_PROJECT_DIR="$CF" SKILL="$CF/.claude/skills/clipfact-shorts"; cd "$CF" && echo "toolkit: $CF"
+# 2. install. Linux/cloud: apt libs, pip deps, Blender 5.3.1 into /opt/blender (several minutes the first time)
+[ -x /opt/blender/blender ] || bash "$SKILL/scripts/environment-check/setup_linux.sh" /opt
+# 3. self-tests: both must print "selftest ok"
+python3 "$SKILL/scripts/production/plan_to_shots.py" --selftest && python3 "$SKILL/scripts/rendering/post_grade.py" --selftest
+```
+- **Windows/macOS**: step 2 is `python -m pip install -r $SKILL/requirements.txt`, Blender 5.3 installed normally,
+  and PyYAML in Blender's Python (`<blender>/<ver>/python/bin/python -m pip install --user pyyaml`);
+  `cfcommon.find_blender` locates Blender. On Windows use `python` where this file says `python3`.
+- Shell state does not persist between commands: start every command with
+  `cd "$CF" && export CLAUDE_PROJECT_DIR="$PWD" SKILL="$PWD/.claude/skills/clipfact-shorts"` (the full path it printed).
+  All paths below (`assets/`, `productions/`, `reference/`) are relative to `$CF`.
+- **Keeping work.** Cloud containers are temporary. Copy each production's sources (script.txt, plan.yaml,
+  audio/voice.wav, audio/words.json, shots/) and new character YAMLs into the session's own repo and push, or send
+  them to the user. Finished MP4s go to the user as files, never into git.
 
 ## Steps (owner's stage order; resume from the last finished stage, see productions/<slug>/state.json)
 0. `python $SKILL/scripts/environment-check/check_env.py` once: writes `hardware.json` (GPU -> EEVEE, none -> Cycles CPU).
