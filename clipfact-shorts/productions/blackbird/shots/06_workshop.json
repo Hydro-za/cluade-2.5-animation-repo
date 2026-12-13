@@ -8,7 +8,7 @@
  "transition": "dissolve",
  "say": "Everyone said his idea broke the laws of physics.",
  "environment": {
-  "kit": "interior",
+  "kit": "workshop",
   "seed": 5,
   "light": "interior",
   "params": {}

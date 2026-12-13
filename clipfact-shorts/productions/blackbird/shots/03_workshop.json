@@ -8,7 +8,7 @@
  "transition": "dissolve",
  "say": "Sounds impossible, right?",
  "environment": {
-  "kit": "interior",
+  "kit": "workshop",
   "seed": 5,
   "light": "interior",
   "params": {}

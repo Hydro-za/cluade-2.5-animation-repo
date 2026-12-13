@@ -8,7 +8,7 @@
  "transition": "dissolve",
  "say": "No free energy. No broken physics.",
  "environment": {
-  "kit": "interior",
+  "kit": "workshop",
   "seed": 5,
   "light": "interior",
   "params": {}

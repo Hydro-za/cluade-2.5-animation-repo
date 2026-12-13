@@ -688,20 +688,166 @@ def tabletop(seed=1, light="interior", hero="coin", surface="#8a5a3a", clutter=(
     return {"marks": {"hero": (0.0, 0.0, 0.0)}, "ground_z": 0.0, "kit": "tabletop"}
 
 
+def ridge(name, cx, cy, length, along, height, depth, colors, rng, count=14):
+    """Mountain range: overlapping peaks on a line (no ink, collection FAR so Freestyle skips it)."""
+    ca, sa = math.cos(along), math.sin(along)
+    for i in range(count):
+        u = (i / (count - 1) - 0.5) * length + rng.uniform(-8, 8)
+        h = height * rng.uniform(0.55, 1.0)
+        C.prim("ico", name, (cx + ca * u, cy + sa * u, 0), (rng.uniform(1.2, 2.0) * h, depth, h),     # faceted rock, half buried
+               M(f"CF_{name}{i % len(colors)}", colors[i % len(colors)], var=0.12, scale=0.04, grime=0.0),
+               subdivisions=1, rot=(0, 0, along + rng.uniform(-0.3, 0.3)), ink=False, coll="FAR")
+
+
+def canopy(x, y, color, rng, size=3.0):
+    """Pop-up event tent: 4 legs, peaked roof, valance strip, table and cooler under it."""
+    leg = M("CF_TentLeg", "#d8d6d0", var=0.03, rough=0.4)
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        C.box("tent_leg", (0.05, 0.05, 2.3), (x + sx * size / 2, y + sy * size / 2, 0), leg)
+    top = M("CF_Tent" + color, color, var=0.06, scale=1.5, grime=0.1)
+    C.prim("cone", "tent_roof", (x, y, 2.3 + 0.35), (size * 0.72, size * 0.72, 0.35), top, vertices=4, rot=(0, 0, math.pi / 4))
+    C.box("tent_valance", (size + 0.04, size + 0.04, 0.22), (x, y, 2.1), top, ink=False)
+    prop("table", (x, y + 0.4, 0), rng=rng)
+    C.box("cooler", (0.6, 0.4, 0.4), (x - 0.9, y - 0.6, 0), M("CF_Cooler", rng.choice(["#3d8fd1", "#e0463a"]), var=0.05, rough=0.4), bevel=0.03)
+    C.box("cooler_lid", (0.62, 0.42, 0.06), (x - 0.9, y - 0.6, 0.4), M("CF_CoolerLid", "#f1ece0", var=0.03), bevel=0.02)
+    prop("chair", (x + 0.9, y - 0.3, 0), rng=rng)
+
+
+def windsock(x, y, h=4.0, phase=0.0):
+    """Pole + striped sock pointing downwind (+X), with a gentle flutter driver."""
+    C.box("sock_pole", (0.08, 0.08, h), (x, y, 0), M("CF_Pole", "#e9e6df", var=0.03))
+    piv = C.link(bpy.data.objects.new("sock_pivot", None), "PROPS")
+    piv.location = (x, y, h - 0.2)
+    piv.driver_add("rotation_euler", 2).driver.expression = f"0.12*sin(frame*0.21+{phase:.2f})"
+    for i, col in enumerate(("#e9572e", "#f4efe6", "#e9572e", "#f4efe6")):
+        r0, L = 0.28 - i * 0.05, 0.42
+        c = C.prim("cone", "sock", (0.25 + i * L + L / 2, 0, -0.06 * i), (r0, r0, L / 2), M("CF_Sock" + col, col, var=0.05),
+                   vertices=14, rot=(0, math.pi / 2, 0), radius1=1.0, radius2=(r0 - 0.05) / r0, depth=2.0)
+        c.parent = piv
+
+
+def pickup(x, y, color, rot=0.0):
+    """Support truck: cab, bed, wheels (simple boxes; reads at WS/EWS)."""
+    root = C.link(bpy.data.objects.new("pickup", None), "PROPS")
+    root.location, root.rotation_euler = (x, y, 0), (0, 0, rot)
+    paint = M("CF_Truck" + color, color, var=0.05, rough=0.35)
+    tyre, glass = M("CF_Tyre", "#2c2a33", var=0.05, rough=0.8), C.mat_glass("CF_TruckGlass", "#7fa7c4")
+    parts = [C.box("truck_body", (5.2, 1.9, 0.75), (0, 0, 0.45), paint, bevel=0.06),
+             C.box("truck_cab", (2.0, 1.8, 0.85), (0.6, 0, 1.2), paint, bevel=0.08),
+             C.box("truck_window", (1.6, 1.84, 0.5), (0.6, 0, 1.38), glass, ink=False),
+             C.box("truck_bed_inner", (2.2, 1.6, 0.1), (-1.4, 0, 1.12), M("CF_TruckBed", "#3a3640", var=0.08), ink=False),
+             C.box("truck_bumper", (0.15, 2.0, 0.25), (2.65, 0, 0.45), M("CF_Chrome", "#c9ccd4", rough=0.25))]
+    for wx in (-1.6, 1.7):
+        for wy in (-0.95, 0.95):
+            parts.append(C.prim("cyl", "truck_wheel", (wx, wy, 0.42), (0.42, 0.42, 0.14), tyre, rot=(math.pi / 2, 0, 0), vertices=20))
+    for o in parts:
+        o.parent = root
+
+
 def dry_lake(seed=1, light="day", **_):
-    """Dry lake bed (playa): flat cracked clay to the horizon, low far mountains, scattered stones. Wind runs along +X."""
+    """Dry lake bed (playa) on a land-sailing record day: cracked clay with tyre tracks, a cone-lined
+    course along +X (downwind), windsocks, a pit camp of canopies, trucks and flags, scrub at the shore, layered
+    mountain ranges and clouds. Wind runs along +X."""
     rng = C.seeded(seed)
-    clay = M("CF_Playa", "#e2cfa6", var=0.18, scale=0.4, grime=0.15, pattern="tile:0.7", color2="#a88a62")
-    C.box("ground", (600, 600, 0.1), (0, 0, -0.1), clay, ink=False)
-    scatter_stones("stones", -30, 30, -14, 14, 0.0, 160, rng)
-    for i in range(9):
-        col = ("#a77a8f", "#8f6f93", "#b98a7a")[i % 3]
-        C.prim("ico", "mountain", (rng.uniform(-260, 260), rng.uniform(140, 260), -30), (rng.uniform(40, 90), rng.uniform(20, 40), rng.uniform(30, 55)),
-               M("CF_Mtn" + str(i % 3), col, var=0.15, scale=0.03, grime=0.0), subdivisions=2, ink=False, coll="FAR")   # FAR: no Freestyle outline
+    clay = M("CF_Playa", "#e2cfa6", var=0.22, scale=0.25, grime=0.15, pattern="tile:1.3", color2="#a88a62")
+    C.box("ground", (900, 900, 0.1), (0, 0, -0.1), clay, ink=False)
+    track = M("CF_TyreTrack", "#c7b088", var=0.1, scale=4, grime=0.0)
+    for ty in (-0.95, 0.95, -5.6, -6.6):    # old runs: pairs of darker ruts down the course
+        C.box("tyre_track", (220, 0.24, 0.006), (0, ty, 0.0), track, ink=False)
+    scatter_stones("stones", -40, 40, -18, 20, 0.0, 900, rng)
+    cone_m, band = M("CF_Cone", "#f26a2e", var=0.05, rough=0.5), M("CF_ConeBand", "#f7f3ea", var=0.02)
+    for cx in range(-60, 80, 7):                        # course markers both sides of the run
+        for cy in (-4.2, 4.2):
+            C.box("cone_base", (0.36, 0.36, 0.04), (cx, cy, 0), cone_m, ink=False)
+            C.prim("cone", "cone", (cx, cy, 0.3), (0.16, 0.16, 0.28), cone_m, vertices=12)
+            C.prim("cyl", "cone_band", (cx, cy, 0.36), (0.105, 0.105, 0.04), band, vertices=12, ink=False)
+    for i, wx in enumerate((-14, 12, 38)):
+        windsock(wx, 6.0, phase=i * 1.7)
+    for i, (cx, col) in enumerate(((-12, "#3d8fd1"), (-7.5, "#f2c14e"), (-3, "#e0463a"), (6, "#5fb35a"))):
+        canopy(cx, 11.5 + rng.uniform(-0.5, 0.8), col, rng)
+    bunting("camp_flags", (-14, 9.8, 2.4), (8, 9.8, 2.4), 0.35, rng, n=36)
+    pickup(-19, 12.5, "#e9e6df", rot=0.3)
+    pickup(14, 13.5, "#3d71c4", rot=-0.2)
+    C.box("trailer", (4.2, 2.1, 2.3), (21, 12, 0.35), M("CF_Trailer", "#f1ece0", var=0.05, rough=0.4), bevel=0.08)
+    C.box("trailer_stripe", (4.22, 2.12, 0.25), (21, 12, 1.4), M("CF_TrailerStripe", "#d8463a"), ink=False)
+    for k in range(6):
+        prop(rng.choice(["barrel", "crate", "crate"]), (rng.uniform(-16, 18), rng.uniform(8.5, 10), 0), rot_z=rng.uniform(0, 1), rng=rng,
+             scale=rng.uniform(0.8, 1.0))
+    for fx in (-16, 9):                                  # tall feather flags
+        C.box("flag_pole", (0.05, 0.05, 4.2), (fx, 9.2, 0), M("CF_Pole", "#e9e6df"))
+        C.box("flag", (0.7, 0.03, 2.6), (fx + 0.37, 9.2, 1.5), M("CF_Feather", "#3d8fd1", var=0.05), ink=False)
+    for x in range(-150, 160, 18):                      # the access road's telegraph line far behind the camp
+        telegraph_pole(x, 70.0, h=7.5)
+    dry = ("#a59a6a", "#8d8a5a", "#b8a878")
+    scatter_tufts("shore_scrub", -120, 120, 45, 90, 6000, rng, colors=dry, h=(0.15, 0.45))
+    scatter_tufts("shore_scrub_near", -120, 120, -90, -45, 6000, rng, colors=dry, h=(0.15, 0.45))
+    for _ in range(80):
+        side = rng.choice([-1, 1])
+        C.prim("ico", "sagebrush", (rng.uniform(-140, 140), side * rng.uniform(42, 95), 0.3), (rng.uniform(0.5, 1.4),) * 2 + (rng.uniform(0.4, 0.8),),
+               M("CF_Sage" + str(_ % 3), dry[_ % 3], var=0.25, scale=4, grime=0.2), subdivisions=1, ink=False, coll="FAR")
+    ridge("foothill", 0, 150, 520, 0.0, 16, 30, ("#b48a6a", "#a27a62", "#c09a78"), rng, count=22)
+    ridge("range_mid", 40, 260, 800, 0.05, 40, 45, ("#9a7f9a", "#8a7194", "#a88aa0"), rng, count=20)
+    ridge("range_far", -60, 420, 1100, -0.03, 70, 60, ("#9fa6c8", "#a9b0cf", "#949cc0"), rng, count=16)
+    ridge("range_back", 0, -260, 900, 0.0, 40, 45, ("#a4889c", "#9a8fae"), rng, count=18)
+    ridge("range_left", -330, 0, 700, math.pi / 2, 50, 45, ("#9a7f9a", "#a4889c"), rng, count=16)
+    ridge("range_right", 360, 0, 700, math.pi / 2, 45, 45, ("#a88aa0", "#9fa6c8"), rng, count=16)
+    cloud = M("CF_Cloud", "#ffffff", var=0.05, scale=0.5, grime=0.0, emit=0.6)
+    for _ in range(12):
+        cx, cy, cz = rng.uniform(-300, 300), rng.uniform(150, 450), rng.uniform(70, 140)
+        for _k in range(5):
+            C.prim("ico", "cloud", (cx + rng.uniform(-14, 14), cy, cz + rng.uniform(-3, 3)), (rng.uniform(8, 16), 6, rng.uniform(3, 6)), cloud,
+                   subdivisions=2, ink=False, coll="FAR")
     marks = {"start": (0.0, 0.0, 0.0), "car": (0.0, 0.0, 0.0), "beside": (1.0, -2.4, 0.0), "far": (25.0, 3.0, 0.0)}
     return {"marks": marks, "ground_z": 0.0, "kit": "dry_lake"}
 
 
+def workshop(seed=1, light="interior", **_):
+    """Engineer's workshop: interior shell (concrete floor, painted block walls) + workbench with vise and tools,
+    pegboard, blueprints, red tool chest, stacked tyres, shelves of cans, a spare rotor blade, pendant lamps.
+    Keeps interior marks: center, by_table (workbench), by_shelf, window."""
+    out = interior(seed=seed, light=light, wall="#8fa3a8", wall2="#82979c", furnish=False)
+    rng = C.seeded(seed + 1)
+    C.box("concrete", (7.0, 18, 0.02), (0, -6, -0.019), M("CF_Concrete", "#a3a1a6", var=0.18, scale=0.6, grime=0.3), ink=False)
+    for k in range(-3, 4):                              # slab saw-cuts
+        C.box("slab_joint", (0.02, 18, 0.002), (k * 1.75, -6, 0.001), M("CF_Joint", "#77757c"), ink=False)
+    wood = M("CF_Bench", "#b07a48", var=0.12, pattern="plank:2", color2="#5a3c26", grime=0.3)
+    steel = M("CF_Steel", "#5c6474", var=0.06, rough=0.35)
+    bx, by = 1.4, 2.35                                   # workbench along the back wall, behind mark by_table
+    C.box("bench_top", (2.8, 0.8, 0.08), (bx, by, 0.9), wood, bevel=0.01)          # under the window
+    C.box("bench_shelf", (2.6, 0.7, 0.05), (bx, by, 0.25), wood)
+    for sx in (-1.3, 1.3):
+        for sy in (-0.32, 0.32):
+            C.box("bench_leg", (0.08, 0.08, 0.9), (bx + sx, by + sy, 0), steel)
+    C.box("vise", (0.25, 0.2, 0.18), (bx + 1.1, by - 0.3, 0.98), steel, bevel=0.02)
+    C.box("pegboard", (1.6, 0.04, 1.2), (-0.3, 2.88, 1.15), M("CF_Pegboard", "#c9a77a", var=0.06, pattern="tile:12", color2="#8a6f48"))
+    tool = M("CF_ToolSteel", "#3a3f4a", var=0.05, rough=0.3)
+    grip = M("CF_ToolGrip", "#d8463a", var=0.05)
+    for i in range(9):                                   # wrenches, screwdrivers, hammers hung on the board
+        tx = -1.0 + i * 0.17
+        L = rng.uniform(0.25, 0.5)
+        C.box("tool", (0.035, 0.03, L), (tx, 2.84, 1.35 + rng.uniform(0, 0.25)), tool, ink=False)
+        C.box("tool_grip", (0.05, 0.035, 0.12), (tx, 2.835, 1.3 + rng.uniform(0, 0.2)), grip if i % 3 else M("CF_ToolGripY", "#f2c14e"), ink=False)
+    for i, (x0, z0) in enumerate(((-2.3, 1.5),)):                     # blueprints on the back wall
+        C.box("blueprint", (1.1, 0.02, 0.8), (x0, 2.88, z0), M("CF_Blueprint", "#2f5fa8", var=0.05, pattern="tile:5", color2="#cfe0f5"), ink=False)
+    C.box("drawing", (0.6, 0.02, 0.8), (-3.4 + 0.02, 0.5, 1.2), M("CF_Drawing", "#f1ece0", var=0.05, pattern="tile:3", color2="#7a6f6a"),
+          rot=(0, 0, math.pi / 2), ink=False)
+    red = M("CF_ToolChest", "#c8302e", var=0.05, rough=0.35)
+    C.box("tool_chest", (0.9, 0.55, 1.1), (-1.0, 2.5, 0), red, bevel=0.02)
+    for k in range(5):
+        C.box("drawer_line", (0.8, 0.57, 0.015), (-1.0, 2.5, 0.2 + k * 0.18), M("CF_Handle", "#d8d6d0", rough=0.3), ink=False)
+    tyre = M("CF_Tyre", "#2c2a33", var=0.05, rough=0.8)
+    for k in range(4):
+        C.prim("torus", "tyre_stack", (-2.9, 2.1, 0.12 + k * 0.22), (1, 1, 1), tyre, major_radius=0.32, minor_radius=0.1)
+    prop("shelf_goods", (-2.6, 0.2, 0), rng=rng)
+    C.box("rotor_blade", (0.06, 0.55, 2.4), (3.15, 1.6, 0), M("CF_CarBlack", "#34303d", var=0.05, rough=0.45), rot=(0, -0.18, 0.3))
+    for k in range(3):
+        prop("crate", (2.7 - k * 0.1, -0.9 + k * 0.05, k * 0.6 if k < 2 else 0), rot_z=rng.uniform(0, 0.3), rng=rng, scale=0.9)
+    prop("barrel", (2.9, 0.4, 0), rng=rng)
+    for px in (-1.6, 1.4):
+        pendant(px, 0.6, 3.2, color="#2f5d50")
+    return out
+
+
 KITS = {"town_street": town_street, "interior": interior, "railroad": railroad, "mine_tunnel": mine_tunnel, "shop": shop,
         "road_field": road_field, "tabletop": tabletop,
-        "dry_lake": dry_lake}
+        "dry_lake": dry_lake, "workshop": workshop}

@@ -8,7 +8,7 @@
  "transition": "dissolve",
  "say": "Meet engineer Rick Cavallaro.",
  "environment": {
-  "kit": "interior",
+  "kit": "workshop",
   "seed": 5,
   "light": "interior",
   "params": {}

@@ -19,7 +19,7 @@ cast:
     hair: {style: short, color: "#3a2a22"}
 locations:
   lake: {kit: dry_lake, light: day, seed: 3}
-  workshop: {kit: interior, light: interior, seed: 5}
+  workshop: {kit: workshop, light: interior, seed: 5}
 beats:
   - say: "Imagine building a car with no engine, no fuel and no battery."
     at: lake
