@@ -11,7 +11,8 @@ voiceover): a story plan decides the sets, light, props and costumes, Blender re
 ```
 story -> script.txt --voice.py--> audio/voice.wav + audio/words.json
 plan.yaml (cast costumes, locations, beats) --plan_to_shots.py--> assets/characters/*/ + shots/*.json
-assets/characters/<id>/character.yaml --cfb_char.py (inside build_shot)--> rigged 3D character, identical in every shot
+assets/characters/<id>/character.yaml --cfb_rig.py (yaml has `rig:`; inside build_shot)--> artist-made film rig from
+  assets/rigs/*.blend (fetch_rigs.py), driven by the cfb_char Timeline; no `rig:` -> procedural cfb_char body (fallback)
 shots/*.json --make_short.py--> render (Blender) -> grade -> cut with dissolves + captions -> mix -> out/<slug>_<profile>.mp4
 out/*.mp4 --qc.py--> review/qc_*.json (pass/fail)
 ```
@@ -94,7 +95,10 @@ python3 "$SKILL/scripts/production/plan_to_shots.py" --selftest && python3 "$SKI
 Optional audio: `audio/music.wav` is looped and ducked under the voice automatically.
 
 ## Style rules (full 3D, original look)
-- Characters: stylized film proportions (~3.6 heads; `stocky` ~3.3), soft subdivided forms, big glossy eyes (coat
+- Characters: use artist-made rigs (cfb_rig.py; ellie, rex, phil, jay; rain not wired yet). Code-built bodies look like
+  toys and were rejected by the owner: use them only when no rig fits. Rig faces come from the rig's own pose library
+  (`faces:` preset -> actions, `mouth:` visemes, `blink:`); credit the rigs (CC-BY, see fetch_rigs.py) in the description.
+- Procedural fallback: stylized film proportions (~3.6 heads; `stocky` ~3.3), soft subdivided forms, big glossy eyes (coat
   catchlight, real lids + lash line), brows, nose, ears, shape-keyed mouth with teeth/tongue; cloth with sheen + weave
   bump, skin with subsurface. One character.yaml = one fixed design: never vary colours, hats or props between shots.
 - Rig/animation: pose-to-pose holds (3-7 f moves, 8-30 f holds, 8 % overshoot, head/forearm/hand follow-through) over

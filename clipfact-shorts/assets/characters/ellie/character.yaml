@@ -1,0 +1,23 @@
+id: ellie
+name: Ellie
+# Artist rig: "Ellie" from Sprite Fright, (CC-BY) Blender Foundation - studio.blender.org. Credit in the video description.
+rig:
+  blend: ellie.blend
+  collection: CH-ellie
+  height: 1.62
+faces:
+  neutral: [face_default]
+  happy: [face_excited]
+  laughing: [face_excited]
+  whistling: [face_wissle]
+  shocked: [face_scared]
+  angry: [face_angry]
+  determined: [face_squint]
+  smug: [face_suspicious]
+  sad: [face_awkward]
+  worried: [face_scared2]
+  content: [face_default, mouth_smileclosed]
+  uneasy: [face_awkward]
+mouth: {open: Mouth_Aa, wide: mouth_Ee, round: mouth_Oo}
+blink: eyemask_closed
+hands: hand_relax

@@ -35,6 +35,7 @@ from mathutils import Vector  # noqa: E402
 import cfb_core as C  # noqa: E402
 import cfb_env as E  # noqa: E402
 import cfb_char as K  # noqa: E402
+import cfb_rig as R  # noqa: E402
 import cfcommon as cf  # noqa: E402
 
 SIZES = {  # visible height at the subject (m) and default lens (mm, vertical 36 mm sensor)
@@ -218,9 +219,10 @@ def main():
     shot_t0 = a.t0 if a.t0 is not None else spec.get("t0", 0.0)
     for cs in spec.get("characters", []):
         at = cs.get("at") or marks[cs.get("mark", next(iter(marks)))]
-        ch = K.Character(assets / cs.get("asset", cs["id"]), cs["id"], loc=tuple(at), face=cs.get("face", "right"), camera=cam,
-                         scale=cs.get("scale", 1.0))
-        tl = K.Timeline(ch, 0, n - 1, fps)
+        cdir = assets / cs.get("asset", cs["id"])
+        M = R if "rig:" in (cdir / "character.yaml").read_text(encoding="utf-8") else K    # artist rig, else procedural
+        ch = M.Character(cdir, cs["id"], loc=tuple(at), face=cs.get("face", "right"), camera=cam, scale=cs.get("scale", 1.0))
+        tl = M.Timeline(ch, 0, n - 1, fps)
         tl.idle(0, n - 1, cs.get("energy", 1.0))
         for p in cs.get("performance", []):
             if p["do"] == "walk" or p["do"] == "run":

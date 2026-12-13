@@ -1,0 +1,158 @@
+{
+ "id": "rig_a",
+ "frames": [
+  0,
+  74
+ ],
+ "environment": {
+  "kit": "intersection",
+  "seed": 4,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "ellie",
+   "at": [
+    -8.7,
+    -6.3,
+    0.15
+   ],
+   "face": -146,
+   "look": "rex",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    },
+    {
+     "f": 32,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "wave",
+     "from": 36,
+     "to": 72
+    }
+   ]
+  },
+  {
+   "id": "rex",
+   "at": [
+    -13.6,
+    -7.0,
+    0.15
+   ],
+   "face": 146,
+   "look": "ellie",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "determined"
+    }
+   ],
+   "performance": [
+    {
+     "do": "walk",
+     "from": 6,
+     "to": 64,
+     "end": [
+      -10.0,
+      -6.25,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "id": "phil",
+   "at": [
+    -6.4,
+    -8.4,
+    0.15
+   ],
+   "face": 200,
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ]
+  },
+  {
+   "id": "jay",
+   "at": [
+    -15.8,
+    -8.2,
+    0.15
+   ],
+   "face": 150,
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "nod",
+     "from": 20,
+     "to": 60
+    }
+   ]
+  }
+ ],
+ "props": [
+  {
+   "kind": "car",
+   "at": [
+    6.0,
+    -2.1,
+    0
+   ],
+   "rot": 180,
+   "drive": [
+    -42,
+    0,
+    0
+   ]
+  }
+ ],
+ "camera": {
+  "keys": [
+   {
+    "f": 0,
+    "pos": [
+     -12.9,
+     0.9,
+     1.35
+    ],
+    "look": [
+     -11.0,
+     -6.6,
+     1.1
+    ],
+    "lens": 26
+   },
+   {
+    "f": 74,
+    "pos": [
+     -12.2,
+     -0.2,
+     1.3
+    ],
+    "look": [
+     -9.9,
+     -6.4,
+     1.08
+    ],
+    "lens": 26
+   }
+  ],
+  "creep": 0
+ },
+ "dof": {
+  "fstop": 5.6
+ }
+}

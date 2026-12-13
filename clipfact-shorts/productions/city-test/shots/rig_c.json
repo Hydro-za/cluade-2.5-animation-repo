@@ -1,0 +1,103 @@
+{
+ "id": "rig_c",
+ "frames": [
+  0,
+  59
+ ],
+ "environment": {
+  "kit": "intersection",
+  "seed": 4,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "ellie",
+   "at": [
+    -8.7,
+    -6.3,
+    0.15
+   ],
+   "face": -146,
+   "look": "rex",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "angry"
+    },
+    {
+     "f": 28,
+     "preset": "determined"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 3,
+     "to": 58
+    },
+    {
+     "do": "point",
+     "from": 24,
+     "to": 52
+    }
+   ]
+  },
+  {
+   "id": "rex",
+   "at": [
+    -10.0,
+    -6.25,
+    0.15
+   ],
+   "face": 146,
+   "look": "ellie",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "worried"
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "keys": [
+   {
+    "f": 0,
+    "pos": [
+     -10.9,
+     -5.55,
+     1.5
+    ],
+    "look": [
+     -8.7,
+     -6.3,
+     1.36
+    ],
+    "lens": 35
+   },
+   {
+    "f": 59,
+    "pos": [
+     -10.75,
+     -5.6,
+     1.49
+    ],
+    "look": [
+     -8.7,
+     -6.3,
+     1.38
+    ],
+    "lens": 38
+   }
+  ],
+  "creep": 0
+ },
+ "dof": {
+  "fstop": 2.0,
+  "focus": [
+   -8.7,
+   -6.3,
+   1.4
+  ]
+ }
+}

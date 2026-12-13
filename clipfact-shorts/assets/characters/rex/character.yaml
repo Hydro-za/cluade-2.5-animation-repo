@@ -1,0 +1,23 @@
+id: rex
+name: Rex
+# Artist rig: "Rex" from Sprite Fright, (CC-BY) Blender Foundation - studio.blender.org. Credit in the video description.
+rig:
+  blend: rex.blend
+  collection: CH-rex
+  height: 1.86
+faces:
+  neutral: [fm_default, mouth_neutral]
+  happy: [fm_content, mouth_smile]
+  laughing: [fm_closed_eyes, mouth_smile3]
+  whistling: [fm_relaxed, phon_OO]
+  shocked: [fm_scared, mouth_huh]
+  angry: [fm_annoyed, mouth_angry]
+  determined: [fm_focus, mouth_neutral]
+  smug: [fm_suspicious, mouth_smile2]
+  sad: [fm_sad, mouth_default]
+  worried: [fm_scared, mouth_default]
+  content: [fm_relaxed, mouth_smile]
+  uneasy: [fm_suspicious, mouth_huh]
+mouth: {open: phon_AA, wide: phon_EE, round: phon_OO}
+blink: fm_closed_eyes
+hands: hand_relax

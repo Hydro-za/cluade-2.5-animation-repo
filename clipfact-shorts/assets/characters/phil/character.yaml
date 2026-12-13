@@ -1,0 +1,13 @@
+id: phil
+name: Phil
+# Artist rig: "Phil" from Sprite Fright, (CC-BY) Blender Foundation - studio.blender.org. Credit in the video description.
+rig:
+  blend: phil.blend
+  collection: CH-phil
+  height: 1.7
+faces:
+  neutral: [Phil_face_relaxed]
+  happy: [Phil_face_smile]
+  content: [Phil_face_smile_closed]
+  shocked: [Phil_face_awe]
+blink: RIG.Phil_Eyelid_Upper_Close-Open
