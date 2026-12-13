@@ -269,6 +269,29 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
         for sx in (-1, 1):
             B("post", (0.22, 0.22, 2.6), (x + sx * 1.35, y, 0), tw, rot=(0, math.radians(sx * -3), 0))
         B("header", (3.1, 0.26, 0.26), (x, y, 2.55), tw)
+    elif kind == "car":                                # town car: rounded body, cabin + glass, wheels, lights; x = forward
+        r = rng or C.seeded(int(abs(x * 13 + y * 7)) + 1)
+        root = C.link(bpy.data.objects.new("car", None), "PROPS")
+        root.location, root.rotation_euler = (x, y, z), (0, 0, rot_z)
+        col = r.choice(["#d8463a", "#3d71c4", "#f2c14e", "#5fb35a", "#f1ece0", "#e07a5f", "#6b4a6e"])
+        paint = M("CF_CarPaint" + col, col, var=0.05, rough=0.3)
+        tyre, chrome = M("CF_Tyre", "#2c2a33", var=0.05, rough=0.8), M("CF_Chrome", "#c9ccd4", rough=0.25)
+        glass = C.mat_glass("CF_CarGlass", "#7fa7c4")
+        B("car_body", (4.0, 1.75, 0.62), (0, 0, 0.3), paint, bevel=0.12)
+        B("car_cabin", (2.1, 1.6, 0.62), (-0.25, 0, 0.88), paint, bevel=0.14)
+        B("car_glass", (2.0, 1.64, 0.42), (-0.25, 0, 0.98), glass, ink=False)
+        for bx in (-2.02, 2.02):
+            B("car_bumper", (0.12, 1.8, 0.2), (bx, 0, 0.3), chrome, bevel=0.03, ink=False)
+        for sy in (-0.6, 0.6):
+            P("sphere", "headlight", (2.0, sy, 0.68), (0.05, 0.14, 0.09), C.mat_emit("CF_Headlight", "#fff6d8", 4.0), ink=False)
+            B("taillight", (0.05, 0.3, 0.12), (-2.0, sy, 0.62), C.mat_emit("CF_Taillight", "#e8322e", 3.0), ink=False)
+        for wx in (-1.3, 1.3):
+            for wy in (-0.82, 0.82):
+                P("cyl", "car_wheel", (wx, wy, 0.34), (0.34, 0.34, 0.12), tyre, rot=(math.pi / 2, 0, 0), vertices=20)
+                P("cyl", "car_hubcap", (wx, wy * 1.08, 0.34), (0.18, 0.18, 0.02), chrome, rot=(math.pi / 2, 0, 0), vertices=16, ink=False)
+        for o in out:
+            o.parent = root
+        out.append(root)
     elif kind == "propcar":                            # wind-powered downwind cart: 3 wheels, big rotor on a pylon; x = forward
         s = scale
         root = C.link(bpy.data.objects.new("propcar", None), "PROPS")

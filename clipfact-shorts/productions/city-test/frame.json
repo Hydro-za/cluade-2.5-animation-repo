@@ -1,0 +1,113 @@
+{
+ "id": "city_frame",
+ "frames": [
+  0,
+  59
+ ],
+ "environment": {
+  "kit": "town_street",
+  "seed": 2,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "right",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 5,
+     "to": 59
+    }
+   ],
+   "lipsync": false,
+   "at": [
+    -1.5,
+    -3.6,
+    0.14
+   ]
+  }
+ ],
+ "props": [
+  {
+   "kind": "car",
+   "at": [
+    -15,
+    -1.6,
+    0
+   ],
+   "drive": [
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    5,
+    -1.6,
+    0
+   ],
+   "drive": [
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    1,
+    1.6,
+    0
+   ],
+   "rot": 180,
+   "drive": [
+    -8,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    17,
+    1.6,
+    0
+   ],
+   "rot": 180,
+   "drive": [
+    -8,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    -20,
+    1.6,
+    0
+   ],
+   "rot": 180,
+   "drive": [
+    -8,
+    0,
+    0
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "WS",
+  "subject": "rick",
+  "side": 30,
+  "move": "creep"
+ }
+}
