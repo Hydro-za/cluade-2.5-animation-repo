@@ -1,0 +1,106 @@
+{
+ "id": "f_close",
+ "frames": [
+  0,
+  59
+ ],
+ "environment": {
+  "kit": "intersection",
+  "seed": 4,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "skeptic",
+   "at": [
+    -10.4,
+    -6.4,
+    0.15
+   ],
+   "face": "right",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "smug"
+    },
+    {
+     "f": 34,
+     "preset": "laughing"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 4,
+     "to": 59
+    }
+   ]
+  },
+  {
+   "id": "rick",
+   "at": [
+    -8.6,
+    -6.3,
+    0.15
+   ],
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "uneasy"
+    }
+   ]
+  },
+  {
+   "id": "clerk",
+   "at": [
+    6.0,
+    7.0,
+    0.15
+   ],
+   "face": "left"
+  },
+  {
+   "id": "baker",
+   "at": [
+    -6.2,
+    9.0,
+    0.15
+   ],
+   "face": "right"
+  },
+  {
+   "id": "judge",
+   "at": [
+    -16.5,
+    -6.6,
+    0.15
+   ],
+   "face": "right"
+  }
+ ],
+ "props": [
+  {
+   "kind": "car",
+   "at": [
+    -6,
+    -2.1,
+    0
+   ],
+   "drive": [
+    8,
+    0,
+    0
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "CU",
+  "subject": "skeptic",
+  "side": 205,
+  "move": "push_in"
+ },
+ "dof": {
+  "fstop": 1.8
+ }
+}

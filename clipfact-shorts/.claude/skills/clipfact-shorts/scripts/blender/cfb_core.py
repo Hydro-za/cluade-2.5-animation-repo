@@ -275,7 +275,7 @@ def new_mat(name):
     return m, nt.nodes, nt.links
 
 
-def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=None, color2=None, emit=0.0):
+def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=None, color2=None, emit=0.0, base_grime=0.0):
     """Hand-painted stylised surface: low-frequency colour wobble, brush-stroke noise, crease/grime darkening (AO),
     optional brick/plank/cobble pattern. Never a flat plastic colour."""
     m, n, l = new_mat(name)
@@ -300,6 +300,20 @@ def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=
     col_out = mul.outputs["Result"]
     if pattern:
         col_out = _pattern(n, l, tc, pattern, col_out, hexrgb(color2 or "#2a2024"))
+    if base_grime > 0:                                   # weathering: darker, dirtier toward the ground (object z 0 -> base_grime m)
+        sz = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Object"], sz.inputs[0])
+        mr0 = n.new("ShaderNodeMapRange")
+        mr0.inputs["From Min"].default_value, mr0.inputs["From Max"].default_value = 0.0, base_grime
+        mr0.inputs["To Min"].default_value, mr0.inputs["To Max"].default_value = 0.55, 0.0
+        l.new(sz.outputs["Z"], mr0.inputs["Value"])
+        nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 3.0
+        l.new(tc.outputs["Object"], nz.inputs["Vector"])
+        mm = n.new("ShaderNodeMath"); mm.operation = "MULTIPLY"
+        l.new(mr0.outputs[0], mm.inputs[0]); l.new(nz.outputs["Fac"], mm.inputs[1])
+        dm = n.new("ShaderNodeMix"); dm.data_type = "RGBA"; dm.blend_type = "MULTIPLY"
+        l.new(mm.outputs[0], dm.inputs["Factor"]); l.new(col_out, dm.inputs["A"])
+        dm.inputs["B"].default_value = (0.45, 0.42, 0.38, 1)
+        col_out = dm.outputs["Result"]
     col_flat = col_out                                   # bump from paint, not from AO (AO per bump tap is slow)
     if grime > 0:
         ao = n.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.35; ao.samples = 4   # default 16 rays: the main CPU cost

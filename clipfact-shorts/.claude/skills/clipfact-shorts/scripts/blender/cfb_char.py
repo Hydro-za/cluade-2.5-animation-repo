@@ -298,8 +298,17 @@ class Timeline:
 
     # ---- layers ------------------------------------------------------------------------------------
     def idle(self, a, b, energy=1.0):
-        """Breathing + weight shift: life in every hold (no frozen spans)."""
+        """Breathing + weight shift on a relaxed asymmetric stance (contrapposto: weight on one leg, the other knee
+        soft, shoulders and head tilted, arms hanging differently), varied per character so no two stand alike."""
+        import zlib
+        r = C.seeded(zlib.crc32(self.ch.id.encode()))
+        lean = r.choice([-1, 1])
+        pose = {"spine": 2.5 * lean, "head": 4 * -lean + r.uniform(-2, 2), "thigh_near": 5, "shin_near": -10,
+                "thigh_far": -2, "upper_arm_near": r.uniform(-8, -3), "upper_arm_far": r.uniform(4, 10),
+                "fore_arm_near": r.uniform(4, 14), "fore_arm_far": r.uniform(-2, 8)}
         for i in self.rng(a, b):
+            for k, v in pose.items():
+                self.rot[k][i] += v
             t = i / self.fps
             self.rot["spine"][i] += 1.2 * energy * math.sin(t * 2 * math.pi / 3.1)
             self.rot["head"][i] += 1.8 * energy * math.sin(t * 2 * math.pi / 3.1 + 0.9)

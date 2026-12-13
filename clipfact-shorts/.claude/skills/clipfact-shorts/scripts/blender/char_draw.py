@@ -101,7 +101,7 @@ class Designer:
         g = lambda k, d: spec.get(k, d)
         stocky = g("build", "normal") == "stocky"
         self.H = float(g("height_m", 1.45 if stocky else 1.65))
-        self.ratio = float(g("head_ratio", 2.5 if stocky else 3.1))       # refs read ~3 heads tall in frame
+        self.ratio = float(g("head_ratio", 3.0 if stocky else 3.5))       # 3.5 heads: head no longer dwarfs the body
         self.hh = self.H / self.ratio                                   # head height
         self.hw = self.hh / float(g("head_hw", 0.90))                   # refs: head ~1.1x wider than tall
         W, hh = self.hw, self.hh
@@ -123,12 +123,12 @@ class Designer:
         self.hair_style = hair.get("style", "short")
         self.hair = hexrgb(hair.get("color", "#ae5e3d"))
         self.seed = int(g("seed", zlib.crc32(str(g("id", "char")).encode())))
-        self.lw = W * 0.04                                              # base ink (thin side of the head ring)
+        self.lw = W * 0.028                                             # base ink: reads at phone size without dominating
         self.arm_w = W * float(g("arm_w", 0.05))
         self.leg_w = W * float(g("leg_w", 0.045))
         self.wobble = W * 0.007                                         # hand-drawn stroke wobble
         neck = self.H - hh * 0.90                                       # chin overlaps the bean top
-        hip = hh * float(g("leg_hh", 0.85 if stocky else 1.30))   # refs: legs 1.2-1.5 head heights
+        hip = hh * float(g("leg_hh", 1.0 if stocky else 1.45))    # refs: legs 1.2-1.5 head heights
         self.bean_top = neck - hip + hh * 0.06                          # bean measured from the hip pivot
         self.bean_bot = -hh * (0.30 if self.top_style in ("coat", "dress") else 0.16)
         self.bean_w = W * float(g("torso_w", 0.74 if stocky else 0.60))   # refs: torso ~0.6 head width, head overhangs a lot
@@ -203,7 +203,7 @@ class Designer:
         # variable-width ink: bigger ink disc pushed to the shadow side (down-right) under the skin disc
         if self.hair_style == "long":
             self._hair_back(c)
-        thin, thick = W * 0.036, W * 0.072                                # refs: brush ring, ~2-3 % lit side, 6-7 % shadow side
+        thin, thick = W * 0.024, W * 0.052                                # brush ring, ~2.5 % lit side -> ~5 % shadow side
         d = (thick - thin) / 2 / math.sqrt(2)
         self.head_path(c, grow=(thin + thick) / 2, dx=d, dy=-d)
         c.set_source_rgb(*self.ink); c.fill()

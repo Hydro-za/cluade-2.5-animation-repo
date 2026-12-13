@@ -1,0 +1,178 @@
+{
+ "id": "e_wide",
+ "frames": [
+  0,
+  71
+ ],
+ "environment": {
+  "kit": "intersection",
+  "seed": 4,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "at": [
+    -8.6,
+    -6.3,
+    0.15
+   ],
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    },
+    {
+     "f": 50,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 52,
+     "to": 71
+    }
+   ]
+  },
+  {
+   "id": "skeptic",
+   "at": [
+    -15.0,
+    -6.5,
+    0.15
+   ],
+   "face": "right",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "determined"
+    }
+   ],
+   "performance": [
+    {
+     "do": "walk",
+     "from": 4,
+     "to": 44,
+     "end": [
+      -10.4,
+      -6.4,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clerk",
+   "at": [
+    6.0,
+    7.0,
+    0.15
+   ],
+   "face": "left"
+  },
+  {
+   "id": "baker",
+   "at": [
+    -6.2,
+    9.0,
+    0.15
+   ],
+   "face": "right"
+  },
+  {
+   "id": "judge",
+   "at": [
+    -16.5,
+    -6.6,
+    0.15
+   ],
+   "face": "right"
+  }
+ ],
+ "props": [
+  {
+   "kind": "car",
+   "at": [
+    -26,
+    -2.1,
+    0
+   ],
+   "drive": [
+    22,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    14,
+    2.1,
+    0
+   ],
+   "rot": 180,
+   "drive": [
+    -16,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    -2.1,
+    25,
+    0
+   ],
+   "rot": -90,
+   "drive": [
+    0,
+    -8,
+    0
+   ]
+  }
+ ],
+ "camera": {
+  "keys": [
+   {
+    "f": 0,
+    "pos": [
+     -12.6,
+     2.6,
+     1.45
+    ],
+    "look": [
+     -11.4,
+     -7.0,
+     1.55
+    ],
+    "lens": 24
+   },
+   {
+    "f": 71,
+    "pos": [
+     -11.6,
+     2.3,
+     1.45
+    ],
+    "look": [
+     -10.2,
+     -7.0,
+     1.55
+    ],
+    "lens": 24
+   }
+  ],
+  "ease": "smoother"
+ },
+ "dof": {
+  "fstop": 5.6,
+  "focus": [
+   -9.5,
+   -6.4,
+   1.2
+  ]
+ }
+}
