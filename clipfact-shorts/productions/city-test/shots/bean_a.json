@@ -1,5 +1,5 @@
 {
- "id": "rig_a",
+ "id": "bean_a",
  "frames": [
   0,
   74
@@ -11,14 +11,14 @@
  },
  "characters": [
   {
-   "id": "ellie",
+   "id": "rick",
    "at": [
     -8.7,
     -6.3,
     0.15
    ],
    "face": -146,
-   "look": "rex",
+   "look": "skeptic",
    "expressions": [
     {
      "f": 0,
@@ -38,14 +38,14 @@
    ]
   },
   {
-   "id": "rex",
+   "id": "skeptic",
    "at": [
     -13.6,
     -7.0,
     0.15
    ],
    "face": 146,
-   "look": "ellie",
+   "look": "rick",
    "expressions": [
     {
      "f": 0,
@@ -66,7 +66,7 @@
    ]
   },
   {
-   "id": "phil",
+   "id": "baker",
    "at": [
     -6.4,
     -8.4,
@@ -81,7 +81,7 @@
    ]
   },
   {
-   "id": "jay",
+   "id": "clerk",
    "at": [
     -15.8,
     -8.2,

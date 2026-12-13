@@ -1,5 +1,5 @@
 {
- "id": "rig_c",
+ "id": "bean_c",
  "frames": [
   0,
   59
@@ -11,14 +11,14 @@
  },
  "characters": [
   {
-   "id": "ellie",
+   "id": "rick",
    "at": [
     -8.7,
     -6.3,
     0.15
    ],
    "face": -146,
-   "look": "rex",
+   "look": "skeptic",
    "expressions": [
     {
      "f": 0,
@@ -43,14 +43,14 @@
    ]
   },
   {
-   "id": "rex",
+   "id": "skeptic",
    "at": [
     -10.0,
     -6.25,
     0.15
    ],
    "face": 146,
-   "look": "ellie",
+   "look": "rick",
    "expressions": [
     {
      "f": 0,

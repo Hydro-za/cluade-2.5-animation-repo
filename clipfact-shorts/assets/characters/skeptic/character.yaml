@@ -1,34 +1,17 @@
 id: skeptic
+style: bean   # ink-outlined bean-head 3D look (white sphere head, dot eyes, stick limbs)
 name: Professor
-# Body: the "Phil" rig from Sprite Fright, (CC-BY) Blender Foundation - studio.blender.org - restyled as the Professor.
-# Fixed design: brown pinstripe, dark trousers, green bowtie, white moustache and hair. Credit the rig in the description.
-rig:
-  blend: phil.blend
-  collection: CH-phil
-  height: 1.66
-restyle:
-  cloth:
-    phil.shirt: {color: '#7a5236', pattern: pinstripe}
-    phil.shorts: {color: '#4a3a30'}
-  color:
-    phil.hair_mesh: '#ece6da'
-    phil.hair-particles: '#ece6da'
-    phil.eyebrows: '#e2dccf'
-    phil.flipper_sole: '#3a2a20'
-    phil.flipper_loop: '#3a2a20'
-    phil.flipper_red: '#3a2a20'
-    phil.flipper_orange: '#3a2a20'
-    phil.flipper_yellow: '#3a2a20'
-    phil.flipper_green: '#3a2a20'
-    phil.flipper_blue: '#3a2a20'
-    phil.flipper_purple: '#3a2a20'
-  props: {moustache: '#ece6da', bowtie: '#2f5d50', glasses: '#6b4a2a'}
-faces:
-  neutral: [Phil_face_relaxed]
-  happy: [Phil_face_smile]
-  laughing: [Phil_face_smile]
-  content: [Phil_face_smile_closed]
-  smug: [Phil_face_smile]
-  shocked: [Phil_face_awe]
-  worried: [Phil_face_awe]
-mouth: {open: RIG-Phil_Jaw_Open}
+build: stocky
+outfit:
+  top: '#7a5236'
+  top_style: suit
+  pattern: pinstripe
+  shirt: '#f1e7cf'
+  bottom: '#4a3a30'
+  accent: '#2f5d50'
+  accessory: bowtie
+  extras:
+  - moustache
+hair:
+  style: tuft
+  color: '#ece6da'

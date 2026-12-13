@@ -67,7 +67,12 @@ BUILDS = {  # proportions (m): hip joint, shoulder, neck base, head radii, width
     "normal": dict(hip=0.70, sh=1.10, neck=1.145, head=(0.19, 0.18, 0.225), w=1.0, belly=0.0, arm=(0.25, 0.22), leg_w=1.05),
     "stocky": dict(hip=0.58, sh=0.98, neck=1.025, head=(0.198, 0.19, 0.225), w=1.22, belly=1.0, arm=(0.23, 0.2), leg_w=1.18),
     "slim": dict(hip=0.76, sh=1.16, neck=1.205, head=(0.18, 0.172, 0.22), w=0.88, belly=0.0, arm=(0.27, 0.24), leg_w=0.92),
+    # style: bean -- ink-outlined bean-head characters (white sphere head, dot eyes, barrel body, stick limbs)
+    "bean": dict(hip=0.66, sh=0.99, neck=1.02, head=(0.205, 0.198, 0.205), w=0.86, belly=0.0, arm=(0.27, 0.25), leg_w=0.82),
+    "bean_stocky": dict(hip=0.56, sh=0.91, neck=0.94, head=(0.212, 0.204, 0.205), w=1.12, belly=1.0, arm=(0.25, 0.23), leg_w=0.95),
+    "bean_slim": dict(hip=0.72, sh=1.04, neck=1.07, head=(0.198, 0.19, 0.2), w=0.76, belly=0.0, arm=(0.28, 0.26), leg_w=0.76),
 }
+INK = "#1d1719"
 SKINS = ["#f1c7a5", "#e6b08a", "#cf9670", "#ad7650", "#86573a", "#f4d4bb"]
 IRIS = ["#4f7896", "#6b4a2e", "#4d7a50", "#3d2a1f", "#6f8490"]
 MIRROR = {"clav", "upper_arm", "fore_arm", "hand", "thigh", "shin", "foot", "lid_up", "lid_lo", "brow"}
@@ -344,6 +349,27 @@ def mat_eye(name, iris):
     return m
 
 
+def mat_outline(name):
+    """Inverted-hull ink: the hull's near side (front-facing after the flip) is transparent, the far side (seen past the
+    silhouette, backfacing) is ink."""
+    m, n, l = C.new_mat(name)
+    if n is None:
+        return m
+    for x in list(n):
+        if x.type != "OUTPUT_MATERIAL":
+            n.remove(x)
+    out = next(x for x in n if x.type == "OUTPUT_MATERIAL")
+    geo = n.new("ShaderNodeNewGeometry")
+    tr = n.new("ShaderNodeBsdfTransparent")
+    em = n.new("ShaderNodeEmission"); em.inputs["Color"].default_value = rgb(INK); em.inputs["Strength"].default_value = 0.6
+    mx = n.new("ShaderNodeMixShader")
+    l.new(geo.outputs["Backfacing"], mx.inputs[0])
+    l.new(tr.outputs[0], mx.inputs[1]); l.new(em.outputs[0], mx.inputs[2])
+    l.new(mx.outputs[0], out.inputs["Surface"])
+    m.use_backface_culling = True
+    return m
+
+
 def mat_mouth(name):
     """Mouth interior by UV.v: teeth at the top, dark throat, tongue at the bottom."""
     m, n, l, bs = _principled(name, "#3a1418", 0.55)
@@ -373,7 +399,11 @@ class Character:
         r = random.Random(seed)                               # fixed per character: never drifts between shots
         self.d, self.r = d, r
         o, hr = d.get("outfit", {}) or {}, d.get("hair", {}) or {}
-        B = dict(BUILDS.get(d.get("build", "normal"), BUILDS["normal"]))
+        self.bean = d.get("style", "bean") == "bean"          # house style; style: film = the older sculpted look
+        bk = d.get("build", "normal")
+        if self.bean:
+            bk = "bean" if bk == "normal" else f"bean_{bk}"
+        B = dict(BUILDS.get(bk, BUILDS["bean" if self.bean else "normal"]))
         self.B = B
         self.style = o.get("top_style", "shirt")
         self.extras = set(o.get("extras", []) or [])
@@ -384,7 +414,7 @@ class Character:
         self.hat = o.get("hat") or (acc if acc.startswith("hat_") else None)
         fc = d.get("face", {}) or {}
         self.col = {
-            "skin": d.get("skin") or SKINS[seed % len(SKINS)],
+            "skin": d.get("skin") or ("#f5f2ea" if self.bean else SKINS[seed % len(SKINS)]),
             "iris": d.get("eyes") or IRIS[(seed >> 4) % len(IRIS)],
             "top": o.get("top", "#4f86c6"), "shirt": o.get("shirt", "#f1ece0"), "bottom": o.get("bottom", "#4a4d5c"),
             "accent": o.get("accent", "#e9b44c"), "shoes": o.get("shoes", "#5a3a2a"),
@@ -408,9 +438,25 @@ class Character:
         self._rig()
         body, face = Geo(), Geo()
         self._head(body, face)
-        self._body(body)
-        self._outfit(body)
+        if self.bean:
+            self._bean_body(body)
+            self.dot_eyes = True                                 # blinks / squints squash the dot (no lid geometry)
+        else:
+            self._body(body)
+            self._outfit(body)
         self.body = body.build(f"{uid}_body", self.mats, self.arm, subsurf=1)
+        if self.bean:                                            # ink outline: inflated twin, only its far side shows
+            ol = bpy.data.objects.new(f"{uid}_ink", self.body.data)
+            C.link(ol, "CHARACTERS")
+            ol.parent = self.arm
+            # vertex groups live on the shared mesh: the twin already has them
+            m = ol.modifiers.new("rig", "ARMATURE"); m.object, m.use_deform_preserve_volume = self.arm, True
+            sm = ol.modifiers.new("subsurf", "SUBSURF"); sm.levels = sm.render_levels = 1
+            dm = ol.modifiers.new("inflate", "DISPLACE"); dm.direction, dm.mid_level, dm.strength = "NORMAL", 0.0, 0.012 * self.kh
+            for sl in ol.material_slots:
+                sl.link = "OBJECT"
+                sl.material = self.mats[self.mi["outline"]]
+            ol.visible_shadow = False
         self.face_ob = face.build(f"{uid}_face", self.mats, self.arm, subsurf=0)
         self._mouth()
         for ob in (self.root, self.arm, self.body, self.face_ob, self.mouth):
@@ -427,7 +473,8 @@ class Character:
         def add(key, m):
             self.mi[key] = len(self.mats)
             self.mats.append(m)
-        add("skin", mat_skin(f"CF3_{u}_skin", c["skin"]))
+        add("skin", mat_skin(f"CF3_{u}_skin", c["skin"]) if not self.bean else
+            mat_plain(f"CF3_{u}_skin", c["skin"], 0.75, **{"Emission Color": rgb(c["skin"]), "Emission Strength": 0.32}))
         add("top", mat_cloth(f"CF3_{u}_top", c["top"], pat))
         add("shirt", mat_cloth(f"CF3_{u}_shirt", c["shirt"]))
         add("bottom", mat_cloth(f"CF3_{u}_bottom", c["bottom"]))
@@ -445,7 +492,9 @@ class Character:
         add("apron", mat_cloth(f"CF3_{u}_apron", "#f2eee4", "stripes" if pat == "stripes" else None, "#c9d7e3"))
         add("straw", mat_hair(f"CF3_{u}_straw", "#e0c27a"))
         add("button", mat_plain(f"CF3_{u}_button", "#efe8d8", 0.35))
-        add("mouth", mat_mouth(f"CF3_{u}_mouth"))
+        add("mouth", mat_mouth(f"CF3_{u}_mouth") if not self.bean else mat_plain(f"CF3_{u}_mouthink", "#2a1215", 0.5))
+        add("ink", mat_plain(f"CF3_{u}_ink", INK, 0.55))
+        add("outline", mat_outline(f"CF3_{u}_outline"))
 
     # ---- rig ------------------------------------------------------------------------------------
     def _rig(self):
@@ -509,6 +558,8 @@ class Character:
 
     # ---- head -----------------------------------------------------------------------------------
     def _head_warp(self, u):
+        if self.bean:
+            return (1.0, 1.0, 1.0)
         x, y, z = u
         cheek = 0.05 * math.exp(-((z + 0.3) / 0.32) ** 2) * (1 if y < 0.3 else 0.5)
         jaw = -0.09 * max(0.0, -z - 0.45)
@@ -532,8 +583,11 @@ class Character:
         nv, nf, nr, _ = tube([(0, 0.012, nk - 0.08), (0, 0.010, nk + 0.02), (0, 0.004, hc.z - hz * 0.6)],
                              [(0.052, 0.05), (0.048, 0.046), (0.05, 0.05)], 14)
         g.add(nv, nf, mi["skin"], lambda i: blend({"neck": 1}, {"head": 1}, nr[i] / 2) if i < len(nr) else {"neck": 1})
-        # eyes: big glossy balls set into the head, lids (shells) + lash line, brows on the surface
         k = self.kh
+        if self.bean:
+            self._bean_face(g)
+            return self._head_extras(g, face)
+        # eyes: big glossy balls set into the head, lids (shells) + lash line, brows on the surface
         re = 0.036 * k * self.eye_k
         ex, ez = 0.063 * k, hc.z - 0.012 * k
         eyes, brows = {}, {}
@@ -572,6 +626,14 @@ class Character:
         for s in (1, -1):
             ev, ef, _ = ellipsoid((s * hx * 0.97, hc.y + 0.018, hc.z - 0.02 * k), (0.017 * k, 0.03 * k, 0.045 * k), 10, 16)
             g.add(ev, ef, mi["skin"], Hw)
+        self._head_extras(g)
+
+    def _head_extras(self, g, face=None):
+        B, hc, mi, k, surf = self.B, self.head_c, self.mi, self.kh, self.surf
+        hx, hy, hz = B["head"]
+        eyes, re = self.eyes, self.re
+        Hw = {"head": 1.0}
+        nz = hc.z - 0.05 * k
         # moustache
         if "moustache" in self.extras:
             mz = nz - 0.034 * k
@@ -583,8 +645,10 @@ class Character:
         self._hair(g)
         self._hat(g)
         if "glasses" in self.extras:
+            if self.bean:
+                re, g = 0.03 * k, face                         # round frames, drawn thin (no ink hull)
             for s, side in ((1, "L"), (-1, "R")):
-                c = eyes[side] + Vector((0, -re * 1.25, 0.004))
+                c = eyes[side] + Vector((0, -re * (0.9 if self.bean else 1.25), 0.004))
                 ring = [c + Vector((math.cos(a) * re * 1.45, 0, math.sin(a) * re * 1.3)) for a in
                         [2 * math.pi * k / 20 for k in range(20)]]
                 gv, gf, _, _ = tube(ring, [0.004] * 20, 8, closed=True)
@@ -597,6 +661,99 @@ class Character:
                   eyes["R"] + Vector((re * 1.45, -re * 1.25, 0.008))]
             bv, bf, _, _ = tube(br, [0.0035] * 3, 6)
             g.add(bv, bf, mi["frame"], Hw)
+
+    def _bean_face(self, g):
+        """Dot eyes (black, egg-shaped; blinks squash them, see bake) and short ink brows."""
+        hc, mi, k, surf = self.head_c, self.mi, self.kh, self.surf
+        re = 0.021 * k * self.eye_k
+        ex, ez = 0.058 * k, hc.z + 0.008 * k
+        eyes, brows = {}, {}
+        for s, side in ((1, "L"), (-1, "R")):
+            c = Vector((s * ex, surf(s * ex, ez) + re * 0.3, ez))
+            eyes[side] = c
+            g.add(*ellipsoid(c, (re * 0.82, re * 0.62, re * 1.22), 10, 16)[:2], mi["ink"], {f"eye.{side}": 1.0})
+            bz = ez + re * 1.3 + 0.03 * k
+            pts = []
+            for j in range(5):
+                t = j / 4
+                x = s * (ex - 0.022 * k + 0.044 * k * t)
+                z = bz + 0.006 * k * math.sin(math.pi * t)
+                pts.append(Vector((x, surf(x, z) - 0.002, z)))
+            bv, bf, _, _ = tube(pts, [0.0055 * k] * 5, 8)
+            g.add(bv, bf, mi["ink"], {f"brow.{side}": 1.0})
+            brows[side] = pts[2].copy()
+        self._face_bones(eyes, brows)
+        self.eyes, self.re = eyes, re
+
+    def _bean_body(self, g):
+        """Barrel torso in the outfit colour, ink stick limbs, round white hands, ink boots, simple outfit extras."""
+        B, J, mi = self.B, self.J, self.mi
+        w, b, hip, sh, nk = B["w"], B["belly"], B["hip"], B["sh"], B["neck"]
+        o = self.d.get("outfit", {}) or {}
+        self.belt_z = bz = hip + 0.035
+        rings = [(hip - 0.07, 0.115, 0.1), (hip - 0.02, 0.15, 0.125), (hip + 0.1, 0.162 + 0.04 * b, 0.135 + 0.05 * b),
+                 (sh - 0.1, 0.165 + 0.02 * b, 0.135 + 0.03 * b), (sh - 0.02, 0.15, 0.122), (sh + 0.02, 0.11, 0.095),
+                 (nk + 0.01, 0.05, 0.048)]
+        weights = [{"hips": 1}, {"hips": 1}, {"hips": 0.5, "spine": 0.5}, {"spine": 0.4, "chest": 0.6}, {"chest": 1},
+                   {"chest": 1}, {"chest": 0.5, "neck": 0.5}]
+        tv, tf, tr, _ = tube([(0, 0.005, z) for z, _, _ in rings], [(rx * w, ry * w) for _, rx, ry in rings], 28)
+        st = self.style
+        def tm(c):
+            if c.z < bz and st != "dress":
+                return mi["bottom"]
+            if st in OPEN_FRONT and c.y < 0 and c.z > bz + 0.05 and abs(c.x) < 0.06 * (c.z - bz) / (sh - bz):
+                return mi["shirt"]
+            return mi["top"]
+        g.add(tv, tf, tm, lambda i: weights[tr[i]])
+        self.bvh_torso = BVHTree.FromPolygons([tuple(p) for p in tv], tf)
+        lw = 0.0155
+        for side in ("L", "R"):
+            ua, fa, hd = J[f"upper_arm.{side}"], J[f"fore_arm.{side}"], J[f"hand.{side}"]
+            pts = [ua[0].lerp(ua[1], t) for t in (0.15, 0.6)] + [ua[1]] + [fa[0].lerp(fa[1], t) for t in (0.4, 1.0)]
+            av, af, ar, _ = tube(pts, [lw] * len(pts), 8)
+            wts = [{f"upper_arm.{side}": 1}, {f"upper_arm.{side}": 1}, blend({f"upper_arm.{side}": 1}, {f"fore_arm.{side}": 1}, 0.5),
+                   {f"fore_arm.{side}": 1}, {f"fore_arm.{side}": 1}]
+            g.add(av, af, mi["ink"], lambda i, wts=wts, ar=ar: wts[ar[i]])
+            hc_ = hd[0] + (hd[1] - hd[0]) * 0.35
+            g.add(*ellipsoid(hc_, (0.034, 0.03, 0.04), 8, 14)[:2], mi["skin"], {f"hand.{side}": 1.0})
+            th, sn, ft = J[f"thigh.{side}"], J[f"shin.{side}"], J[f"foot.{side}"]
+            pts = [th[0].lerp(th[1], t) for t in (0.0, 0.6)] + [th[1]] + [sn[0].lerp(sn[1], t) for t in (0.4, 1.0)]
+            lv, lf, lr, _ = tube(pts, [lw * 1.15] * len(pts), 8)
+            wts = [{"hips": 0.3, f"thigh.{side}": 0.7}, {f"thigh.{side}": 1}, blend({f"thigh.{side}": 1}, {f"shin.{side}": 1}, 0.5),
+                   {f"shin.{side}": 1}, {f"shin.{side}": 0.4, f"foot.{side}": 0.6}]
+            g.add(lv, lf, mi["ink"], lambda i, wts=wts, lr=lr: wts[lr[i]])
+            a = ft[0]
+            g.add(*ellipsoid(a + Vector((0, -0.04, -0.045)), (0.042, 0.075, 0.034), 8, 14)[:2], mi["shoe"], {f"foot.{side}": 1.0})
+        def on(x, z, off=0.004):
+            hit = self.bvh_torso.ray_cast(Vector((x, -2.0, z)), Vector((0, 1, 0)))
+            return Vector((x, hit[0].y - off if hit[0] else -0.15, z))
+        ex = self.extras
+        acc = self.accessory
+        cw = {"chest": 1.0}
+        if "belt" in ex or st in ("uniform", "suit"):
+            ring = [(math.cos(a) * 0.152 * w * 1.04, 0.005 + math.sin(a) * 0.127 * w * 1.04, bz) for a in [2 * math.pi * k / 28 for k in range(28)]]
+            bv, bf, _, _ = tube(ring, [(0.012, 0.022)] * 28, 6, closed=True, ref=Vector((0, 0, 1)))
+            g.add(bv, bf, mi["leather"], {"hips": 1.0})
+        if "suspenders" in ex or st == "overalls":
+            for s in (1, -1):
+                pts = [on(s * 0.06 * w, z, 0.003) for z in (bz, bz + 0.12, sh - 0.12, sh - 0.03)]
+                sv, sf, _, _ = tube(pts, [(0.016, 0.003)] * 4, 6, ref=Vector((0, -1, 0)))
+                g.add(sv, sf, mi["accent"], cw)
+        if st in ("suit", "uniform", "coat", "vest") or "buttons" in ex:
+            for z in (bz + 0.07, bz + 0.15, bz + 0.23):
+                g.add(*ellipsoid(on(0.0 if st not in OPEN_FRONT else 0.07, z), (0.011, 0.005, 0.011), 6, 10)[:2], mi["button"], cw)
+        nz_ = sh + 0.0
+        if acc == "bowtie":
+            p = on(0, nz_ - 0.005, 0.006)
+            for s in (1, -1):
+                g.add(*ellipsoid(p + Vector((s * 0.03, 0, 0)), (0.03, 0.012, 0.02), 8, 12)[:2], mi["accent"], cw)
+            g.add(*ellipsoid(p, (0.01, 0.013, 0.012), 6, 10)[:2], mi["accent"], cw)
+        elif acc in ("tie", "neckerchief", "scarf"):
+            pts = [on(0, z, 0.005) for z in (nz_ - 0.005, nz_ - 0.07, nz_ - 0.16, nz_ - 0.2)]
+            tv_, tf_, _, _ = tube(pts, [(0.016, 0.004), (0.022, 0.004), (0.03, 0.004), (0.004, 0.004)], 6)
+            g.add(tv_, tf_, mi["accent"], cw)
+        if "badge" in ex:
+            g.add(*ellipsoid(on(0.07 * w, sh - 0.1), (0.018, 0.005, 0.02), 6, 10)[:2], mi["gold"], cw)
 
     def _hair(self, g):
         hs, hc, mi, r = self.hair_style, self.head_c, self.mi, self.r
@@ -1390,12 +1547,17 @@ class Timeline:
                 up = min(1.0, max(F["lid_up"], self.blink[i]) + max(0.0, look_x) * -0.004 + max(0.0, -look_x) * 0.012)
                 lo = F["lid_lo"] + 0.25 * F["smile"] * (1 - F["open"])
                 tilt = F["lid_tilt"] * 16
-                pb[f"lid_up.{s}"].rotation_euler = (math.radians(55 - 105 * up + 0.5 * look_x), math.radians(-tilt if s == "R" else tilt), 0)
-                pb[f"lid_lo.{s}"].rotation_euler = (math.radians(-48 + 40 * min(1.0, lo) + 0.3 * look_x), 0, 0)
+                (ua_, ub_), (la_, lb_) = getattr(ch, "lid_k", ((55, 105), (-48, 40)))
+                pb[f"lid_up.{s}"].rotation_euler = (math.radians(ua_ - ub_ * up + 0.5 * look_x), math.radians(-tilt if s == "R" else tilt), 0)
+                pb[f"lid_lo.{s}"].rotation_euler = (math.radians(la_ + lb_ * min(1.0, lo) + 0.3 * look_x), 0, 0)
                 raise_ = F["brow_l" if s == "L" else "brow_r"] + 0.25 * F["open"]
                 pb[f"brow.{s}"].location = (0, 0, 0.012 * raise_ - 0.004 * self.blink[i])
                 bt = -F["brow_tilt"] * 14
                 pb[f"brow.{s}"].rotation_euler = (0, math.radians(-bt if s == "R" else bt), 0)
+                if getattr(ch, "dot_eyes", False):              # dot eyes: blink / squint = vertical squash
+                    cl = max(0.0, min(1.0, (up - 0.3) / 0.6))
+                    pb[f"eye.{s}"].scale = (1.0, 1.0, max(0.12, 1 - 0.88 * cl - 0.3 * min(1.0, lo)))
+                    pb[f"eye.{s}"].keyframe_insert("scale", frame=f)
                 for bn in (f"eye.{s}", f"lid_up.{s}", f"lid_lo.{s}"):
                     pb[bn].keyframe_insert("rotation_euler", frame=f)
                 pb[f"brow.{s}"].keyframe_insert("location", frame=f)
