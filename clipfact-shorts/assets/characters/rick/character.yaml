@@ -1,16 +1,35 @@
 id: rick
-generated_by: story_plan
 name: Rick
-outfit:
-  top: '#4f86c6'
-  top_style: shirt
-  bottom: '#c2a374'
-  accent: '#e9b44c'
-  hat: hat_cap
-  hat_color: '#d8463a'
-  extras:
-  - glasses
-  - belt
-hair:
-  style: short
-  color: '#8c8580'
+# Body: the "Rex" rig from Sprite Fright, (CC-BY) Blender Foundation - studio.blender.org - restyled as Rick.
+# Fixed design: blue shirt, khaki shorts, red cap, glasses, short grey hair. Credit the rig in the video description.
+rig:
+  blend: rex.blend
+  collection: CH-rex
+  height: 1.8
+restyle:
+  hide: [GEO-rex_sweater_vest]
+  color:
+    rex.shirt: '#3f78c0'
+    rex.shorts: '#c2a374'
+    rex.hair_mesh: '#9a948e'
+    rex.hair_particles: '#9a948e'
+    rex.eyebrows: '#8a847e'
+    rex.socks: '#efe9dd'
+    rex.belt: '#5a3b26'
+  props: {cap: '#d8463a', glasses: '#2b2b2b'}
+faces:
+  neutral: [fm_default, mouth_neutral]
+  happy: [fm_content, mouth_smile]
+  laughing: [fm_closed_eyes, mouth_smile3]
+  whistling: [fm_relaxed, phon_OO]
+  shocked: [fm_scared, mouth_huh]
+  angry: [fm_annoyed, mouth_angry]
+  determined: [fm_focus, mouth_neutral]
+  smug: [fm_suspicious, mouth_smile2]
+  sad: [fm_sad, mouth_default]
+  worried: [fm_scared, mouth_default]
+  content: [fm_relaxed, mouth_smile]
+  uneasy: [fm_suspicious, mouth_huh]
+mouth: {open: phon_AA, wide: phon_EE, round: phon_OO}
+blink: fm_closed_eyes
+hands: hand_relax

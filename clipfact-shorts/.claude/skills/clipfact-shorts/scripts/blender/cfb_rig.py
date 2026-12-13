@@ -86,6 +86,228 @@ def _curves(idb, data, f0):
         fc.update()
 
 
+# ------------------------------------------------------------------------------------------- restyle
+# A rig body becomes one of OUR characters: garments recoloured (fabric detail kept), swapped for patterned cloth or
+# hidden, plus accessories bound to the head bone. character.yaml:
+#   restyle:
+#     hide: [GEO-rex_sweater_vest]
+#     color: {rex.shirt: '#4f86c6', rex.hair_mesh: '#8c8580'}      # material name -> colour
+#     cloth: {phil.shirt: {color: '#7a5236', pattern: pinstripe}}   # material name -> new cloth (cfb_char.mat_cloth)
+#     props: {cap: '#d8463a', glasses: '#2b2b2b', moustache: '#ece6da', bowtie: '#2f5d50'}
+
+def _tint_tree(tree, col, seen):
+    for nd in list(tree.nodes):
+        if nd.type == "GROUP" and nd.node_tree and nd.node_tree.name not in seen:
+            nd.node_tree = nd.node_tree.copy()                         # private copy: groups are shared
+            seen.add(nd.node_tree.name)
+            _tint_tree(nd.node_tree, col, seen)
+        elif nd.type == "BSDF_HAIR_PRINCIPLED":
+            nd.parametrization = "COLOR"
+            nd.inputs["Color"].default_value = col
+        elif nd.type in ("BSDF_PRINCIPLED", "BSDF_DIFFUSE", "SUBSURFACE_SCATTERING"):
+            inp = nd.inputs.get("Base Color") or nd.inputs.get("Color")
+            if not inp.is_linked:
+                inp.default_value = col
+                continue
+            src = inp.links[0].from_socket                            # keep the texture as light/dark detail
+            bw = tree.nodes.new("ShaderNodeRGBToBW")
+            mr = tree.nodes.new("ShaderNodeMapRange")
+            mr.inputs[3].default_value, mr.inputs[4].default_value = 0.55, 1.25
+            mx = tree.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"
+            mx.inputs[0].default_value = 1.0
+            mx.inputs[6].default_value = col
+            tree.links.new(src, bw.inputs[0]); tree.links.new(bw.outputs[0], mr.inputs[0])
+            tree.links.new(mr.outputs[0], mx.inputs[7]); tree.links.new(mx.outputs[2], inp)
+
+
+def _mesh(name, verts, faces, mat, parent_rig, bone, subsurf=2, solid=0.0):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    for p in me.polygons:
+        p.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    o.data.materials.append(mat)
+    if solid:
+        o.modifiers.new("solid", "SOLIDIFY").thickness = solid
+    if subsurf:
+        sm = o.modifiers.new("sub", "SUBSURF"); sm.levels = sm.render_levels = subsurf
+    return o
+
+
+def _ellipsoid(c, r, nu=16, nv=10, zmin=-1.0):
+    """Ellipsoid (optionally cut below z = zmin * r.z, open there) as verts/faces."""
+    vs, fs = [], []
+    rows = [v for v in range(nv + 1) if math.cos(math.pi * v / nv) >= zmin - 1e-6]
+    for v in rows:
+        t = math.pi * v / nv
+        for u in range(nu):
+            a = 2 * math.pi * u / nu
+            vs.append((c[0] + r[0] * math.sin(t) * math.cos(a), c[1] + r[1] * math.sin(t) * math.sin(a), c[2] + r[2] * math.cos(t)))
+    for i in range(len(rows) - 1):
+        for u in range(nu):
+            a, b = i * nu + u, i * nu + (u + 1) % nu
+            fs.append((a, b, b + nu, a + nu))
+    return vs, fs
+
+
+def _torus(c, R, r, axis_y=True, nu=24, nv=8, sx=1.0):
+    vs, fs = [], []
+    for u in range(nu):
+        a = 2 * math.pi * u / nu
+        for v in range(nv):
+            b = 2 * math.pi * v / nv
+            x = (R + r * math.cos(b)) * math.cos(a) * sx
+            z = (R + r * math.cos(b)) * math.sin(a)
+            y = r * math.sin(b)
+            vs.append((c[0] + x, c[1] + y, c[2] + z))
+    for u in range(nu):
+        for v in range(nv):
+            a, b = u * nv + v, u * nv + (v + 1) % nv
+            a2, b2 = ((u + 1) % nu) * nv + v, ((u + 1) % nu) * nv + (v + 1) % nv
+            fs.append((a, b, b2, a2))
+    return vs, fs
+
+
+def _tube(pts, r, nv=8):
+    vs, fs = [], []
+    for i, p in enumerate(pts):
+        d = (Vector(pts[min(i + 1, len(pts) - 1)]) - Vector(pts[max(i - 1, 0)])).normalized()
+        n1 = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        n2 = d.cross(n1)
+        for v in range(nv):
+            b = 2 * math.pi * v / nv
+            vs.append(tuple(Vector(p) + (n1 * math.cos(b) + n2 * math.sin(b)) * r))
+    for i in range(len(pts) - 1):
+        for v in range(nv):
+            a, b = i * nv + v, i * nv + (v + 1) % nv
+            fs.append((a, b, b + nv, a + nv))
+    return vs, fs
+
+
+def _pts(o):
+    """World vertex positions after the rig's own deformation (eyes etc. are placed by bones, not by mesh data)."""
+    eo = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = eo.to_mesh()
+    out = [eo.matrix_world @ v.co for v in me.vertices]
+    eo.to_mesh_clear()
+    return out
+
+
+def _bbox(objs):
+    pts = [p for o in objs for p in _pts(o)]
+    return (Vector([min(p[i] for p in pts) for i in range(3)]), Vector([max(p[i] for p in pts) for i in range(3)]))
+
+
+def restyle(col, rig, rs, uid):
+    objs = {o.name: o for o in col.all_objects}
+    for n in rs.get("hide", []):
+        if n in objs:
+            objs[n].hide_render = objs[n].hide_viewport = True
+    mats = {m.name: m for o in col.all_objects if o.type == "MESH" for m in (s.material for s in o.material_slots) if m}
+    for n, hx in (rs.get("color") or {}).items():
+        if n in mats:
+            _tint_tree(mats[n].node_tree, C.hexrgb(hx), set())
+        else:
+            C.warn(f"{uid}: no material {n}")
+    for n, cl in (rs.get("cloth") or {}).items():
+        if n not in mats:
+            C.warn(f"{uid}: no material {n}"); continue
+        new = K.mat_cloth(f"{uid}_{n}", cl["color"], cl.get("pattern"), cl.get("color2"))
+        for o in col.all_objects:
+            for s in getattr(o, "material_slots", []):
+                if s.material is mats[n]:
+                    s.material = new
+    props = rs.get("props") or {}
+    if not props:
+        return
+    # head landmarks in rest pose (armature space == world: the rig is still at the origin, unscaled)
+    head = next(o for o in col.all_objects if o.type == "MESH" and re.match(r"GEO-.*_head$", o.name))
+    eyes = [o for o in col.all_objects if o.type == "MESH" and re.match(r"GEO-.*_eye\.(L|R)$", o.name)]
+    hair = [o for o in col.all_objects if o.type == "MESH" and "groom_base" in o.name and not o.hide_render]
+    hlo, hhi = _bbox([head])
+    tlo, thi = _bbox([head] + hair)
+    E = sorted([sum(_bbox([e]), Vector()) / 2 for e in eyes], key=lambda v: v.x)       # R (-x) then L (+x)
+    er = max((_bbox([e])[1] - _bbox([e])[0]).x for e in eyes) / 2
+    ez = (E[0].z + E[1].z) / 2
+    front = _pts(head)
+    nose = min((p for p in front if abs(p.x) < 0.02 and ez - 0.6 * (ez - hlo.z) < p.z < ez), key=lambda p: p.y)
+    bone = next(b for b in ("DEF-Head", "ORG-Head", "FK-Head") if b in rig.data.bones)
+    hw = (hhi.x - hlo.x) / 2
+    made = []
+    if "cap" in props:
+        cx, cy = (tlo.x + thi.x) / 2, (tlo.y + thi.y) / 2
+        top = thi.z + 0.004
+        band = ez + 0.55 * (top - ez) * 0.55
+        rz = top - band
+        v, f = _ellipsoid((cx, cy, band), ((thi.x - tlo.x) / 2 * 1.04, (thi.y - tlo.y) / 2 * 1.04, rz), 24, 12, zmin=0.0)
+        m = K.mat_cloth(f"{uid}_cap", props["cap"])
+        made.append(_mesh(f"{uid}_cap", v, f, m, rig, bone, solid=0.004))
+        by = cy - (thi.y - tlo.y) / 2 * 0.9                            # brim: flat half-disc forward, slight curve
+        bv, bf = [], []
+        for i in range(13):
+            a = math.pi * i / 12
+            for j, rr in enumerate((0.0, 1.0)):
+                x = cx + math.cos(a) * hw * 0.95 * (0.55 + 0.45 * rr)
+                y = by - math.sin(a) * (hw * 0.95) * rr
+                bv.append((x, y, band + 0.006 - 0.012 * rr * math.sin(a) ** 2))
+        for i in range(12):
+            bf.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
+        made.append(_mesh(f"{uid}_brim", bv, bf, m, rig, bone, subsurf=1, solid=0.006))
+        bt = _ellipsoid((cx, cy, top + 0.002), (0.012, 0.012, 0.006), 8, 6)
+        made.append(_mesh(f"{uid}_button", *bt, m, rig, bone, subsurf=1))
+    if "glasses" in props:
+        m = C.mat_paint(f"{uid}_frames", props["glasses"], var=0.0, rough=0.25, grime=0.0) if hasattr(C, "mat_paint") else None
+        R = er * 0.95
+        ys = min(e.y for e in E) - er * 1.15
+        v, f = [], []
+        for e in E:
+            tv, tf = _torus((e.x, ys, e.z), R, R * 0.06, sx=1.1)
+            off = len(v); v += tv; f += [tuple(i + off for i in q) for q in tf]
+        for pts in ([(E[0].x + R * 1.1, ys, ez + R * 0.2), (0, ys - 0.004, ez + R * 0.35), (E[1].x - R * 1.1, ys, ez + R * 0.2)],
+                    [(E[0].x - R * 1.1, ys, ez), (hlo.x + 0.005, ys + 0.03, ez), (hlo.x - 0.004, (hlo.y + hhi.y) / 2, ez - 0.01)],
+                    [(E[1].x + R * 1.1, ys, ez), (hhi.x - 0.005, ys + 0.03, ez), (hhi.x + 0.004, (hlo.y + hhi.y) / 2, ez - 0.01)]):
+            tv, tf = _tube(pts, R * 0.055)
+            off = len(v); v += tv; f += [tuple(i + off for i in q) for q in tf]
+        made.append(_mesh(f"{uid}_glasses", v, f, m, rig, bone, subsurf=1))
+    if "moustache" in props:
+        m = K.mat_hair(f"{uid}_moustache", props["moustache"])
+        mz = nose.z - (ez - hlo.z) * 0.12
+        for sgn in (-1, 1):
+            v, f = _ellipsoid((sgn * hw * 0.22, nose.y + 0.012, mz), (hw * 0.26, hw * 0.1, hw * 0.075), 14, 8)
+            o = _mesh(f"{uid}_moustache{sgn}", v, f, m, rig, bone)
+            o.rotation_euler = (0, sgn * 0.25, 0)
+            made.append(o)
+    if "bowtie" in props:
+        m = K.mat_cloth(f"{uid}_bowtie", props["bowtie"])
+        nk = next((rig.data.bones[b] for b in ("DEF-Neck", "ORG-Neck", "FK-Neck", "FK-Head") if b in rig.data.bones))
+        shirt = [o for o in col.all_objects if o.type == "MESH" and re.search(r"shirt|jacket|top", o.name) and not o.hide_render]
+        chest = [p for o in shirt for p in _pts(o) if abs(p.x) < 0.04 and p.y < 0]             # front of the collar
+        bz = (max(p.z for p in chest) - 0.03) if chest else nk.head_local.z - 0.01
+        bz = min(bz, hlo.z - 0.02)                                     # never above the chin
+        body = [o for o in col.all_objects if o.type == "MESH" and not o.hide_render and o.name.startswith("GEO-")
+                and o not in (head,) and _bbox([o])[0].z < bz < _bbox([o])[1].z]
+        yf = min(p.y for o in body for p in _pts(o) if abs(p.z - bz) < 0.02 and abs(p.x) < 0.03)
+        v, f = [], []
+        for sgn in (-1, 1):
+            tv, tf = _ellipsoid((sgn * hw * 0.2, yf - 0.012, bz), (hw * 0.2, 0.012, hw * 0.13), 12, 8)
+            off = len(v); v += tv; f += [tuple(i + off for i in q) for q in tf]
+        tv, tf = _ellipsoid((0, yf - 0.016, bz), (hw * 0.07, 0.014, hw * 0.08), 10, 6)
+        off = len(v); v += tv; f += [tuple(i + off for i in q) for q in tf]
+        o = _mesh(f"{uid}_bowtie", v, f, m, rig, bone)
+        o["bone"] = "DEF-Chest" if "DEF-Chest" in rig.data.bones else "ORG-Chest"
+        made.append(o)
+    for o in made:                                                      # ride the head (or chest) bone, rest-aligned
+        col.objects.link(o)
+        bn = o.get("bone", bone)
+        if bn not in rig.data.bones:
+            bn = bone
+        mw = o.matrix_world.copy()
+        o.parent, o.parent_type, o.parent_bone = rig, "BONE", bn
+        bpy.context.view_layer.update()
+        o.matrix_world = mw
+
+
 class Character:
     def __init__(self, char_dir: Path, uid: str, loc=(0, 0, 0), face="right", camera=None, scale=1.0):
         self.dir, self.id, self.face = Path(char_dir), uid, face
@@ -111,6 +333,8 @@ class Character:
         native_h = max((o.matrix_world @ Vector(c)).z for o in col.all_objects if o.type == "MESH"
                        and o.name.startswith("GEO-") and not o.hide_render for c in o.bound_box)   # GEO-: skip helpers
         self.k = rg.get("height", 1.65) / native_h * scale                # world metres per rig unit
+        if d.get("restyle"):
+            restyle(col, self.arm, d["restyle"], uid)
         self.root = bpy.data.objects.new(f"CHR_{uid}", None)
         self.root.location = loc
         self.root.scale = (self.k,) * 3
