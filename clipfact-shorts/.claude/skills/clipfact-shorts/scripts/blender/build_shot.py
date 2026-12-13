@@ -267,11 +267,13 @@ def main():
             pos0 = tuple(cam_spec.get("target", marks.get(cam_spec.get("mark", ""), (0, 3.6, 0.14))))
             sh = cam_spec.get("subject_h", 1.6)
         keys = reframe_keys(cam_spec, pos0, sh, n, zlib.crc32(spec["id"].encode()))
-        if follow:                                     # glide with the subject: one key per 12 f on its baked path
+        if follow:                                     # glide with the subject on its baked path
             base = preset_camera(dict(cam_spec, move="creep"), pos0, sh, n)[0]
             keys = []
-            for f in list(range(0, n, 12)) + [n - 1]:
-                d = Vector(tls[subj].loc[f]) - Vector(pos0)
+            path = [Vector(tls[subj].loc[f]) for f in range(n)]
+            for f in range(n):                         # every frame on a 9-frame average: steady distance, operator-like lag
+                win = path[max(0, f - 4):f + 5]
+                d = sum(win, Vector()) / len(win) - Vector(pos0)
                 keys.append(dict(base, f=f, pos=tuple(Vector(base["pos"]) + d), look=tuple(Vector(base["look"]) + d)))
     if kit.get("cam_x"):                               # rooms: keep the lens inside the side walls
         x0, x1 = kit["cam_x"]
