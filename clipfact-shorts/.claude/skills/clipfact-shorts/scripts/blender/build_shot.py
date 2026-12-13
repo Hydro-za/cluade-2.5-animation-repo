@@ -168,6 +168,49 @@ def reframe_keys(cam_spec, pos0, sh, n, seed):
     return keys
 
 
+def keep_clear(spec, marks):
+    """Delete kit dressing (cf_kind prop roots) standing where a character stands or walks, where the camera is, or on
+    the sight line from camera to character. Story props from the spec are added after this, so they always stay."""
+    def seg(a, b, margin, stop=0.0, step=0.3):
+        a, b = Vector(a[:2]), Vector(b[:2])
+        d = (b - a).length
+        k = max(1, int(d / step))
+        return [(a + (b - a) * (i / k), margin) for i in range(k + 1) if (b - a).length * (1 - i / k) >= stop]
+    pts, spots = [], []
+    for cs in spec.get("characters", []):
+        at = cs.get("at") or marks[cs.get("mark", next(iter(marks)))]
+        spots.append(at)
+        pts += seg(at, at, 0.6)
+        for p in cs.get("performance", []):
+            if p["do"] in ("walk", "run"):
+                end = p.get("end") or marks[p["end_mark"]]
+                pts += seg(p.get("start", at), end, 0.6); spots.append(end)
+    for p in spec.get("props", []):
+        at = p.get("at") or [a + b for a, b in zip(marks[p["mark"]], p.get("offset", [0, 0, 0]))]
+        pts += seg(at, [a + b for a, b in zip(at, p.get("drive", [0, 0, 0]))], 1.3)
+    for k in spec.get("camera", {}).get("keys", []):
+        pts += seg(k["pos"], k["pos"], 0.7)
+        for sp in spots:
+            pts += seg(k["pos"], sp, 0.15, stop=0.6)
+    bpy.context.view_layer.update()
+    gone = 0
+    for root in [o for o in bpy.data.objects if o.get("cf_kind") == "prop" and o.parent is None]:
+        parts = [o for o in [root, *root.children_recursive] if o.type == "MESH"]
+        corners = [o.matrix_world @ Vector(c) for o in parts for c in o.bound_box]
+        low = [c for o in parts for c in [o.matrix_world @ Vector(c) for c in o.bound_box]
+               if min((o.matrix_world @ Vector(cc)).z for cc in o.bound_box) < 1.6]   # ground parts only: tree crowns may overhang
+        if not corners or not low:
+            continue
+        x0, x1 = min(c.x for c in low), max(c.x for c in low)
+        y0, y1 = min(c.y for c in low), max(c.y for c in low)
+        if any(x0 - m <= q.x <= x1 + m and y0 - m <= q.y <= y1 + m for q, m in pts):
+            for o in [*root.children_recursive, root]:
+                bpy.data.objects.remove(o, do_unlink=True)
+            gone += 1
+    if gone:
+        print(f"[build_shot] keep_clear: removed {gone} dressing props in the action/camera space")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True)
@@ -200,6 +243,7 @@ def main():
         raise SystemExit(f"unknown kit {env.get('kit')!r}; kits: {sorted(E.KITS)}")
     kit = E.KITS[env.get("kit", "town_street")](seed=env.get("seed", 1), light=light, **env.get("params", {}))
     marks = kit["marks"]
+    keep_clear(spec, marks)
     for p in spec.get("props", []):                      # "at" [x,y,z] or "mark" + optional "offset" [dx,dy,dz]
         at = p.get("at") or [a + b for a, b in zip(marks[p["mark"]], p.get("offset", [0, 0, 0]))]
         objs = E.prop(p["kind"], tuple(at), rot_z=math.radians(p.get("rot", 0)), scale=p.get("scale", 1.0), night=light == "night")

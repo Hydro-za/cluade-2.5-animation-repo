@@ -98,10 +98,27 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
     cols = max(1, int(w / 1.7))
     shut = M(f"CF_Shut_{name}", acc_c, var=0.1, pattern="plank:2", color2="#2a2024") if rng.random() < 0.5 else None
     door_col = rng.randrange(cols)
+    door_x = x - w / 2 + (door_col + 0.5) * w / cols
+    o = -facing                                         # outward y sign
+    space_r, space_l = (x + w / 2 - 0.25) - (door_x + 0.75), (door_x - 0.75) - (x - w / 2 + 0.25)
+    shop_w = min(3.6, max(space_r, space_l))
+    shop = shop_w >= 1.6 and rng.random() < 0.85
+    sx0 = (door_x + 0.75 + shop_w / 2) if space_r >= space_l else (door_x - 0.75 - shop_w / 2)
+    flowers = rng.random() < 0.55
     for fl in range(floors):
         for c in range(cols):
             wx = x - w / 2 + (c + 0.5) * w / cols
             wz = 0.95 + fl * 2.7 + (0.35 if fl else 0)
+            if fl == 0 and shop and c != door_col and abs(wx - sx0) < shop_w / 2 + 0.5:
+                continue                                # the shop bay replaces this ground-floor window
+            if fl and flowers and rng.random() < 0.7:   # window box under the sill: trailing leaves + blooms
+                bz = wz + 0.2 - 0.09
+                objs.append(C.box(f"{name}_wbox", (0.95, 0.26, 0.2), (wx, y_front + o * 0.2, bz), M("CF_WinBox", "#7a4a32", var=0.1, pattern="plank:3", color2="#3a2418"), bevel=0.01))
+                objs.append(C.prim("ico", f"{name}_wleaf", (wx, y_front + o * 0.22, bz + 0.24), (0.5, 0.16, 0.14), M("CF_WinLeaf", "#4f8f3e", var=0.3, scale=12, grime=0.3), subdivisions=2, ink=False))
+                bc = rng.choice(["#e05a6a", "#f2c14e", "#f28ab2", "#ffffff", "#b06ad0"])
+                for k in range(4):
+                    objs.append(C.prim("ico", f"{name}_wbloom", (wx - 0.33 + k * 0.22 + rng.uniform(-0.04, 0.04), y_front + o * rng.uniform(0.14, 0.32), bz + rng.uniform(0.28, 0.36)),
+                                       (0.075,) * 3, M("CF_Bloom" + bc, bc, var=0.15, scale=8, grime=0.1), subdivisions=1, ink=False))
             if fl == 0 and c == door_col:
                 objs.append(C.box(f"{name}_doorframe", (1.25, 0.14, 2.35), (wx, y_front - facing * 0.05, 0.2), trim, bevel=0.02))
                 objs.append(C.box(f"{name}_door", (1.0, 0.12, 2.15), (wx, y_front - facing * 0.09, 0.2), door, bevel=0.01))
@@ -111,6 +128,10 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
                 objs.append(C.box(f"{name}_number", (0.18, 0.03, 0.14), (wx + 0.42, y_front - facing * 0.17, 2.0), M("CF_Brass", "#d8a640", rough=0.35), ink=False))
                 objs.append(C.box(f"{name}_step", (1.5, 0.6, 0.2), (wx, y_front - facing * 0.3, 0), M("CF_Stone", "#8d8378"), bevel=0.02))
                 objs.append(C.prim("sphere", f"{name}_knob", (wx + 0.35, y_front - facing * 0.18, 1.2), (0.05, 0.05, 0.05), M("CF_Brass", "#d8a640", rough=0.35), ink=False))
+                lx = wx + (0.85 if wx < sx0 or not shop else -0.85)   # wall lamp beside the door
+                objs.append(C.box(f"{name}_sconce", (0.08, 0.16, 0.08), (lx, y_front + o * 0.08, 2.1), M("CF_Iron", "#2f3140")))
+                objs.append(C.box(f"{name}_sconce_glass", (0.18, 0.18, 0.26), (lx, y_front + o * 0.2, 1.98), C.mat_emit("CF_SconceGlow", "#ffd9a0", 4.0 if night else 0.9), ink=False))
+                objs.append(C.box(f"{name}_sconce_cap", (0.24, 0.24, 0.05), (lx, y_front + o * 0.2, 2.24), M("CF_Iron", "#2f3140")))
                 continue
             lit = night and rng.random() < 0.6
             objs += window(f"{name}_w{fl}{c}", wx, y_front - facing * 0.02, wz + 0.2, 0.85, 1.25, facing, trim, glass, lit, shut, rng)
@@ -125,19 +146,39 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
         for k in range(9):
             objs.append(C.box(f"{name}_bal_post", (0.03, 0.03, 0.9), (bx - 0.7 + k * 0.175, y_front - facing * 0.68, 3.12), rail, ink=False))
         objs.append(C.box(f"{name}_bal_top", (1.5, 0.05, 0.05), (bx, y_front - facing * 0.68, 4.0), rail))
-    if rng.random() < 0.6:                              # shopfront: display window, painted fascia sign, striped awning
-        shop_w = min(w - 0.6, 3.6)
-        sx0 = x + (w / 2 - shop_w / 2 - 0.3) * (1 if door_col < cols / 2 else -1)
-        objs.append(C.box(f"{name}_shopframe", (shop_w + 0.2, 0.16, 2.3), (sx0, y_front - facing * 0.05, 0.4), door, bevel=0.02))
-        objs.append(C.box(f"{name}_shopglass", (shop_w, 0.12, 1.9), (sx0, y_front - facing * 0.1, 0.6), glass, ink=False))
-        for g in range(3):
-            objs.append(C.box(f"{name}_goods", (0.35, 0.3, rng.uniform(0.3, 0.7)), (sx0 - shop_w / 3 + g * shop_w / 3, y_front + facing * 0.25, 0.6),
-                              M(f"CF_Goods{g}", ["#d8463a", "#e9b44c", "#4f8a6e"][g], var=0.1), ink=False))
-        objs.append(C.box(f"{name}_fascia", (shop_w + 0.4, 0.14, 0.5), (sx0, y_front - facing * 0.1, 2.75),
+    if shop:                                            # shop bay: see-through glass, lit shelves of goods, fascia sign, awning
+        D = 0.6                                         # bay depth out from the wall
+        inside = rng.choice(["#f3e2bf", "#eed6c8", "#dfe8d0", "#f4ead8"])
+        objs.append(C.box(f"{name}_shopback", (shop_w, 0.04, 2.1), (sx0, y_front + o * 0.03, 0.45), M("CF_ShopIn" + inside, inside, var=0.08, grime=0.3, emit=0.35, pattern="stripe:2", color2=inside), ink=False))
+        objs.append(C.box(f"{name}_shopsill", (shop_w + 0.24, D, 0.48), (sx0, y_front + o * D / 2, 0), door, bevel=0.02))
+        objs.append(C.box(f"{name}_shoptop", (shop_w + 0.24, D + 0.04, 0.16), (sx0, y_front + o * D / 2, 2.4), door, bevel=0.02))
+        for sx in (-1, 1):
+            objs.append(C.box(f"{name}_shoppost", (0.12, D, 1.95), (sx0 + sx * (shop_w / 2 + 0.06), y_front + o * D / 2, 0.46), door, bevel=0.01))
+        shelf = M("CF_ShopShelf", "#8a5e3c", var=0.1, pattern="plank:2", color2="#3a2618")
+        gcols = ["#d8463a", "#e9b44c", "#4f8a6e", "#3d71c4", "#e07a8a", "#f1e7cf", "#8a5a9a", "#f28a3a"]
+        for row, (sz, dep) in enumerate(((0.48, 0.42), (1.12, 0.24), (1.66, 0.2))):
+            if row:
+                objs.append(C.box(f"{name}_shelf", (shop_w - 0.04, dep + 0.05, 0.04), (sx0, y_front + o * (0.05 + dep / 2), sz - 0.04), shelf, ink=False))
+            gx = sx0 - shop_w / 2 + 0.08
+            while gx < sx0 + shop_w / 2 - 0.2:          # goods: jars, boxes, bottles, loaves of all heights
+                gw, gh = rng.uniform(0.1, 0.22), rng.uniform(0.12, 0.34) if row else rng.uniform(0.15, 0.42)
+                gm = M("CF_Goods" + str(rng.randrange(len(gcols))), gcols[rng.randrange(len(gcols))], var=0.1, grime=0.15)
+                gy = y_front + o * (0.1 + rng.uniform(0, dep - 0.12))
+                if rng.random() < 0.45:
+                    objs.append(C.prim("cyl", f"{name}_jar", (gx + gw / 2, gy, sz + gh / 2), (gw / 2.3, gw / 2.3, gh / 2), gm, vertices=12, ink=False))
+                else:
+                    objs.append(C.box(f"{name}_good", (gw, gw * 0.8, gh), (gx + gw / 2, gy, sz), gm, ink=False, rot=(0, 0, rng.uniform(-0.15, 0.15))))
+                gx += gw + rng.uniform(0.02, 0.08)
+        pane = C.box(f"{name}_shopglass", (shop_w, 0.03, 1.92), (sx0, y_front + o * (D - 0.03), 0.48), C.mat_glass("CF_ShopGlass", "#eef6fa", clear=True), ink=False)
+        pane.visible_shadow = False
+        objs.append(pane)
+        for k in (1, 2):
+            objs.append(C.box(f"{name}_shopmull", (0.05, 0.05, 1.92), (sx0 - shop_w / 2 + k * shop_w / 3, y_front + o * (D - 0.01), 0.48), door, ink=False))
+        objs.append(C.box(f"{name}_fascia", (shop_w + 0.4, 0.14, 0.5), (sx0, y_front + o * (D + 0.05), 2.56),
                           M(f"CF_Fascia_{name}", acc_c, var=0.06, grime=0.2), bevel=0.02))
-        objs.append(C.box(f"{name}_letters", (shop_w * 0.7, 0.04, 0.2), (sx0, y_front - facing * 0.19, 2.9), M("CF_Letters", "#f6efe0"), ink=False))
+        objs.append(C.box(f"{name}_letters", (shop_w * 0.7, 0.04, 0.2), (sx0, y_front + o * (D + 0.13), 2.71), M("CF_Letters", "#f6efe0"), ink=False))
         aw = M(f"CF_Awn_{name}", acc_c, var=0.06, pattern="stripe:3", color2="#f4efe4")
-        objs.append(C.box(f"{name}_awning", (shop_w + 0.3, 1.2, 0.05), (sx0, y_front - facing * 0.6, 2.55), aw, rot=(math.radians(-16 * facing), 0, 0)))
+        objs.append(C.box(f"{name}_awning", (shop_w + 0.3, 1.1, 0.05), (sx0, y_front + o * (D + 0.62), 2.88), aw, rot=(math.radians(-16 * facing), 0, 0)))
     for k in range(rng.randrange(0, 3)):                # rooftop vents / AC boxes
         objs.append(C.box(f"{name}_vent", (0.5, 0.5, 0.4), (x + rng.uniform(-w / 3, w / 3), yc + facing * d * 0.25, h + 0.1),
                           M("CF_Vent", "#9a9ca4", var=0.08, rough=0.4), bevel=0.02))
@@ -147,6 +188,100 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
 
 
 # ------------------------------------------------------------------------------------------------ props
+def tube(name, p0, p1, r, mat, ink=True):
+    """Cylinder from p0 to p1 (local coords when parented to a root)."""
+    a, b = Vector(p0), Vector(p1)
+    d = b - a
+    return C.prim("cyl", name, tuple((a + b) / 2), (r, r, d.length / 2), mat, rot=d.to_track_quat("Z", "Y").to_euler(), vertices=10, ink=ink)
+
+
+STREET_KINDS = ("cafe", "aframe", "bike", "newsbox", "planter", "fruit_stall", "bollard")
+
+
+def street_prop(kind, rng):
+    """Pavement dressing built around the origin (x = along the wall, -y = toward the street); caller parents to a root."""
+    out = []
+    P = lambda *a, **k: out.append(C.prim(*a, **k)) or out[-1]
+    B = lambda *a, **k: out.append(C.box(*a, **k)) or out[-1]
+    iron = M("CF_Iron", "#2f3140", var=0.06, rough=0.5)
+    wood = M("CF_Wood", "#9a6a43", var=0.12, pattern="plank:1", color2="#3c2a20")
+    if kind == "cafe":                                 # bistro table, two chairs, striped parasol
+        top = M("CF_CafeTop", "#f1ece0", var=0.05, rough=0.4)
+        P("cyl", "cafe_top", (0, 0, 0.73), (0.38, 0.38, 0.02), top, vertices=24)
+        out.append(tube("cafe_stem", (0, 0, 0.02), (0, 0, 0.72), 0.03, iron))
+        P("cyl", "cafe_base", (0, 0, 0.02), (0.22, 0.22, 0.02), iron, vertices=16)
+        P("cyl", "cafe_cup", (0.12, -0.06, 0.79), (0.04, 0.04, 0.04), top, vertices=10, ink=False)
+        seat = M("CF_CafeSeat", rng.choice(["#3f6b5c", "#a8443a", "#33506e"]), var=0.06, rough=0.45)
+        for sx in (-1, 1):
+            cx = sx * 0.62
+            P("cyl", "chair_seat", (cx, 0, 0.45), (0.19, 0.19, 0.025), seat, vertices=16)
+            for lx, ly in ((-0.13, -0.13), (0.13, -0.13), (-0.13, 0.13), (0.13, 0.13)):
+                out.append(tube("chair_leg", (cx + lx * 1.15, ly * 1.15, 0), (cx + lx, ly, 0.44), 0.012, iron, ink=False))
+            out.append(tube("chair_back_l", (cx + sx * 0.16, -0.12, 0.46), (cx + sx * 0.2, -0.12, 0.9), 0.012, iron, ink=False))
+            out.append(tube("chair_back_r", (cx + sx * 0.16, 0.12, 0.46), (cx + sx * 0.2, 0.12, 0.9), 0.012, iron, ink=False))
+            B("chair_back", (0.06, 0.28, 0.16), (cx + sx * 0.2, 0, 0.72), seat)
+        cnv = M("CF_Parasol" + str(rng.randrange(3)), rng.choice(["#d8463a", "#2f7a6a", "#e9b44c"]), var=0.05, pattern="stripe:2", color2="#f4efe4")
+        out.append(tube("parasol_pole", (0, 0, 0.75), (0, 0, 2.45), 0.025, M("CF_PoleWhite", "#ece6da")))
+        P("cone", "parasol", (0, 0, 2.3), (1.25, 1.25, 0.25), cnv, vertices=16, radius1=1.0, radius2=0.0)
+    elif kind == "aframe":                             # chalkboard sign
+        board = M("CF_Chalk", "#2f3a35", var=0.15, scale=6, grime=0.2)
+        for sy in (-1, 1):
+            B("aframe_board", (0.62, 0.04, 0.95), (0, sy * 0.2, 0), wood, rot=(math.radians(sy * -12), 0, 0), bevel=0.01)
+            B("aframe_slate", (0.5, 0.02, 0.75), (0, sy * 0.225, 0.1), board, rot=(math.radians(sy * -12), 0, 0), ink=False)
+        chalk = M("CF_ChalkLine", "#f2efe6", var=0.2, scale=12)
+        for k, (wd, hc) in enumerate(((0.36, "#f2efe6"), (0.28, "#f2c14e"), (0.32, "#f2efe6"), (0.2, "#e07a8a"))):
+            B("chalk_line", (wd, 0.01, 0.045), (0, -0.25 + k * 0.0, 0.68 - k * 0.14), M("CF_ChalkLine" + hc, hc, var=0.2, scale=12),
+              rot=(math.radians(12), 0, 0), ink=False)
+    elif kind == "bike":                               # leaning bicycle, x = along the wall
+        fr = M("CF_BikeFrame" + str(rng.randrange(3)), rng.choice(["#d8463a", "#3d71c4", "#2f7a6a"]), var=0.05, rough=0.35)
+        tyre = M("CF_Tyre", "#2c2a33", var=0.05, rough=0.8)
+        for wx in (-0.52, 0.52):
+            P("torus", "bike_wheel", (wx, 0, 0.34), (1, 1, 1), tyre, rot=(math.pi / 2, 0, 0), major_radius=0.32, minor_radius=0.022, major_segments=32, minor_segments=8)
+            P("cyl", "bike_hub", (wx, 0, 0.34), (0.03, 0.03, 0.04), iron, rot=(math.pi / 2, 0, 0), vertices=8, ink=False)
+        pts = {"bb": (-0.02, 0, 0.3), "seat": (-0.15, 0, 0.82), "head": (0.38, 0, 0.82), "rw": (-0.52, 0, 0.34), "fw": (0.52, 0, 0.34)}
+        for a, b in (("bb", "seat"), ("bb", "head"), ("seat", "head"), ("bb", "rw"), ("seat", "rw"), ("head", "fw")):
+            out.append(tube("bike_tube", pts[a], pts[b], 0.018, fr, ink=False))
+        B("bike_saddle", (0.22, 0.09, 0.05), (-0.18, 0, 0.86), M("CF_Saddle", "#3a2c26", var=0.08))
+        out.append(tube("bike_bar", (0.4, -0.24, 0.94), (0.4, 0.24, 0.94), 0.016, iron, ink=False))
+        out.append(tube("bike_stem", (0.38, 0, 0.82), (0.4, 0, 0.94), 0.016, iron, ink=False))
+        B("bike_basket", (0.26, 0.3, 0.18), (0.58, 0, 0.78), M("CF_Wicker", "#c89a5a", var=0.2, pattern="plank:6", color2="#7a5a32"), bevel=0.01)
+    elif kind == "newsbox":
+        col = rng.choice(["#3d71c4", "#d8463a", "#f2c14e"])
+        B("news_body", (0.52, 0.42, 0.62), (0, 0, 0.38), M("CF_News" + col, col, var=0.06, rough=0.4, grime=0.3), bevel=0.02)
+        B("news_window", (0.38, 0.02, 0.3), (0, -0.21, 0.62), M("CF_Newspaper", "#ebe4d2", var=0.25, scale=14, pattern="stripe:8", color2="#9a958a"), ink=False)
+        B("news_top", (0.56, 0.46, 0.04), (0, 0, 1.0), M("CF_News" + col, col))
+        for lx, ly in ((-0.2, -0.15), (0.2, -0.15), (-0.2, 0.15), (0.2, 0.15)):
+            B("news_leg", (0.04, 0.04, 0.38), (lx, ly, 0), iron)
+    elif kind == "planter":
+        B("planter_box", (1.3, 0.55, 0.5), (0, 0, 0), M("CF_Planter", "#b9b0a2", var=0.08, grime=0.4, pattern="slab:0.65", color2="#7d7468"), bevel=0.03)
+        B("planter_soil", (1.2, 0.45, 0.04), (0, 0, 0.47), M("CF_Soil", "#4a3528", var=0.3, scale=10), ink=False)
+        lf = M("CF_Shrub" + str(rng.randrange(2)), rng.choice(["#4f8f3e", "#5d9c46"]), var=0.35, scale=9, grime=0.5)
+        for k in range(4):
+            P("ico", "shrub", (-0.45 + k * 0.3 + rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), 0.68 + rng.uniform(0, 0.12)), (0.28, 0.24, rng.uniform(0.25, 0.36)), lf, subdivisions=2)
+        if rng.random() < 0.6:
+            bc = rng.choice(["#e05a6a", "#f2c14e", "#f28ab2", "#ffffff"])
+            for k in range(6):
+                P("ico", "bloom", (rng.uniform(-0.55, 0.55), rng.uniform(-0.2, 0.2), rng.uniform(0.85, 1.0)), (0.07,) * 3, M("CF_Bloom" + bc, bc, var=0.15, scale=8, grime=0.1), subdivisions=1, ink=False)
+    elif kind == "fruit_stall":                        # tilted crates of fruit on a trestle
+        B("stall_table", (1.5, 0.75, 0.06), (0, 0, 0.72), wood, bevel=0.01)
+        for lx in (-0.65, 0.65):
+            for ly in (-0.3, 0.3):
+                B("stall_leg", (0.06, 0.06, 0.72), (lx, ly, 0), wood)
+        crate = M("CF_FruitCrate", "#c8a070", var=0.15, pattern="plank:3", color2="#6a4a2a")
+        for k, fc in enumerate(rng.sample(["#d8352e", "#f28a2a", "#f2d23a", "#7cbf4a", "#8a3a6a"], 3)):
+            cx = -0.48 + k * 0.48
+            B("fruit_crate", (0.44, 0.6, 0.16), (cx, 0.02, 0.78), crate, rot=(math.radians(14), 0, 0), bevel=0.01)
+            fm = M("CF_Fruit" + fc, fc, var=0.12, rough=0.35, grime=0.1)
+            for i in range(9):
+                fx, fy = (i % 3 - 1) * 0.12, (i // 3 - 1) * 0.16
+                P("sphere", "fruit", (cx + fx + rng.uniform(-0.02, 0.02), fy + 0.02, 0.95 + fy * 0.25 + rng.uniform(0, 0.03)), (0.065,) * 3, fm, segments=12, ring_count=8, ink=False)
+    elif kind == "bollard":
+        P("cyl", "bollard", (0, 0, 0.45), (0.09, 0.09, 0.45), iron, vertices=12)
+        P("sphere", "bollard_cap", (0, 0, 0.9), (0.1, 0.1, 0.07), iron, segments=12, ring_count=6)
+        P("cyl", "bollard_band", (0, 0, 0.75), (0.095, 0.095, 0.03), M("CF_Brass", "#d8a640", rough=0.35), vertices=12, ink=False)
+    return out
+
+
 def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
     x, y, z = loc
     out = []
@@ -154,7 +289,14 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
     B = lambda *a, **k: out.append(C.box(*a, **k)) or out[-1]
     iron = M("CF_Iron", "#2f3140", var=0.06, rough=0.5)
     wood = M("CF_Wood", "#9a6a43", var=0.12, pattern="plank:1", color2="#3c2a20")
-    if kind == "lamp":
+    if kind in STREET_KINDS:
+        root = C.link(bpy.data.objects.new(kind, None), "PROPS")
+        root.location, root.rotation_euler, root.scale = (x, y, z), (0, 0, rot_z), (scale,) * 3
+        for o in street_prop(kind, rng or C.seeded(int(abs(x * 31 + y * 17)) + 3)):
+            o.parent = root
+            out.append(o)
+        out.append(root)
+    elif kind == "lamp":
         P("cyl", "lamp_pole", (x, y, 1.6 * scale), (0.07, 0.07, 1.6 * scale), iron, vertices=12)
         B("lamp_base", (0.3, 0.3, 0.35), (x, y, 0), iron)
         lantern = C.mat_emit("CF_LampGlow", "#ffd08a", 6.0 if night else 1.2)
@@ -417,6 +559,14 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
         for o in out:
             o.parent = hub if o in spin else root
         out += [root, hub]
+    tops = [o for o in out if o.parent is None]
+    if len(tops) > 1:                                  # loose world-space parts: one root at loc, so a shot can remove the prop whole
+        root = C.link(bpy.data.objects.new(kind, None), "PROPS")
+        root.location = (x, y, z)
+        inv = Matrix.Translation((x, y, z)).inverted()
+        for o in tops:
+            o.parent, o.matrix_parent_inverse = root, inv
+        out.append(root)
     for o in out:
         o["cf_kind"] = "prop"
         if o.users_collection and o.users_collection[0].name == "WORLD":
@@ -655,14 +805,14 @@ def railroad(seed=1, light="day", length=90.0, **_):
 
 
 # ------------------------------------------------------------------------------------------------ more location kits
-def scatter_tufts(name, x0, x1, y0, y1, count, rng, colors=("#6fa852", "#5f9a4a", "#86b85a"), h=(0.05, 0.14)):
+def scatter_tufts(name, x0, x1, y0, y1, count, rng, colors=("#6fa852", "#5f9a4a", "#86b85a"), h=(0.05, 0.14), z=0.05):
     """Grass/weed tufts as one merged mesh of thin cones (fast). No ink."""
     import bmesh
     bm = bmesh.new()
     mats = [M(f"CF_Tuft{i}", c, var=0.2, scale=6, grime=0.0) for i, c in enumerate(colors)]
     for i in range(count):
         res = bmesh.ops.create_cone(bm, cap_ends=False, segments=4, radius1=rng.uniform(0.012, 0.025), radius2=0.0, depth=rng.uniform(*h))
-        m = (Matrix.Translation((rng.uniform(x0, x1), rng.uniform(y0, y1), 0.05))
+        m = (Matrix.Translation((rng.uniform(x0, x1), rng.uniform(y0, y1), z))
              @ Euler((rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 3))).to_matrix().to_4x4())
         bmesh.ops.transform(bm, matrix=m, verts=res["verts"])
         slot = rng.randrange(len(mats))
@@ -1036,7 +1186,7 @@ def intersection(seed=1, light="day", reach=60.0, **_):
     rng = C.seeded(seed)
     night = light == "night"
     R, SW = 4.2, 4.0                                     # road half-width, sidewalk width
-    asphalt = M("CF_Asphalt", "#8a8690", var=0.16, scale=2.5, grime=0.1)
+    asphalt = M("CF_Asphalt", "#76747a", var=0.22, scale=5.0, grime=0.1, pattern="tile:0.35", color2="#5f5d63")   # worn, hairline cracks
     C.box("ground_far", (900, 900, 0.1), (0, 0, -0.2), M("CF_Grass", "#6aa84f", var=0.25, scale=0.6, grime=0.0), ink=False)
     C.box("road_x", (2 * reach + 40, 2 * R, 0.06), (0, 0, -0.06), asphalt, ink=False)
     C.box("road_y", (2 * R, 2 * reach + 40, 0.06), (0, 0, -0.062), asphalt, ink=False)   # 2 mm under road_x: no z-fight in the junction
@@ -1045,6 +1195,10 @@ def intersection(seed=1, light="day", reach=60.0, **_):
         ax = rng.choice([0, 1])
         px, py = (rng.uniform(-reach, reach), rng.uniform(-R + 0.6, R - 0.6)) if ax else (rng.uniform(-R + 0.6, R - 0.6), rng.uniform(-reach, reach))
         C.box("road_patch", (rng.uniform(0.8, 2.6), rng.uniform(0.6, 1.6), 0.004), (px, py, 0.0), patch, rot=(0, 0, rng.uniform(-0.2, 0.2)), ink=False)
+    gutter = M("CF_Gutter", "#5d5a5f", var=0.18, scale=4, grime=0.2)
+    for sgn in (-1, 1):                                  # darker, dirtier gutter strip along every kerb
+        C.box("gutter_x", (2 * reach + 40, 0.4, 0.003), (0, sgn * (R - 0.2), 0.0), gutter, ink=False)
+        C.box("gutter_y", (0.4, 2 * reach + 40, 0.003), (sgn * (R - 0.2), 0, -0.001), gutter, ink=False)
     iron = M("CF_Iron", "#2f3140", var=0.06, rough=0.5)
     for mx, my in ((1.8, -1.6), (-9, 1.8), (12, -1.9), (-1.7, 10), (1.9, -14)):
         C.prim("cyl", "manhole", (mx, my, 0.004), (0.36, 0.36, 0.006), iron, vertices=20, ink=False)
@@ -1061,7 +1215,7 @@ def intersection(seed=1, light="day", reach=60.0, **_):
             C.box("zebra", (2.6, 0.55, 0.012), (sgn * (R + 1.5), off, 0.012), white, ink=False)
         C.box("stop_line", (0.3, R, 0.012), (sgn * (R + 3.1), -sgn * R / 2, 0.012), white, ink=False)
         C.box("stop_line", (R, 0.3, 0.012), (sgn * R / 2, sgn * (R + 3.1), 0.012), white, ink=False)
-    walk = M("CF_Pavers", "#c9b9a3", var=0.12, scale=1.5, grime=0.3, pattern="brick:4", color2="#8f7f6c")
+    walk = M("CF_Pavers", "#cdc3b3", var=0.14, scale=0.9, grime=0.3, pattern="slab:0.6", color2="#6f6458")
     curb = M("CF_Curb", "#d8d2c6", var=0.06, grime=0.3)
     L = reach + 20
     for sx in (-1, 1):
@@ -1106,10 +1260,37 @@ def intersection(seed=1, light="day", reach=60.0, **_):
                 prop("tree", (sx * (d + 5), sy * (S + 0.3), 0.15), rng=rng, scale=rng.uniform(0.8, 1.0))
                 prop("tree", (sx * (S + 0.3), sy * (d + 5), 0.15), rng=rng, scale=rng.uniform(0.8, 1.0))
             prop("bench", (sx * (S + 6.5), sy * (B0 - 0.9), 0.15), rot_z=0 if sy < 0 else math.pi, rng=rng)
-            for k in range(4):
-                prop(rng.choice(["flowerpot", "crate", "barrel", "flowerpot"]), (sx * rng.uniform(B0 + 1, reach - 5), sy * (B0 - 0.5), 0.15),
-                     rot_z=rng.uniform(-0.3, 0.3), rng=rng)
-                prop(rng.choice(["flowerpot", "crate", "sign"]), (sx * (B0 - 0.5), sy * rng.uniform(B0 + 9, reach - 5), 0.15), rng=rng)
+            # pavement dressing against the house fronts (shop bays stick out 0.6 m): cafe tables, stalls, bikes, signs
+            kinds = ["cafe", "cafe", "planter", "planter", "bike", "bike", "aframe", "aframe", "newsbox", "fruit_stall",
+                     "flowerpot", "flowerpot", "barrel", "crate"]
+            for along_x in (True, False):
+                t = B0 + (2.0 if along_x else 10.0)
+                while t < reach - 4:
+                    kd = rng.choice(kinds)
+                    off = B0 - (1.55 if kd in ("cafe", "fruit_stall") else 0.95)
+                    if along_x:
+                        loc, rz = (sx * t, sy * off, 0.15), (math.pi if sy < 0 else 0.0)
+                    else:
+                        loc, rz = (sx * off, sy * t, 0.15), (math.pi / 2 if sx < 0 else -math.pi / 2)
+                    if (along_x and abs(sx * t - sx * (S + 6.5)) > 1.6) or not along_x:     # keep the bench free
+                        prop(kd, loc, rot_z=rz + rng.uniform(-0.08, 0.08), rng=rng)
+                    t += rng.uniform(2.4, 4.2)
+            for k in range(3):                           # bollards by the crossings
+                prop("bollard", (sx * (R + 0.45 + 0.0), sy * (R + 3.0 + k * 1.3), 0.15), rng=rng)
+                prop("bollard", (sx * (R + 3.0 + k * 1.3), sy * (R + 0.45), 0.15), rng=rng)
+            for along_x in (True, False):               # parked cars along the kerb, nose with the traffic
+                t = R + SW + 5.0
+                while t < reach - 4:
+                    if rng.random() < 0.6:
+                        if along_x:
+                            prop("car", (sx * t, sy * (R - 1.15), 0.0), rot_z=0.0 if sy < 0 else math.pi, rng=rng)
+                        else:
+                            prop("car", (sx * (R - 1.15), sy * t, 0.0), rot_z=math.pi / 2 if sx > 0 else -math.pi / 2, rng=rng)
+                    t += rng.uniform(5.2, 7.5)
+            # weeds in the joints along house fronts and kerbs
+            for (ax0, ax1, ay0, ay1) in ((sx * B0, sx * reach, sy * (B0 - 0.12), sy * (B0 - 0.02)), (sx * (R + 0.3), sx * reach, sy * (R + 0.26), sy * (R + 0.36)),
+                                         (sx * (B0 - 0.12), sx * (B0 - 0.02), sy * B0, sy * reach), (sx * (R + 0.26), sx * (R + 0.36), sy * (R + 0.3), sy * reach)):
+                scatter_tufts("weeds", min(ax0, ax1), max(ax0, ax1), min(ay0, ay1), max(ay0, ay1), 700, rng, h=(0.04, 0.12), z=0.15)
     bunting("flags_x", (-14, -B0 + 0.3, 6.5), (-14, B0 - 0.3, 6.5), 0.8, rng, n=20)
     bunting("flags_y", (B0 - 0.3, 14, 6.5), (-B0 + 0.3, 14, 6.5), 0.8, rng, n=20)
     for k in range(5):

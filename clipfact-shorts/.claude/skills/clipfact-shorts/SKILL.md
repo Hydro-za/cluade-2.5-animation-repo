@@ -103,6 +103,10 @@ Optional audio: `audio/music.wav` is looped and ducked under the voice automatic
 - Rig/animation: pose-to-pose holds (3-7 f moves, 8-30 f holds, 8 % overshoot, head/forearm/hand follow-through) over
   continuous breathing; auto-grounded legs (no floating or sinking feet); walks with knee lift, pelvis twist, counter-
   rotating chest, heel strike, anticipation and settle; eyes and head track the `look` target with saccades; blinks.
+- Sets are dressed, never bare: slab paving with weeds in the joints, see-through shop bays with lit shelves of goods,
+  window flower boxes, door lamps, cafe tables, fruit stalls, bikes, chalkboards, planters, parked cars.
+  build_shot removes dressing that stands where a character stands or walks, at the camera or on its sight line to a
+  character (keep_clear), so place actors freely. Wide shots look DOWN the street (depth), not flat at one facade.
 - Staging: cheat bodies 3/4 to camera (world yaw), heads turn to the partner. Over-the-shoulder close-ups keep the
   foreground shoulder at the frame edge. Establishing shots street-level, never overhead.
 - Light: one warm sun + cool sky fill, real shadows and AO, no colour cast, no ink lines (`ink: none`).

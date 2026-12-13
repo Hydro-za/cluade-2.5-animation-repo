@@ -350,17 +350,25 @@ def _pattern(n, l, tc, pattern, col_in, seam_col):
     mix = n.new("ShaderNodeMix"); mix.data_type = "RGBA"
     l.new(col_in, mix.inputs["A"])
     mix.inputs["B"].default_value = seam_col
-    if kind == "brick":
+    if kind in ("brick", "slab"):
         b = n.new("ShaderNodeTexBrick")
-        b.inputs["Scale"].default_value = 4.0 * sc
-        b.inputs["Mortar Size"].default_value = 0.018
-        b.inputs["Color1"].default_value = (1, 1, 1, 1); b.inputs["Color2"].default_value = (0.86, 0.86, 0.86, 1)
         b.inputs["Mortar"].default_value = (0, 0, 0, 1)
-        # project on x+y so both wall orientations get bricks
-        sep = n.new("ShaderNodeSeparateXYZ"); comb = n.new("ShaderNodeCombineXYZ"); add = n.new("ShaderNodeMath")
-        l.new(mapping.outputs[0], sep.inputs[0]); l.new(sep.outputs["X"], add.inputs[0]); l.new(sep.outputs["Y"], add.inputs[1])
-        l.new(add.outputs[0], comb.inputs["X"]); l.new(sep.outputs["Z"], comb.inputs["Y"])
-        l.new(comb.outputs[0], b.inputs["Vector"])
+        if kind == "slab":                               # square paving slabs on the ground plane, sc = slab size in m
+            b.offset = 0.5
+            b.inputs["Scale"].default_value = 1.0 / sc
+            b.inputs["Brick Width"].default_value, b.inputs["Row Height"].default_value = 1.0, 1.0
+            b.inputs["Mortar Size"].default_value, b.inputs["Mortar Smooth"].default_value = 0.022, 0.3
+            b.inputs["Color1"].default_value = (1, 1, 1, 1); b.inputs["Color2"].default_value = (0.78, 0.77, 0.75, 1)
+            l.new(mapping.outputs[0], b.inputs["Vector"])
+        else:
+            b.inputs["Scale"].default_value = 4.0 * sc
+            b.inputs["Mortar Size"].default_value = 0.018
+            b.inputs["Color1"].default_value = (1, 1, 1, 1); b.inputs["Color2"].default_value = (0.86, 0.86, 0.86, 1)
+            # project on x+y so both wall orientations get bricks
+            sep = n.new("ShaderNodeSeparateXYZ"); comb = n.new("ShaderNodeCombineXYZ"); add = n.new("ShaderNodeMath")
+            l.new(mapping.outputs[0], sep.inputs[0]); l.new(sep.outputs["X"], add.inputs[0]); l.new(sep.outputs["Y"], add.inputs[1])
+            l.new(add.outputs[0], comb.inputs["X"]); l.new(sep.outputs["Z"], comb.inputs["Y"])
+            l.new(comb.outputs[0], b.inputs["Vector"])
         inv = n.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
         l.new(b.outputs["Fac"], inv.inputs[1])
         mulc = n.new("ShaderNodeMix"); mulc.data_type = "RGBA"; mulc.blend_type = "MULTIPLY"; mulc.inputs["Factor"].default_value = 1
@@ -401,12 +409,18 @@ def mat_emit(name, color, strength=3.0):
     return _finish(m, e.outputs[0], n, l)
 
 
-def mat_glass(name, tint="#9cc7e0"):
+def mat_glass(name, tint="#9cc7e0", clear=False):
+    """Dark reflective pane (a room behind it), or clear=True: see-through shop glass (give it visible_shadow=False)."""
     m, n, l = new_mat(name)
     if n is None:
         return m
     b = n.new("ShaderNodeBsdfPrincipled")
     c = hexrgb(tint)
+    if clear:
+        b.inputs["Base Color"].default_value = c
+        b.inputs["Transmission Weight"].default_value = 1.0
+        b.inputs["Roughness"].default_value, b.inputs["IOR"].default_value = 0.02, 1.05
+        return _finish(m, b.outputs[0], n, l)
     b.inputs["Base Color"].default_value = (c[0] * 0.22, c[1] * 0.22, c[2] * 0.22, 1)   # dark room behind the pane
     b.inputs["Roughness"].default_value = 0.05     # real glass: crisp reflections of sky and the street opposite
     b.inputs["Specular IOR Level"].default_value = 0.5
