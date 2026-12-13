@@ -1,0 +1,17 @@
+id: skeptic
+generated_by: story_plan
+name: Professor
+build: stocky
+outfit:
+  top: '#7a5236'
+  top_style: suit
+  pattern: pinstripe
+  shirt: '#f1e7cf'
+  bottom: '#4a3a30'
+  accent: '#2f5d50'
+  accessory: bowtie
+  extras:
+  - moustache
+hair:
+  style: tuft
+  color: '#ece6da'

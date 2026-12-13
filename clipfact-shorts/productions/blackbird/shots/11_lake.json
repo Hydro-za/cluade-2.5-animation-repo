@@ -1,0 +1,48 @@
+{
+ "id": "11_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  148
+ ],
+ "transition": "dissolve",
+ "say": "And when it passes the wind's speed, instead of slowing down, it keeps accelerating.",
+ "environment": {
+  "kit": "dry_lake",
+  "seed": 3,
+  "light": "golden",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
+ "characters": [],
+ "camera": {
+  "shot": "EWS",
+  "target": [
+   6,
+   0,
+   0
+  ],
+  "subject_h": 4.0,
+  "side": 80,
+  "move": "track"
+ },
+ "props": [
+  {
+   "kind": "propcar",
+   "mark": "car",
+   "drive": [
+    14,
+    0,
+    0
+   ]
+  }
+ ]
+}

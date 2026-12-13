@@ -201,7 +201,13 @@ def main():
     marks = kit["marks"]
     for p in spec.get("props", []):                      # "at" [x,y,z] or "mark" + optional "offset" [dx,dy,dz]
         at = p.get("at") or [a + b for a, b in zip(marks[p["mark"]], p.get("offset", [0, 0, 0]))]
-        E.prop(p["kind"], tuple(at), rot_z=math.radians(p.get("rot", 0)), scale=p.get("scale", 1.0), night=light == "night")
+        objs = E.prop(p["kind"], tuple(at), rot_z=math.radians(p.get("rot", 0)), scale=p.get("scale", 1.0), night=light == "night")
+        if p.get("drive"):                               # [dx,dy,dz] metres over the shot, constant speed (per-frame keys)
+            for o in [o for o in objs if o.parent is None]:
+                start = Vector(o.location)
+                for f in range(n):
+                    o.location = start + Vector(p["drive"]) * (f / max(1, n - 1))
+                    o.keyframe_insert("location", frame=f)
     cam = C.camera(lens=35)
     assets = cf.project_dir() / cfg["paths"]["assets"] / "characters"
     chars, tls = {}, {}

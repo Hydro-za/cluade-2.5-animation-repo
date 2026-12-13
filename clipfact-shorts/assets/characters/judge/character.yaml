@@ -1,0 +1,16 @@
+id: judge
+generated_by: story_plan
+name: Observer
+outfit:
+  top: '#3f7a5a'
+  top_style: uniform
+  bottom: '#2f3550'
+  accent: '#e9b44c'
+  hat: hat_cap
+  hat_color: '#2f5d50'
+  extras:
+  - badge
+  - pens
+hair:
+  style: short
+  color: '#3a2a22'

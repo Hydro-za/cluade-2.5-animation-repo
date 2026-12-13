@@ -1,0 +1,46 @@
+{
+ "id": "13_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  72
+ ],
+ "transition": "dissolve",
+ "say": "Up to about 2.8 times the wind speed.",
+ "environment": {
+  "kit": "tabletop",
+  "seed": 13,
+  "light": "golden",
+  "params": {
+   "hero": "pocket_watch",
+   "surface": "#8a5a3a",
+   "clutter": [
+    "paper",
+    "coin"
+   ]
+  }
+ },
+ "camera": {
+  "shot": "ECU",
+  "mark": "hero",
+  "subject_h": 0.1,
+  "frame_h": 0.3,
+  "height": 2.6,
+  "side": 20,
+  "move": "push_in",
+  "amount": 0.5,
+  "reframe": false
+ },
+ "dof": {
+  "fstop": 1.4
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ }
+}

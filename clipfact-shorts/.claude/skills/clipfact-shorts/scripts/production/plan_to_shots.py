@@ -37,7 +37,7 @@ sys.path.insert(0, str(HERE.parent / "lib"))
 import cfcommon as cf  # noqa: E402
 
 # kept in step with blender/cfb_env.py KITS, cfb_core.LIGHTS, cfb_char.PRESETS (checked by --selftest)
-KITS = {"town_street", "interior", "railroad", "mine_tunnel", "shop", "road_field", "tabletop"}
+KITS = {"town_street", "interior", "railroad", "mine_tunnel", "shop", "road_field", "tabletop", "dry_lake"}
 LIGHTS = {"day", "golden", "night", "interior", "lantern", "storm"}
 PRESETS = {"neutral", "happy", "laughing", "whistling", "shocked", "angry", "determined", "smug", "sad", "worried",
            "content", "uneasy"}

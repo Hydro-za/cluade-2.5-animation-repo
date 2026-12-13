@@ -1,0 +1,53 @@
+{
+ "id": "04_workshop",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  57
+ ],
+ "transition": "dissolve",
+ "say": "Meet engineer Rick Cavallaro.",
+ "environment": {
+  "kit": "interior",
+  "seed": 5,
+  "light": "interior",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.2,
+  "gain": [
+   1.05,
+   1.0,
+   0.93
+  ],
+  "vignette": 0.34,
+  "bloom_strength": 0.3
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "right",
+   "mark": "center",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 8,
+     "to": 57
+    }
+   ],
+   "lipsync": true
+  }
+ ],
+ "camera": {
+  "shot": "MCU",
+  "side": 40,
+  "move": "push_in",
+  "subject": "rick"
+ }
+}

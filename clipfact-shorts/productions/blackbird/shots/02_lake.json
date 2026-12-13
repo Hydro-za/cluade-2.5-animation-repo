@@ -1,0 +1,48 @@
+{
+ "id": "02_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  141
+ ],
+ "transition": "whip",
+ "say": "Now imagine that car driving directly downwind, faster than the wind pushing it.",
+ "environment": {
+  "kit": "dry_lake",
+  "seed": 3,
+  "light": "golden",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
+ "characters": [],
+ "camera": {
+  "shot": "WS",
+  "target": [
+   3,
+   0,
+   0
+  ],
+  "subject_h": 4.0,
+  "side": 70,
+  "move": "track"
+ },
+ "props": [
+  {
+   "kind": "propcar",
+   "mark": "car",
+   "drive": [
+    8,
+    0,
+    0
+   ]
+  }
+ ]
+}

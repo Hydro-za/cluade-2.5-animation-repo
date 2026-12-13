@@ -1,0 +1,66 @@
+{
+ "id": "06_workshop",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  92
+ ],
+ "transition": "dissolve",
+ "say": "Everyone said his idea broke the laws of physics.",
+ "environment": {
+  "kit": "interior",
+  "seed": 5,
+  "light": "interior",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.2,
+  "gain": [
+   1.05,
+   1.0,
+   0.93
+  ],
+  "vignette": 0.34,
+  "bloom_strength": 0.3
+ },
+ "characters": [
+  {
+   "id": "skeptic",
+   "face": "left",
+   "mark": "by_table",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "angry"
+    }
+   ],
+   "performance": [
+    {
+     "do": "point",
+     "from": 13,
+     "to": 92
+    }
+   ]
+  },
+  {
+   "id": "rick",
+   "face": "right",
+   "mark": "center",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "worried"
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "WS",
+  "side": 25,
+  "subject": "skeptic",
+  "fit": [
+   "skeptic",
+   "rick"
+  ]
+ }
+}

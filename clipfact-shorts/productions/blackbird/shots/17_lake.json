@@ -1,0 +1,46 @@
+{
+ "id": "17_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  135
+ ],
+ "transition": "dissolve",
+ "say": "In July 2010, Blackbird hit 27.7 miles per hour in a 10 mile per hour wind,",
+ "environment": {
+  "kit": "tabletop",
+  "seed": 17,
+  "light": "golden",
+  "params": {
+   "hero": "newspaper",
+   "surface": "#8a5a3a",
+   "clutter": [
+    "coin",
+    "pocket_watch"
+   ]
+  }
+ },
+ "camera": {
+  "shot": "ECU",
+  "mark": "hero",
+  "subject_h": 0.1,
+  "frame_h": 0.8,
+  "height": 2.6,
+  "side": 20,
+  "move": "push_in",
+  "amount": 0.5,
+  "reframe": false
+ },
+ "dof": {
+  "fstop": 1.4
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ }
+}

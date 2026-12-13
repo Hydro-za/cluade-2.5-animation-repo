@@ -1,0 +1,49 @@
+{
+ "id": "09_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  70
+ ],
+ "transition": "dissolve",
+ "say": "The wind pushes the vehicle forward.",
+ "environment": {
+  "kit": "dry_lake",
+  "seed": 3,
+  "light": "golden",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
+ "characters": [],
+ "camera": {
+  "shot": "MS",
+  "target": [
+   1,
+   0,
+   0.5
+  ],
+  "subject_h": 1.6,
+  "side": 60,
+  "height": "low",
+  "move": "track"
+ },
+ "props": [
+  {
+   "kind": "propcar",
+   "mark": "car",
+   "drive": [
+    3,
+    0,
+    0
+   ]
+  }
+ ]
+}

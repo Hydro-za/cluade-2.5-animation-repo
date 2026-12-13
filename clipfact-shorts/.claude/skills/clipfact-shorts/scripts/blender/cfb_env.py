@@ -269,6 +269,30 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
         for sx in (-1, 1):
             B("post", (0.22, 0.22, 2.6), (x + sx * 1.35, y, 0), tw, rot=(0, math.radians(sx * -3), 0))
         B("header", (3.1, 0.26, 0.26), (x, y, 2.55), tw)
+    elif kind == "propcar":                            # wind-powered downwind cart: 3 wheels, big rotor on a pylon; x = forward
+        s = scale
+        root = C.link(bpy.data.objects.new("propcar", None), "PROPS")
+        root.location, root.rotation_euler = (x, y, z), (0, 0, rot_z)
+        red, white = M("CF_CarRed", "#d8463a", var=0.05, rough=0.35), M("CF_CarWhite", "#f1ece0", var=0.04, rough=0.4)
+        tyre = M("CF_Tyre", "#2c2a33", var=0.05, rough=0.8)
+        B("car_body", (3.4 * s, 0.6 * s, 0.45 * s), (0.2 * s, 0, 0.42 * s), red, bevel=0.06)
+        P("ico", "car_nose", (1.9 * s, 0, 0.64 * s), (0.45 * s, 0.3 * s, 0.22 * s), red, subdivisions=2)
+        P("ico", "car_canopy", (0.9 * s, 0, 0.9 * s), (0.55 * s, 0.26 * s, 0.2 * s), C.mat_glass("CF_Canopy", "#9cc7e0"), subdivisions=2)
+        B("car_axle", (0.12 * s, 2.0 * s, 0.1 * s), (-1.0 * s, 0, 0.32 * s), iron)
+        for wx, wy in ((-1.0, -1.0), (-1.0, 1.0), (1.6, 0.0)):
+            P("torus", "car_wheel", (wx * s, wy * s, 0.32 * s), (1, 1, 1), tyre, rot=(math.pi / 2, 0, 0),
+              major_radius=0.25 * s, minor_radius=0.08 * s)
+            P("cyl", "car_wheel_hub", (wx * s, wy * s, 0.32 * s), (0.2 * s, 0.2 * s, 0.05 * s), white, rot=(math.pi / 2, 0, 0), vertices=16)
+        B("car_pylon", (0.3 * s, 0.16 * s, 2.7 * s), (-0.6 * s, 0, 0.8 * s), white, bevel=0.03)
+        hub = C.link(bpy.data.objects.new("rotor", None), "PROPS")
+        hub.parent, hub.location = root, (-0.85 * s, 0, 3.45 * s)
+        hub.driver_add("rotation_euler", 0).driver.expression = "frame*0.35"     # ~1.7 rev/s: reads as spinning, no strobe
+        spin = [P("cyl", "rotor_hub", (0, 0, 0), (0.2 * s, 0.2 * s, 0.25 * s), red, rot=(0, math.pi / 2, 0), vertices=16)]
+        for k in (0.0, math.pi):
+            spin.append(B("rotor_blade", (0.05 * s, 0.34 * s, 2.3 * s), (0, 0, 0.12 * s), white, rot=(k, 0, 0.3), bevel=0.02))
+        for o in out:
+            o.parent = hub if o in spin else root
+        out += [root, hub]
     for o in out:
         o["cf_kind"] = "prop"
         if o.users_collection and o.users_collection[0].name == "WORLD":
@@ -663,5 +687,20 @@ def tabletop(seed=1, light="interior", hero="coin", surface="#8a5a3a", clutter=(
     return {"marks": {"hero": (0.0, 0.0, 0.0)}, "ground_z": 0.0, "kit": "tabletop"}
 
 
+def dry_lake(seed=1, light="day", **_):
+    """Dry lake bed (playa): flat cracked clay to the horizon, low far mountains, scattered stones. Wind runs along +X."""
+    rng = C.seeded(seed)
+    clay = M("CF_Playa", "#e2cfa6", var=0.18, scale=0.4, grime=0.15, pattern="tile:0.7", color2="#a88a62")
+    C.box("ground", (600, 600, 0.1), (0, 0, -0.1), clay, ink=False)
+    scatter_stones("stones", -30, 30, -14, 14, 0.0, 160, rng)
+    for i in range(9):
+        col = ("#a77a8f", "#8f6f93", "#b98a7a")[i % 3]
+        C.prim("ico", "mountain", (rng.uniform(-260, 260), rng.uniform(140, 260), -30), (rng.uniform(40, 90), rng.uniform(20, 40), rng.uniform(30, 55)),
+               M("CF_Mtn" + str(i % 3), col, var=0.15, scale=0.03, grime=0.0), subdivisions=2, ink=False, coll="FAR")   # FAR: no Freestyle outline
+    marks = {"start": (0.0, 0.0, 0.0), "car": (0.0, 0.0, 0.0), "beside": (1.0, -2.4, 0.0), "far": (25.0, 3.0, 0.0)}
+    return {"marks": marks, "ground_z": 0.0, "kit": "dry_lake"}
+
+
 KITS = {"town_street": town_street, "interior": interior, "railroad": railroad, "mine_tunnel": mine_tunnel, "shop": shop,
-        "road_field": road_field, "tabletop": tabletop}
+        "road_field": road_field, "tabletop": tabletop,
+        "dry_lake": dry_lake}

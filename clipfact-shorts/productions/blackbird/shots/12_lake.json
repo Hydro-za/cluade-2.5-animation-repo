@@ -1,0 +1,54 @@
+{
+ "id": "12_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  106
+ ],
+ "transition": "dissolve",
+ "say": "It travels directly downwind, faster than the wind itself!",
+ "environment": {
+  "kit": "dry_lake",
+  "seed": 3,
+  "light": "golden",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "left",
+   "mark": "beside",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "shocked"
+    },
+    {
+     "f": 53,
+     "preset": "laughing"
+    }
+   ],
+   "performance": [
+    {
+     "do": "surprise",
+     "from": 49,
+     "to": 73
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "CU",
+  "side": 30,
+  "subject": "rick"
+ }
+}

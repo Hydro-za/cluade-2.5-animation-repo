@@ -1,0 +1,51 @@
+{
+ "id": "16_workshop",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  71
+ ],
+ "transition": "dissolve",
+ "say": "No free energy. No broken physics.",
+ "environment": {
+  "kit": "interior",
+  "seed": 5,
+  "light": "interior",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.2,
+  "gain": [
+   1.05,
+   1.0,
+   0.93
+  ],
+  "vignette": 0.34,
+  "bloom_strength": 0.3
+ },
+ "characters": [
+  {
+   "id": "skeptic",
+   "face": "left",
+   "mark": "by_table",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "uneasy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "shrug",
+     "from": 10,
+     "to": 71
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "MCU",
+  "side": 35,
+  "subject": "skeptic"
+ }
+}

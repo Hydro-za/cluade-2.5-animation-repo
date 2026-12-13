@@ -1,0 +1,61 @@
+{
+ "id": "03_workshop",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  52
+ ],
+ "transition": "dissolve",
+ "say": "Sounds impossible, right?",
+ "environment": {
+  "kit": "interior",
+  "seed": 5,
+  "light": "interior",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.2,
+  "gain": [
+   1.05,
+   1.0,
+   0.93
+  ],
+  "vignette": 0.34,
+  "bloom_strength": 0.3
+ },
+ "characters": [
+  {
+   "id": "skeptic",
+   "face": "left",
+   "mark": "by_table",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "smug"
+    },
+    {
+     "f": 26,
+     "preset": "laughing"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 7,
+     "to": 52
+    },
+    {
+     "do": "surprise",
+     "from": 22,
+     "to": 46
+    }
+   ],
+   "lipsync": true
+  }
+ ],
+ "camera": {
+  "shot": "CU",
+  "side": 30,
+  "subject": "skeptic"
+ }
+}

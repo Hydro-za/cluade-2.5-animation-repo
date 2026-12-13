@@ -1,0 +1,48 @@
+{
+ "id": "05_workshop",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  119
+ ],
+ "transition": "dissolve",
+ "say": "He believed he could build a vehicle powered entirely by the wind.",
+ "environment": {
+  "kit": "tabletop",
+  "seed": 5,
+  "light": "interior",
+  "params": {
+   "hero": "paper",
+   "surface": "#8a5a3a",
+   "clutter": [
+    "pocket_watch",
+    "coin",
+    "bottle"
+   ]
+  }
+ },
+ "camera": {
+  "shot": "ECU",
+  "mark": "hero",
+  "subject_h": 0.1,
+  "frame_h": 0.7,
+  "height": 2.6,
+  "side": 20,
+  "move": "push_in",
+  "amount": 0.5,
+  "reframe": false
+ },
+ "dof": {
+  "fstop": 1.4
+ },
+ "grade": {
+  "saturation": 1.2,
+  "gain": [
+   1.05,
+   1.0,
+   0.93
+  ],
+  "vignette": 0.34,
+  "bloom_strength": 0.3
+ }
+}

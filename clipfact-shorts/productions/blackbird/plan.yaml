@@ -1,0 +1,103 @@
+# Story plan: Blackbird, the wind car that beat the wind. One beat = one shot, in narration order.
+title: Faster Than the Wind
+cast:
+  rick:             # the engineer: red cap, glasses, rolled-sleeve blue work shirt, khakis
+    name: Rick
+    outfit: {top: "#4f86c6", top_style: shirt, bottom: "#c2a374", accent: "#e9b44c", hat: hat_cap, hat_color: "#d8463a",
+             extras: [glasses, belt]}
+    hair: {style: short, color: "#8c8580"}
+  skeptic:          # the doubting professor: brown pinstripe suit, bowtie, moustache, white hair
+    name: Professor
+    build: stocky
+    outfit: {top: "#7a5236", top_style: suit, pattern: pinstripe, shirt: "#f1e7cf", bottom: "#4a3a30", accent: "#2f5d50",
+             accessory: bowtie, extras: [moustache]}
+    hair: {style: tuft, color: "#ece6da"}
+  judge:            # land-sailing association observer: green uniform, cap, badge, pens
+    name: Observer
+    outfit: {top: "#3f7a5a", top_style: uniform, bottom: "#2f3550", accent: "#e9b44c", hat: hat_cap, hat_color: "#2f5d50",
+             extras: [badge, pens]}
+    hair: {style: short, color: "#3a2a22"}
+locations:
+  lake: {kit: dry_lake, light: golden, seed: 3}
+  workshop: {kit: interior, light: interior, seed: 5}
+beats:
+  - say: "Imagine building a car with no engine, no fuel and no battery."
+    at: lake
+    cast: [{id: rick, mark: beside, face: left, expression: smug, do: shrug, talk: true}]
+    camera: {shot: MS, side: 35, move: push_in}
+    props: [{kind: propcar, mark: car}]
+  - say: "Now imagine that car driving directly downwind, faster than the wind pushing it."
+    at: lake
+    transition: whip
+    camera: {shot: WS, target: [3, 0, 0], subject_h: 4.0, side: 70, move: track}
+    props: [{kind: propcar, mark: car, drive: [8, 0, 0]}]
+  - say: "Sounds impossible, right?"
+    at: workshop
+    cast: [{id: skeptic, mark: by_table, face: left, expression: smug, then: [laughing, 0.5], talk: true}]
+    camera: {shot: CU, side: 30}
+  - say: "Meet engineer Rick Cavallaro."
+    at: workshop
+    cast: [{id: rick, mark: center, face: right, expression: happy, talk: true}]
+    camera: {shot: MCU, side: 40, move: push_in}
+  - say: "He believed he could build a vehicle powered entirely by the wind."
+    at: workshop
+    insert: {prop: paper, clutter: [pocket_watch, coin, bottle], move: push_in}
+  - say: "Everyone said his idea broke the laws of physics."
+    at: workshop
+    cast:
+      - {id: skeptic, mark: by_table, face: left, expression: angry, do: point}
+      - {id: rick, mark: center, face: right, expression: worried}
+    camera: {shot: WS, side: 25}
+  - say: "So he built a strange three-wheeled vehicle, with a giant propeller connected to its wheels."
+    at: lake
+    cast: [{id: rick, mark: beside, face: left, expression: determined, do: point}]
+    camera: {shot: WS, side: 50, move: crane_up}
+    props: [{kind: propcar, mark: car}]
+  - say: "He called it Blackbird, and took it to a dry lake in California."
+    at: lake
+    cast: [{id: rick, mark: beside, face: right, expression: content, walk_to: far}]
+    camera: {shot: EWS, side: 60, move: pull_out}
+    props: [{kind: propcar, mark: car}]
+  - say: "The wind pushes the vehicle forward."
+    at: lake
+    camera: {shot: MS, target: [1, 0, 0.5], subject_h: 1.6, side: 60, height: low, move: track}
+    props: [{kind: propcar, mark: car, drive: [3, 0, 0]}]
+  - say: "Its wheels turn the propeller."
+    at: lake
+    transition: whip
+    camera: {shot: MCU, target: [-0.85, 0, 2.6], subject_h: 1.6, side: 40, move: push_in}
+    props: [{kind: propcar, mark: car}]
+  - say: "And when it passes the wind's speed, instead of slowing down, it keeps accelerating."
+    at: lake
+    camera: {shot: EWS, target: [6, 0, 0], subject_h: 4.0, side: 80, move: track}
+    props: [{kind: propcar, mark: car, drive: [14, 0, 0]}]
+  - say: "It travels directly downwind, faster than the wind itself!"
+    at: lake
+    cast: [{id: rick, mark: beside, face: left, expression: shocked, then: [laughing, 0.5]}]
+    camera: {shot: CU, side: 30}
+  - say: "Up to about 2.8 times the wind speed."
+    at: lake
+    insert: {prop: pocket_watch, clutter: [paper, coin], move: push_in}
+  - say: "The secret is how the wheels, gears and propeller work together."
+    at: lake
+    cast: [{id: rick, mark: beside, face: left, expression: determined, do: point, talk: true}]
+    camera: {shot: MS, side: 55, move: orbit}
+    props: [{kind: propcar, mark: car}]
+  - say: "The wheels take energy from the moving vehicle and feed it to the propeller, which pushes against the air."
+    at: lake
+    camera: {shot: MS, target: [0.5, 0, 1.6], subject_h: 3.0, side: 45, move: crane_up}
+    props: [{kind: propcar, mark: car, drive: [2, 0, 0]}]
+  - say: "No free energy. No broken physics."
+    at: workshop
+    cast: [{id: skeptic, mark: by_table, face: left, expression: uneasy, do: shrug}]
+    camera: {shot: MCU, side: 35}
+  - say: "In July 2010, Blackbird hit 27.7 miles per hour in a 10 mile per hour wind,"
+    at: lake
+    insert: {prop: newspaper, clutter: [coin, pocket_watch], move: push_in}
+  - say: "a record independently observed by the North American Land Sailing Association."
+    at: lake
+    cast:
+      - {id: judge, mark: start, face: right, expression: happy, talk: true}
+      - {id: rick, mark: beside, face: left, expression: laughing}
+    camera: {shot: MS, side: 30, move: push_in}
+    props: [{kind: propcar, mark: far}]

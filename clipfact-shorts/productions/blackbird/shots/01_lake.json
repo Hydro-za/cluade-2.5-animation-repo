@@ -1,0 +1,58 @@
+{
+ "id": "01_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  113
+ ],
+ "transition": "cut",
+ "say": "Imagine building a car with no engine, no fuel and no battery.",
+ "environment": {
+  "kit": "dry_lake",
+  "seed": 3,
+  "light": "golden",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "left",
+   "mark": "beside",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "smug"
+    }
+   ],
+   "performance": [
+    {
+     "do": "shrug",
+     "from": 17,
+     "to": 113
+    }
+   ],
+   "lipsync": true
+  }
+ ],
+ "camera": {
+  "shot": "MS",
+  "side": 35,
+  "move": "push_in",
+  "subject": "rick"
+ },
+ "props": [
+  {
+   "kind": "propcar",
+   "mark": "car"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "id": "07_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  160
+ ],
+ "transition": "dissolve",
+ "say": "So he built a strange three-wheeled vehicle, with a giant propeller connected to its wheels.",
+ "environment": {
+  "kit": "dry_lake",
+  "seed": 3,
+  "light": "golden",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "left",
+   "mark": "beside",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "determined"
+    }
+   ],
+   "performance": [
+    {
+     "do": "point",
+     "from": 24,
+     "to": 160
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "WS",
+  "side": 50,
+  "move": "crane_up",
+  "subject": "rick"
+ },
+ "props": [
+  {
+   "kind": "propcar",
+   "mark": "car"
+  }
+ ]
+}

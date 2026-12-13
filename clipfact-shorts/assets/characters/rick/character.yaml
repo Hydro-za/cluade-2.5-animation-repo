@@ -1,0 +1,16 @@
+id: rick
+generated_by: story_plan
+name: Rick
+outfit:
+  top: '#4f86c6'
+  top_style: shirt
+  bottom: '#c2a374'
+  accent: '#e9b44c'
+  hat: hat_cap
+  hat_color: '#d8463a'
+  extras:
+  - glasses
+  - belt
+hair:
+  style: short
+  color: '#8c8580'

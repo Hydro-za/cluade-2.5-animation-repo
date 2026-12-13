@@ -1,0 +1,58 @@
+{
+ "id": "08_lake",
+ "generated_by": "story_plan",
+ "frames": [
+  0,
+  119
+ ],
+ "transition": "dissolve",
+ "say": "He called it Blackbird, and took it to a dry lake in California.",
+ "environment": {
+  "kit": "dry_lake",
+  "seed": 3,
+  "light": "golden",
+  "params": {}
+ },
+ "grade": {
+  "saturation": 1.3,
+  "gain": [
+   1.06,
+   1.0,
+   0.92
+  ],
+  "vignette": 0.3
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "right",
+   "mark": "beside",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ],
+   "performance": [
+    {
+     "do": "walk",
+     "from": 0,
+     "to": 96,
+     "end_mark": "far"
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "EWS",
+  "side": 60,
+  "move": "pull_out",
+  "subject": "rick"
+ },
+ "props": [
+  {
+   "kind": "propcar",
+   "mark": "car"
+  }
+ ]
+}
