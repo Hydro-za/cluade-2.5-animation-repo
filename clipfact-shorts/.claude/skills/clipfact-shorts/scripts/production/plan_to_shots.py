@@ -1,10 +1,10 @@
 """Story plan -> character YAMLs (drawn) + timed shot specs. The plan is written per story (SKILL.md step 2).
 
-    python plan_to_shots.py --production productions/<slug> [--no-draw]
+    python plan_to_shots.py --production productions/<slug>
     python plan_to_shots.py --selftest
 
 Reads  productions/<slug>/plan.yaml  and  audio/words.json (word timings; run voice.py first).
-Writes assets/characters/<id>/character.yaml (+ parts/ via char_draw.py) for every cast member, and
+Writes assets/characters/<id>/character.yaml (the 3D character library entry, built by cfb_char.py) for every cast member, and
        productions/<slug>/shots/NN_<beat>.json, one shot per beat, timed so each beat starts on its first word.
 An existing character.yaml is only replaced if it carries `generated_by: story_plan` (never the owner's own file).
 Old shots/*.json written by this script are replaced; hand-made shot files (no "generated_by") are refused.
@@ -28,7 +28,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -156,8 +155,7 @@ def build_shots(plan, words, voice_s, fps):
     return shots
 
 
-def write_cast(plan, assets: Path, draw: bool):
-    script = HERE.parent / "blender" / "char_draw.py"
+def write_cast(plan, assets: Path):
     for cid, c in plan.get("cast", {}).items():
         d = assets / cid
         f = d / "character.yaml"
@@ -167,16 +165,11 @@ def write_cast(plan, assets: Path, draw: bool):
             d.mkdir(parents=True, exist_ok=True)
             body = {"id": cid, "generated_by": "story_plan", **c}
             f.write_text(cf._yaml().safe_dump(body, sort_keys=False), encoding="utf-8")
-        if draw:
-            r = subprocess.run([sys.executable, str(script), str(f)], capture_output=True, text=True)
-            if r.returncode:
-                raise SystemExit(f"char_draw failed for {cid}:\n{r.stderr[-1500:]}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--production")
-    ap.add_argument("--no-draw", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -201,7 +194,7 @@ def main():
         old.unlink()
     for s in shots:
         (sd / f"{s['id']}.json").write_text(json.dumps(s, indent=1), encoding="utf-8")
-    write_cast(plan, cf.project_dir() / cfg["paths"]["assets"] / "characters", not a.no_draw)
+    write_cast(plan, cf.project_dir() / cfg["paths"]["assets"] / "characters")
     print("CF_RESULT " + json.dumps({"shots": len(shots), "cast": sorted(plan.get("cast", {})),
                                      "seconds": round(sum(s["frames"][1] + 1 for s in shots) / cfg["output"]["fps"], 2)}))
 

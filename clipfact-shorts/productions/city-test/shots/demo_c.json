@@ -1,0 +1,134 @@
+{
+ "id": "demo_c",
+ "frames": [
+  0,
+  89
+ ],
+ "environment": {
+  "kit": "intersection",
+  "seed": 4,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "at": [
+    -8.7,
+    -6.3,
+    0.15
+   ],
+   "face": -146,
+   "look": "skeptic",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    },
+    {
+     "f": 44,
+     "preset": "determined"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 3,
+     "to": 86
+    },
+    {
+     "do": "point",
+     "from": 42,
+     "to": 74
+    }
+   ]
+  },
+  {
+   "id": "skeptic",
+   "at": [
+    -10.0,
+    -6.25,
+    0.15
+   ],
+   "face": 146,
+   "look": "rick",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "worried"
+    }
+   ]
+  },
+  {
+   "id": "baker",
+   "at": [
+    -6.4,
+    -8.4,
+    0.15
+   ],
+   "face": 200,
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ]
+  },
+  {
+   "id": "clerk",
+   "at": [
+    -15.8,
+    -8.2,
+    0.15
+   ],
+   "face": 150,
+   "performance": [
+    {
+     "do": "talk",
+     "from": 0,
+     "to": 89
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "keys": [
+   {
+    "f": 0,
+    "pos": [
+     -10.9,
+     -5.55,
+     1.5
+    ],
+    "look": [
+     -8.7,
+     -6.3,
+     1.36
+    ],
+    "lens": 35
+   },
+   {
+    "f": 89,
+    "pos": [
+     -10.75,
+     -5.6,
+     1.49
+    ],
+    "look": [
+     -8.7,
+     -6.3,
+     1.38
+    ],
+    "lens": 38
+   }
+  ],
+  "creep": 0
+ },
+ "dof": {
+  "fstop": 2.0,
+  "focus": [
+   -8.7,
+   -6.3,
+   1.4
+  ]
+ }
+}

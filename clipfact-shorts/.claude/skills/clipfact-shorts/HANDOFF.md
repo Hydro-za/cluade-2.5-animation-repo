@@ -1,5 +1,9 @@
 # HANDOFF: continue in local Claude Code
 
+**2026-12: characters are full 3D now** (`cfb_char.py`, built from character.yaml). The 2D card drawer
+(`char_draw.py`) is gone; notes below about cards, ink limbs and turnaround.png are history.
+
+
 ## Goal
 ClipFact Shorts (1080x1920, 30fps) must look like the 5 reference Shorts (Rick Clips style): near-white round-headed ink-stroke 2D characters in richly textured, lit, DOF'd 3D sets. The first test render did NOT match; fix that first.
 

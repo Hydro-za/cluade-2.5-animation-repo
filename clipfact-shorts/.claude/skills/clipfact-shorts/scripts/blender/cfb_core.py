@@ -460,7 +460,7 @@ def add_ink(ob, width=None):
 # ---------------------------------------------------------------------------------------------------- sky + light
 LIGHTS = {
     # sun_el = elevation deg, sun_az_rel = azimuth relative to the camera's view direction (deg, + = from the right)
-    # tint = colour of the scene light on 2D cards (their emission floor), so characters sit IN the light
+    # tint: unused since characters went 3D (kept so older plans still load)
     "day":    dict(sky_top="#4a8ae6", sky_hor="#e6ecf2", sun="#fff0da", sun_str=4.8, sun_el=38, sun_az_rel=-55,
                    fill="#eef0f2", fill_str=0.45, rim_str=0.0, fog="#dfe3ea", fog_start=30, fog_end=320, world_str=1.0,
                    tint="#fff6ee"),
@@ -481,8 +481,6 @@ LIGHTS = {
                   fill="#6c7fd8", fill_str=0.8, rim_str=0.0, fog="#8f98a8", fog_start=10, fog_end=140, world_str=0.7,
                   tint="#dfe4ef"),
 }
-CARD_TINT = {"rgb": (1.0, 1.0, 1.0)}        # set by sky(); read by cfb_char.card_material
-CARD_EMIT = 0.5                            # emission floor x albedo; the rest comes from scene light on shaped normals
 
 
 def sky(preset: str):
@@ -513,7 +511,6 @@ def sky(preset: str):
     out = n.new("ShaderNodeOutputWorld")
     l.new(bg.outputs[0], out.inputs["Surface"])
     set_atmosphere(L["fog"], L["fog_start"], L["fog_end"])
-    CARD_TINT["rgb"] = hexrgb(L["tint"])[:3]
     return w
 
 

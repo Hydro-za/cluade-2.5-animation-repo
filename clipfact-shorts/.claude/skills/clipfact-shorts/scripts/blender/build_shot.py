@@ -242,7 +242,6 @@ def main():
                 cues = [dict(c, start=c["start"] - shot_t0, end=c["end"] - shot_t0)
                         for c in json.loads(mc.read_text()).get("mouthCues", [])]
             tl.lipsync(sw, fps, cues)
-        tl.bake()
         chars[cs["id"]], tls[cs["id"]] = ch, tl
     cam_spec = spec.get("camera", {"shot": "MS"})
     if cam_spec.get("keys"):
@@ -280,6 +279,11 @@ def main():
         for k in keys:                                 # slide pos and look together: same angle, nothing swings out of frame
             dx = min(x1, max(x0, k["pos"][0])) - k["pos"][0]
             k["pos"] = (k["pos"][0] + dx,) + tuple(k["pos"][1:]); k["look"] = (k["look"][0] + dx,) + tuple(k["look"][1:])
+    for cs in spec.get("characters", []):              # bake after the camera: facing / gaze can use it and each other
+        cid = cs["id"]
+        others = {k: t.loc for k, t in tls.items() if k != cid}
+        look = cs.get("look") or (cs.get("face") if cs.get("face") in others else None)
+        tls[cid].bake(cam_pos=keys[0]["pos"], others=others, look=look)
     yaw = math.degrees(math.atan2(keys[0]["look"][0] - keys[0]["pos"][0], keys[0]["look"][1] - keys[0]["pos"][1]))
     C.light_rig(light, yaw)
     # refs: prop ECU f/1-1.4, MCU f/1.4-2.8, MS f/2.8-4, WS f/5.6-8 (our sets are full scale, 36 mm sensor)

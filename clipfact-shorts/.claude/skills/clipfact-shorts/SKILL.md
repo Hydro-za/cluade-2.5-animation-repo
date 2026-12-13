@@ -1,6 +1,6 @@
 ---
 name: clipfact-shorts
-description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the "near-white ink-stroke 2D characters in lit, textured 3D sets" style - any story in (the owner's or one Claude picks), finished MP4 out: a story plan decides the sets, lighting, props and costumes, draw cut-out characters (or animate the owner's own drawings), build and render shots in Blender (EEVEE on GPU, Cycles CPU headless in the cloud), grade, word-by-word captions, mix to -14 LUFS, encode and QC. Use when the user asks for a ClipFact Short, a ClipFact character, a ClipFact shot render, or to continue the ClipFact pipeline.
+description: Make ClipFact vertical Shorts (1080x1920, 30 fps) in the full-3D stylized animated-film style (rigged 3D characters with expressive faces in detailed, lit 3D sets) - any story in (the owner's or one Claude picks), finished MP4 out: a story plan decides the sets, lighting, props and costumes, builds the 3D cast from the character library, build and render shots in Blender (EEVEE on GPU, Cycles CPU headless in the cloud), grade, word-by-word captions, mix to -14 LUFS, encode and QC. Use when the user asks for a ClipFact Short, a ClipFact character, a ClipFact shot render, or to continue the ClipFact pipeline.
 ---
 
 # ClipFact Shorts
@@ -11,7 +11,7 @@ voiceover): a story plan decides the sets, light, props and costumes, Blender re
 ```
 story -> script.txt --voice.py--> audio/voice.wav + audio/words.json
 plan.yaml (cast costumes, locations, beats) --plan_to_shots.py--> assets/characters/*/ + shots/*.json
-assets/characters/<id>/character.yaml --char_draw.py--> parts/ (PNG cards, rig.json, turnaround.png)
+assets/characters/<id>/character.yaml --cfb_char.py (inside build_shot)--> rigged 3D character, identical in every shot
 shots/*.json --make_short.py--> render (Blender) -> grade -> cut with dissolves + captions -> mix -> out/<slug>_<profile>.mp4
 out/*.mp4 --qc.py--> review/qc_*.json (pass/fail)
 ```
@@ -66,19 +66,19 @@ python3 "$SKILL/scripts/production/plan_to_shots.py" --selftest && python3 "$SKI
      (refs: ~35 % ECU/CU, ~35 % MS, ~30 % WS); 30-40 % `insert` beats = prop close-ups at f/1.2 (story props: coin,
      gold_pan, paper, letter, newspaper, ticket, lantern, pickaxe, pocket_watch, bag, bottle, bread, bread_stack,
      sack_pile, plus set props crate barrel lamp sign ...). Hook beat first, payoff beat last.
-   Then `python $SKILL/scripts/production/plan_to_shots.py --production productions/<slug>`: writes and draws the cast
-   (never replaces an owner's own character.yaml) and one timed shot JSON per beat. LOOK at each `turnaround.png`
-   against the rejection list, then go to step 5. Edit `plan.yaml` and rerun to change anything.
-   **Hand route** (owner's own characters / exact shots): write `assets/characters/<id>/character.yaml` (keys in the `char_draw.py` docstring; examples `clerk`,
-   `miner`), run `python $SKILL/scripts/blender/char_draw.py assets/characters/<id>/character.yaml`, then LOOK at
-   `parts/turnaround.png` against the rejection list. **Owner's own design**: put their PNGs next to the YAML and add
-   `art: {head: head.png, torso: body.png}` (any part names from rig.json; `face: false` if the drawing has its own face).
+   Then `python $SKILL/scripts/production/plan_to_shots.py --production productions/<slug>`: writes the cast library
+   entries (never replaces an owner's own character.yaml) and one timed shot JSON per beat. Render a still of each new
+   character (step 5) and LOOK at it against the rejection list, then go on. Edit `plan.yaml` and rerun to change anything.
+   **Hand route** (owner's own characters / exact shots): write `assets/characters/<id>/character.yaml` (keys in the
+   `cfb_char.py` docstring: build, skin, eyes, face{nose, eye_scale}, outfit, hair; examples `clerk`, `miner`).
 4. **Hand shots** (only without a plan; storyboard = one JSON per shot, cut in filename order; format in the
    `build_shot.py` docstring; examples in `productions/demo-short/shots/`). Per shot: kit and light as in step 3, characters with `performance` (`walk`/`run` with `build` > 1 for a bounce that grows every step,
-   `talk`, `point`, `shrug`, `surprise`, `lean_in`) and `expressions` (`{"f": 0, "preset": "shocked"}`; presets:
+   `talk` (body beats + mouth even without audio), `point`, `shrug`, `surprise`, `lean_in`, `nod`, `shake`, `wave`, `think`,
+   `cross`), `face` (`right`/`left` = 3/4 toward that screen side, `camera`, `away`, a cast id, or a world yaw in degrees:
+   use degrees to keep facing continuous across cuts), `look` (cast id or `camera`: head + eyes track it) and `expressions` (`{"f": 0, "preset": "shocked"}`; presets:
    neutral happy laughing whistling shocked angry determined smug sad worried content uneasy), camera (`shot` ECU..EWS,
    `move` creep push_in pull_out track orbit crane_up crane_down reveal tilt_up), `dissolve_in` (10-15 f like the
-   references), `caption_y` (move captions off the characters), `environment.ink` (`freestyle` default, `none`).
+   references), `caption_y` (move captions off the characters), `environment.ink` (`none` default for 3D; `freestyle` draws world lines).
    Median shot ~48 f (1.6 s); the camera never stops (moves + creep).
 5. **Preview**: test single stills first:
    `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P $SKILL/scripts/blender/build_shot.py -- --spec productions/<slug>/shots/s01.json --production productions/<slug> --stills 0,30 --no-save`
@@ -93,20 +93,22 @@ python3 "$SKILL/scripts/production/plan_to_shots.py" --selftest && python3 "$SKI
 
 Optional audio: `audio/music.wav` is looped and ducked under the voice automatically.
 
-## Style rules (from reference/agent-reports; numbers / head width W)
-- Head near-white (luma 240-250), the brightest shape in frame; ink #33222a-ish, never black; ink 0.04 W -> 0.075 W on the shadow side.
-- Eyes solid ink ovals 0.29 W apart; white ring eyes only for shock. No ears, nose or blush.
-- Limbs single ink strokes 0.05-0.055 W, ink-dot hands, small ink-oval feet; bean torso with gradient + lit rim.
-- Characters tinted by scene light (card emission x `LIGHTS[..]["tint"]`), soft contact shadow under the feet.
-- Motion: 3-7 f moves then 8-30 f holds, no squash/stretch, walk bob ~6 % head height, blinks 2-3 f.
-- Grade: lifted violet blacks, vignette 0.28, tight bloom. Captions: white bold, dark stroke, <= 3-word cards revealed word by word,
+## Style rules (full 3D, original look)
+- Characters: stylized film proportions (~3.6 heads; `stocky` ~3.3), soft subdivided forms, big glossy eyes (coat
+  catchlight, real lids + lash line), brows, nose, ears, shape-keyed mouth with teeth/tongue; cloth with sheen + weave
+  bump, skin with subsurface. One character.yaml = one fixed design: never vary colours, hats or props between shots.
+- Rig/animation: pose-to-pose holds (3-7 f moves, 8-30 f holds, 8 % overshoot, head/forearm/hand follow-through) over
+  continuous breathing; auto-grounded legs (no floating or sinking feet); walks with knee lift, pelvis twist, counter-
+  rotating chest, heel strike, anticipation and settle; eyes and head track the `look` target with saccades; blinks.
+- Staging: cheat bodies 3/4 to camera (world yaw), heads turn to the partner. Over-the-shoulder close-ups keep the
+  foreground shoulder at the frame edge. Establishing shots street-level, never overhead.
+- Light: one warm sun + cool sky fill, real shadows and AO, no colour cast, no ink lines (`ink: none`).
+- View transform Khronos PBR Neutral. Captions: white bold, dark stroke, <= 3-word cards revealed word by word,
   keywords yellow, centre y 0.703 (or the shot's `caption_y`), hard swaps.
-- World ink: Freestyle lines in the same plum ink (both engines). Characters carry their own drawn ink.
-- View transform is Khronos PBR Neutral (AgX greys the white heads).
 
 ## Rejection list (characters)
-Limb wider than 0.08 W or with seams; skin-coloured or fingered hands; pure-black ink; white-sclera default eyes;
-ears/nose/blush; flat-bottomed torso; untinted card or no ground shadow; recurring character changing hat/colour/prop.
+Feet floating or sinking; limbs intersecting the body at rest; face hidden by the body turning away; mouth not moving
+while the character talks; dead-still hold (no breathing); recurring character changing hat/colour/prop; claw hands.
 
 ## Rules
 No API keys in git (the voice key comes from `ELEVENLABS_API_KEY`). No third-party pixels in git (`reference/media/` is
