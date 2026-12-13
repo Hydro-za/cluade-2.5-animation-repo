@@ -18,7 +18,8 @@ cast:
              extras: [badge, pens]}
     hair: {style: short, color: "#3a2a22"}
 locations:
-  lake: {kit: dry_lake, light: golden, seed: 3}
+  lake: {kit: dry_lake, light: day, seed: 3}
+  lake_dusk: {kit: dry_lake, light: golden, seed: 3}    # the record run
   workshop: {kit: interior, light: interior, seed: 5}
 beats:
   - say: "Imagine building a car with no engine, no fuel and no battery."
@@ -60,19 +61,19 @@ beats:
     props: [{kind: propcar, mark: car}]
   - say: "The wind pushes the vehicle forward."
     at: lake
-    camera: {shot: MS, target: [1, 0, 0.5], subject_h: 1.6, side: 60, height: low, move: track}
+    camera: {shot: MS, target: [1, 0, 0.5], subject_h: 1.6, side: 60, angle: low, move: track}
     props: [{kind: propcar, mark: car, drive: [3, 0, 0]}]
   - say: "Its wheels turn the propeller."
     at: lake
     transition: whip
-    camera: {shot: MCU, target: [-0.85, 0, 2.6], subject_h: 1.6, side: 40, move: push_in}
+    camera: {shot: MCU, target: [-0.85, 0, 2.8], subject_h: 1.6, side: 40, move: push_in}
     props: [{kind: propcar, mark: car}]
   - say: "And when it passes the wind's speed, instead of slowing down, it keeps accelerating."
     at: lake
     camera: {shot: EWS, target: [6, 0, 0], subject_h: 4.0, side: 80, move: track}
     props: [{kind: propcar, mark: car, drive: [14, 0, 0]}]
   - say: "It travels directly downwind, faster than the wind itself!"
-    at: lake
+    at: lake_dusk
     cast: [{id: rick, mark: beside, face: left, expression: shocked, then: [laughing, 0.5]}]
     camera: {shot: CU, side: 30}
   - say: "Up to about 2.8 times the wind speed."
@@ -92,12 +93,12 @@ beats:
     cast: [{id: skeptic, mark: by_table, face: left, expression: uneasy, do: shrug}]
     camera: {shot: MCU, side: 35}
   - say: "In July 2010, Blackbird hit 27.7 miles per hour in a 10 mile per hour wind,"
-    at: lake
+    at: lake_dusk
     insert: {prop: newspaper, clutter: [coin, pocket_watch], move: push_in}
   - say: "a record independently observed by the North American Land Sailing Association."
-    at: lake
+    at: lake_dusk
     cast:
-      - {id: judge, mark: start, face: right, expression: happy, talk: true}
-      - {id: rick, mark: beside, face: left, expression: laughing}
-    camera: {shot: MS, side: 30, move: push_in}
-    props: [{kind: propcar, mark: far}]
+      - {id: judge, at_xyz: [2.6, -2.4, 0], face: left, expression: happy, talk: true}
+      - {id: rick, mark: beside, face: right, expression: laughing}
+    camera: {shot: MS, side: 20, move: push_in}
+    props: [{kind: propcar, mark: car}]

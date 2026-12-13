@@ -10,17 +10,13 @@
  "environment": {
   "kit": "dry_lake",
   "seed": 3,
-  "light": "golden",
+  "light": "day",
   "params": {}
  },
  "grade": {
   "saturation": 1.3,
-  "gain": [
-   1.06,
-   1.0,
-   0.92
-  ],
-  "vignette": 0.3
+  "contrast": 1.08,
+  "vignette": 0.22
  },
  "characters": [],
  "camera": {

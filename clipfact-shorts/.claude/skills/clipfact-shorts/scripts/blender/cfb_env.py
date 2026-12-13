@@ -274,6 +274,7 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
         root = C.link(bpy.data.objects.new("propcar", None), "PROPS")
         root.location, root.rotation_euler = (x, y, z), (0, 0, rot_z)
         red, white = M("CF_CarRed", "#d8463a", var=0.05, rough=0.35), M("CF_CarWhite", "#f1ece0", var=0.04, rough=0.4)
+        black = M("CF_CarBlack", "#34303d", var=0.05, rough=0.45)       # pylon + rotor dark: reads against bright sky
         tyre = M("CF_Tyre", "#2c2a33", var=0.05, rough=0.8)
         B("car_body", (3.4 * s, 0.6 * s, 0.45 * s), (0.2 * s, 0, 0.42 * s), red, bevel=0.06)
         P("ico", "car_nose", (1.9 * s, 0, 0.64 * s), (0.45 * s, 0.3 * s, 0.22 * s), red, subdivisions=2)
@@ -283,13 +284,13 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
             P("torus", "car_wheel", (wx * s, wy * s, 0.32 * s), (1, 1, 1), tyre, rot=(math.pi / 2, 0, 0),
               major_radius=0.25 * s, minor_radius=0.08 * s)
             P("cyl", "car_wheel_hub", (wx * s, wy * s, 0.32 * s), (0.2 * s, 0.2 * s, 0.05 * s), white, rot=(math.pi / 2, 0, 0), vertices=16)
-        B("car_pylon", (0.3 * s, 0.16 * s, 2.7 * s), (-0.6 * s, 0, 0.8 * s), white, bevel=0.03)
+        B("car_pylon", (0.34 * s, 0.18 * s, 2.95 * s), (-0.6 * s, 0, 0.8 * s), black, bevel=0.03)
         hub = C.link(bpy.data.objects.new("rotor", None), "PROPS")
-        hub.parent, hub.location = root, (-0.85 * s, 0, 3.45 * s)
+        hub.parent, hub.location = root, (-0.85 * s, 0, 3.7 * s)
         hub.driver_add("rotation_euler", 0).driver.expression = "frame*0.35"     # ~1.7 rev/s: reads as spinning, no strobe
         spin = [P("cyl", "rotor_hub", (0, 0, 0), (0.2 * s, 0.2 * s, 0.25 * s), red, rot=(0, math.pi / 2, 0), vertices=16)]
         for k in (0.0, math.pi):
-            spin.append(B("rotor_blade", (0.05 * s, 0.34 * s, 2.3 * s), (0, 0, 0.12 * s), white, rot=(k, 0, 0.3), bevel=0.02))
+            spin.append(B("rotor_blade", (0.06 * s, 0.6 * s, 2.6 * s), (0, 0, 0.12 * s), black, rot=(k, 0, 0.3), bevel=0.02))
         for o in out:
             o.parent = hub if o in spin else root
         out += [root, hub]
