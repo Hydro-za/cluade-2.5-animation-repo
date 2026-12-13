@@ -1,19 +1,15 @@
 # Story plan: Blackbird, the wind car that beat the wind. One beat = one shot, in narration order.
 title: Faster Than the Wind
 cast:
-  rick:             # the engineer: red cap, glasses, rolled-sleeve blue work shirt, khakis
-    name: Rick
+  red_cap:           # the engineer: red cap, glasses, rolled-sleeve blue work shirt, khakis
     outfit: {top: "#4f86c6", top_style: shirt, bottom: "#c2a374", accent: "#e9b44c", hat: hat_cap, hat_color: "#d8463a",
              extras: [glasses, belt]}
     hair: {style: short, color: "#8c8580"}
-  skeptic:          # the doubting professor: brown pinstripe suit, bowtie, moustache, white hair
-    name: Professor
-    build: stocky
+  brown_suit:        # the doubting professor: brown pinstripe suit, bowtie, moustache, white hair
     outfit: {top: "#7a5236", top_style: suit, pattern: pinstripe, shirt: "#f1e7cf", bottom: "#4a3a30", accent: "#2f5d50",
              accessory: bowtie, extras: [moustache]}
     hair: {style: tuft, color: "#ece6da"}
   judge:            # land-sailing association observer: green uniform, cap, badge, pens
-    name: Observer
     outfit: {top: "#3f7a5a", top_style: uniform, bottom: "#2f3550", accent: "#e9b44c", hat: hat_cap, hat_color: "#2f5d50",
              extras: [badge, pens]}
     hair: {style: short, color: "#3a2a22"}
@@ -43,7 +39,7 @@ beats:
   at: workshop
   transition: whip
   cast:
-  - id: rick
+  - id: red_cap
     mark: center
     face: right
     expression: happy
@@ -55,7 +51,7 @@ beats:
 - say: Everyone told him it was impossible.
   at: workshop
   cast:
-  - id: skeptic
+  - id: brown_suit
     mark: by_table
     face: left
     expression: smug
@@ -69,12 +65,12 @@ beats:
 - say: Physicists said it broke the laws of physics.
   at: workshop
   cast:
-  - id: skeptic
+  - id: brown_suit
     mark: by_table
     face: left
     expression: angry
     do: point
-  - id: rick
+  - id: red_cap
     mark: center
     face: right
     expression: worried
@@ -84,7 +80,7 @@ beats:
 - say: 'So he built Blackbird: a strange three-wheeled cart with a giant propeller connected to its wheels.'
   at: lake
   cast:
-  - id: rick
+  - id: red_cap
     mark: beside
     face: left
     expression: determined
@@ -136,7 +132,7 @@ beats:
 - say: Any sail would stop there, because it can't feel the wind anymore.
   at: lake
   cast:
-  - id: rick
+  - id: red_cap
     mark: beside
     face: left
     expression: worried
@@ -167,7 +163,7 @@ beats:
 - say: You see?
   at: lake
   cast:
-  - id: rick
+  - id: red_cap
     mark: beside
     face: left
     expression: smug
@@ -210,7 +206,7 @@ beats:
 - say: Pushing on slow air takes less power than the wheels collect, so the cart keeps speeding up.
   at: lake
   cast:
-  - id: rick
+  - id: red_cap
     mark: beside
     face: left
     expression: determined
@@ -226,7 +222,7 @@ beats:
 - say: No free energy. No broken physics.
   at: workshop
   cast:
-  - id: skeptic
+  - id: brown_suit
     mark: by_table
     face: left
     expression: uneasy
@@ -253,7 +249,7 @@ beats:
     face: left
     expression: happy
     talk: true
-  - id: rick
+  - id: red_cap
     mark: beside
     face: right
     expression: laughing

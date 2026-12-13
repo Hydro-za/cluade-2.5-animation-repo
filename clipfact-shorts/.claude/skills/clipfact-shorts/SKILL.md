@@ -11,8 +11,8 @@ voiceover): a story plan decides the sets, light, props and costumes, Blender re
 ```
 story -> script.txt --voice.py--> audio/voice.wav + audio/words.json
 plan.yaml (cast costumes, locations, beats) --plan_to_shots.py--> assets/characters/*/ + shots/*.json
-assets/characters/<id>/character.yaml --cfb_rig.py (yaml has `rig:`; inside build_shot)--> artist-made film rig from
-  assets/rigs/*.blend (fetch_rigs.py), driven by the cfb_char Timeline; no `rig:` -> procedural cfb_char body (fallback)
+assets/characters/<id>/character.yaml --cfb_char.py (inside build_shot)--> 3D "bean" character: one shared body, the
+  yaml only picks hair, clothes, hat and accessories (a yaml with `rig:` drives an artist rig via cfb_rig.py instead)
 shots/*.json --make_short.py--> render (Blender) -> grade -> cut with dissolves + captions -> mix -> out/<slug>_<profile>.mp4
 out/*.mp4 --qc.py--> review/qc_*.json (pass/fail)
 ```
@@ -71,7 +71,7 @@ python3 "$SKILL/scripts/production/plan_to_shots.py" --selftest && python3 "$SKI
    entries (never replaces an owner's own character.yaml) and one timed shot JSON per beat. Render a still of each new
    character (step 5) and LOOK at it against the rejection list, then go on. Edit `plan.yaml` and rerun to change anything.
    **Hand route** (owner's own characters / exact shots): write `assets/characters/<id>/character.yaml` (keys in the
-   `cfb_char.py` docstring: build, skin, eyes, face{nose, eye_scale}, outfit, hair; examples `clerk`, `miner`).
+   `cfb_char.py` docstring: outfit, hair, hat, extras; no name, no build; examples `red_cap`, `brown_suit`).
 4. **Hand shots** (only without a plan; storyboard = one JSON per shot, cut in filename order; format in the
    `build_shot.py` docstring; examples in `productions/demo-short/shots/`). Per shot: kit and light as in step 3, characters with `performance` (`walk`/`run` with `build` > 1 for a bounce that grows every step,
    `talk` (body beats + mouth even without audio), `point`, `shrug`, `surprise`, `lean_in`, `nod`, `shake`, `wave`, `think`,
@@ -95,12 +95,11 @@ python3 "$SKILL/scripts/production/plan_to_shots.py" --selftest && python3 "$SKI
 Optional audio: `audio/music.wav` is looped and ducked under the voice automatically.
 
 ## Style rules (full 3D, original look)
-- Characters: use artist-made rigs (cfb_rig.py; ellie, rex, phil, jay; rain not wired yet). Code-built bodies look like
-  toys and were rejected by the owner: use them only when no rig fits. Rig faces come from the rig's own pose library
-  (`faces:` preset -> actions, `mouth:` visemes, `blink:`); credit the rigs (CC-BY, see fetch_rigs.py) in the description.
-- Procedural fallback: stylized film proportions (~3.6 heads; `stocky` ~3.3), soft subdivided forms, big glossy eyes (coat
-  catchlight, real lids + lash line), brows, nose, ears, shape-keyed mouth with teeth/tongue; cloth with sheen + weave
-  bump, skin with subsurface. One character.yaml = one fixed design: never vary colours, hats or props between shots.
+- Characters (`style: bean`, the default): white round head, black dot eyes (blinks squash them), ink brows, small
+  mouth decal, small barrel body in the outfit colour, thin ink stick limbs, white hands, ink outline. EVERY character
+  has the SAME body: same height, proportions, head, eyes and skin. They differ ONLY in hair, clothes, hat and
+  accessories (glasses, moustache, tie...). Characters are unnamed: the id names the look (`red_cap`, `brown_suit`),
+  never a person, and no `name:`/`build:` keys. One character.yaml = one fixed design: never vary it between shots.
 - Rig/animation: pose-to-pose holds (3-7 f moves, 8-30 f holds, 8 % overshoot, head/forearm/hand follow-through) over
   continuous breathing; auto-grounded legs (no floating or sinking feet); walks with knee lift, pelvis twist, counter-
   rotating chest, heel strike, anticipation and settle; eyes and head track the `look` target with saccades; blinks.

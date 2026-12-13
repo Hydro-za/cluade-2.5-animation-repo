@@ -11,7 +11,7 @@
  },
  "characters": [
   {
-   "id": "rick",
+   "id": "red_cap",
    "at": [
     -8.6,
     -6.3,
@@ -37,7 +37,7 @@
    ]
   },
   {
-   "id": "skeptic",
+   "id": "brown_suit",
    "at": [
     -15.0,
     -6.5,

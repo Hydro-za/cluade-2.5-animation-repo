@@ -1,7 +1,5 @@
-id: skeptic
-style: bean   # ink-outlined bean-head 3D look (white sphere head, dot eyes, stick limbs)
-name: Professor
-build: stocky
+id: brown_suit
+style: bean
 outfit:
   top: '#7a5236'
   top_style: suit

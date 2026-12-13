@@ -20,7 +20,7 @@
  },
  "characters": [
   {
-   "id": "rick",
+   "id": "red_cap",
    "face": "left",
    "mark": "beside",
    "expressions": [
@@ -43,7 +43,7 @@
   "shot": "MS",
   "side": 35,
   "move": "push_in",
-  "subject": "rick"
+  "subject": "red_cap"
  },
  "props": [
   {

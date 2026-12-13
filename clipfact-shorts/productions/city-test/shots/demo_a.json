@@ -11,14 +11,14 @@
  },
  "characters": [
   {
-   "id": "rick",
+   "id": "red_cap",
    "at": [
     -8.7,
     -6.3,
     0.15
    ],
    "face": -146,
-   "look": "skeptic",
+   "look": "brown_suit",
    "expressions": [
     {
      "f": 0,
@@ -38,14 +38,14 @@
    ]
   },
   {
-   "id": "skeptic",
+   "id": "brown_suit",
    "at": [
     -13.6,
     -7.0,
     0.15
    ],
    "face": 146,
-   "look": "rick",
+   "look": "red_cap",
    "expressions": [
     {
      "f": 0,

@@ -11,7 +11,7 @@
  },
  "characters": [
   {
-   "id": "rick",
+   "id": "red_cap",
    "face": "left",
    "expressions": [
     {
@@ -33,7 +33,7 @@
    ]
   },
   {
-   "id": "skeptic",
+   "id": "brown_suit",
    "face": "left",
    "expressions": [
     {
@@ -200,7 +200,7 @@
  ],
  "camera": {
   "shot": "MS",
-  "subject": "rick",
+  "subject": "red_cap",
   "side": -35,
   "move": "push_in"
  }

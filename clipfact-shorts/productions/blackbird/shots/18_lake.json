@@ -43,7 +43,7 @@
    "lipsync": true
   },
   {
-   "id": "rick",
+   "id": "red_cap",
    "face": "right",
    "mark": "beside",
    "expressions": [
@@ -61,7 +61,7 @@
   "subject": "judge",
   "fit": [
    "judge",
-   "rick"
+   "red_cap"
   ]
  },
  "props": [

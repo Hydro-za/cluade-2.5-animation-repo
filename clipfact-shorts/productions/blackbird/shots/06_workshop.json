@@ -25,7 +25,7 @@
  },
  "characters": [
   {
-   "id": "skeptic",
+   "id": "brown_suit",
    "face": "left",
    "mark": "by_table",
    "expressions": [
@@ -43,7 +43,7 @@
    ]
   },
   {
-   "id": "rick",
+   "id": "red_cap",
    "face": "right",
    "mark": "center",
    "expressions": [
@@ -57,10 +57,10 @@
  "camera": {
   "shot": "WS",
   "side": 25,
-  "subject": "skeptic",
+  "subject": "brown_suit",
   "fit": [
-   "skeptic",
-   "rick"
+   "brown_suit",
+   "red_cap"
   ]
  }
 }

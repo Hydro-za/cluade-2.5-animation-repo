@@ -25,7 +25,7 @@
  },
  "characters": [
   {
-   "id": "rick",
+   "id": "red_cap",
    "face": "right",
    "mark": "center",
    "expressions": [
@@ -48,6 +48,6 @@
   "shot": "MCU",
   "side": 40,
   "move": "push_in",
-  "subject": "rick"
+  "subject": "red_cap"
  }
 }

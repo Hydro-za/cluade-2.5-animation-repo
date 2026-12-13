@@ -11,8 +11,8 @@ Rig (one armature, everything skinned to it with computed weights; front = -Y, c
   local Y = twist, local Z = lateral. Values for .R bones are written mirrored (same number = same motion).
 Face controls: eye/lid/brow bones + mouth shape keys open, wide, round, smile, frown (on the mouth object).
 
-character.yaml keys used: name, build normal|stocky|slim, skin, eyes (iris colour), face{nose round|long|button,
-  eye_scale}, outfit{top, top_style shirt|uniform|suit|coat|coat_open|vest|hoodie|overalls|apron|dress, pattern
+character.yaml keys used: style bean (default: ONE shared body; build, skin, eye_scale ignored) | film (old:
+  build normal|stocky|slim, skin, eyes, face{nose, eye_scale}), outfit{top, top_style shirt|uniform|suit|coat|coat_open|vest|hoodie|overalls|apron|dress, pattern
   stripes|pinstripe|plaid, shirt, bottom, accent, shoes, accessory tie|bowtie|neckerchief|scarf|glasses|hat_*,
   hat hat_cap|hat_round|hat_straw|hat_newsboy, hat_color, extras[glasses, moustache, belt, badge, pens, suspenders,
   flower]}, hair{style short|tuft|bald|long|bun|curly, color}.
@@ -69,8 +69,6 @@ BUILDS = {  # proportions (m): hip joint, shoulder, neck base, head radii, width
     "slim": dict(hip=0.76, sh=1.16, neck=1.205, head=(0.18, 0.172, 0.22), w=0.88, belly=0.0, arm=(0.27, 0.24), leg_w=0.92),
     # style: bean -- ink-outlined bean-head characters (white sphere head, dot eyes, barrel body, stick limbs)
     "bean": dict(hip=0.66, sh=0.99, neck=1.02, head=(0.205, 0.198, 0.205), w=0.86, belly=0.0, arm=(0.27, 0.25), leg_w=0.82),
-    "bean_stocky": dict(hip=0.56, sh=0.91, neck=0.94, head=(0.212, 0.204, 0.205), w=1.12, belly=1.0, arm=(0.25, 0.23), leg_w=0.95),
-    "bean_slim": dict(hip=0.72, sh=1.04, neck=1.07, head=(0.198, 0.19, 0.2), w=0.76, belly=0.0, arm=(0.28, 0.26), leg_w=0.76),
 }
 INK = "#1d1719"
 SKINS = ["#f1c7a5", "#e6b08a", "#cf9670", "#ad7650", "#86573a", "#f4d4bb"]
@@ -400,9 +398,7 @@ class Character:
         self.d, self.r = d, r
         o, hr = d.get("outfit", {}) or {}, d.get("hair", {}) or {}
         self.bean = d.get("style", "bean") == "bean"          # house style; style: film = the older sculpted look
-        bk = d.get("build", "normal")
-        if self.bean:
-            bk = "bean" if bk == "normal" else f"bean_{bk}"
+        bk = "bean" if self.bean else d.get("build", "normal")   # bean: ONE body for everyone; only hair/clothes differ
         B = dict(BUILDS.get(bk, BUILDS["bean" if self.bean else "normal"]))
         self.B = B
         self.style = o.get("top_style", "shirt")
@@ -414,7 +410,7 @@ class Character:
         self.hat = o.get("hat") or (acc if acc.startswith("hat_") else None)
         fc = d.get("face", {}) or {}
         self.col = {
-            "skin": d.get("skin") or ("#f5f2ea" if self.bean else SKINS[seed % len(SKINS)]),
+            "skin": "#f5f2ea" if self.bean else (d.get("skin") or SKINS[seed % len(SKINS)]),
             "iris": d.get("eyes") or IRIS[(seed >> 4) % len(IRIS)],
             "top": o.get("top", "#4f86c6"), "shirt": o.get("shirt", "#f1ece0"), "bottom": o.get("bottom", "#4a4d5c"),
             "accent": o.get("accent", "#e9b44c"), "shoes": o.get("shoes", "#5a3a2a"),
@@ -422,7 +418,7 @@ class Character:
         }
         self.hair_style = hr.get("style", "short")
         self.nose = fc.get("nose") or r.choice(["round", "long", "button", "round"])
-        self.eye_k = fc.get("eye_scale", 1.0 + r.uniform(-0.05, 0.06))
+        self.eye_k = 1.0 if self.bean else fc.get("eye_scale", 1.0 + r.uniform(-0.05, 0.06))
         hx, hy, hz = B["head"]
         self.head_c = Vector((0, -0.006, B["neck"] + 0.03 + hz))
         self.hh = hz * 2

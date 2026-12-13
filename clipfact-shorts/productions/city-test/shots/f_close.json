@@ -11,7 +11,7 @@
  },
  "characters": [
   {
-   "id": "skeptic",
+   "id": "brown_suit",
    "at": [
     -10.4,
     -6.4,
@@ -37,7 +37,7 @@
    ]
   },
   {
-   "id": "rick",
+   "id": "red_cap",
    "at": [
     -8.6,
     -6.3,
@@ -96,7 +96,7 @@
  ],
  "camera": {
   "shot": "CU",
-  "subject": "skeptic",
+  "subject": "brown_suit",
   "side": 205,
   "move": "push_in"
  },

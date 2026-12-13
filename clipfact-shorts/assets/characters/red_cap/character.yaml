@@ -1,6 +1,5 @@
-id: rick
-style: bean   # ink-outlined bean-head 3D look (white sphere head, dot eyes, stick limbs)
-name: Rick
+id: red_cap
+style: bean
 outfit:
   top: '#4f86c6'
   top_style: shirt

@@ -25,7 +25,7 @@
  },
  "characters": [
   {
-   "id": "skeptic",
+   "id": "brown_suit",
    "face": "left",
    "mark": "by_table",
    "expressions": [
@@ -46,6 +46,6 @@
  "camera": {
   "shot": "MCU",
   "side": 35,
-  "subject": "skeptic"
+  "subject": "brown_suit"
  }
 }

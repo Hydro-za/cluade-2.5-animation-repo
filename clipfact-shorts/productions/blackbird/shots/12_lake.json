@@ -20,7 +20,7 @@
  },
  "characters": [
   {
-   "id": "rick",
+   "id": "red_cap",
    "face": "left",
    "mark": "beside",
    "expressions": [
@@ -45,6 +45,6 @@
  "camera": {
   "shot": "CU",
   "side": 30,
-  "subject": "rick"
+  "subject": "red_cap"
  }
 }
