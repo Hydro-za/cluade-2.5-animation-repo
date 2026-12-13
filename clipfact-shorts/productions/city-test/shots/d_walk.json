@@ -1,0 +1,142 @@
+{
+ "id": "d_walk",
+ "frames": [
+  0,
+  47
+ ],
+ "environment": {
+  "kit": "intersection",
+  "seed": 4,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "right",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    },
+    {
+     "f": 36,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "walk",
+     "from": 3,
+     "to": 32,
+     "end": [
+      -6.0,
+      -9.0,
+      0.15
+     ]
+    },
+    {
+     "do": "talk",
+     "from": 36,
+     "to": 47
+    }
+   ],
+   "at": [
+    -6.0,
+    -16.0,
+    0.15
+   ]
+  },
+  {
+   "id": "skeptic",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ],
+   "at": [
+    -5.4,
+    -7.0,
+    0.15
+   ]
+  },
+  {
+   "id": "clerk",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "neutral"
+    }
+   ],
+   "at": [
+    6.0,
+    7.0,
+    0.15
+   ]
+  }
+ ],
+ "props": [
+  {
+   "kind": "car",
+   "at": [
+    -22,
+    -2.1,
+    0
+   ],
+   "drive": [
+    14,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    -40,
+    -2.1,
+    0
+   ],
+   "drive": [
+    14,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    18,
+    2.1,
+    0
+   ],
+   "rot": 180,
+   "drive": [
+    -12,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    2.1,
+    -30,
+    0
+   ],
+   "rot": 90,
+   "drive": [
+    0,
+    10,
+    0
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "MS",
+  "subject": "rick",
+  "side": -40,
+  "follow": true
+ }
+}
