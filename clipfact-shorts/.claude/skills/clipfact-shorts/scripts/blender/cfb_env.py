@@ -161,8 +161,8 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
             P("cone", "tree_branch", (x + math.cos(a) * 0.35 * s, y + math.sin(a) * 0.35 * s, 2.6 * s), (0.07 * s, 0.07 * s, 0.6 * s), bark,
               vertices=8, radius1=1.0, radius2=0.4, rot=(math.cos(a + 1.57) * 0.7, math.sin(a + 1.57) * 0.7, 0))
         key = int(abs(x * 10)) % 3
-        leaf = M(f"CF_Leaf{key}", ["#4f8f3e", "#5d9c46", "#457f3a"][key], var=0.3, scale=6, grime=0.5, pattern="cobble:5", color2="#2f5a2a")
-        leaf_hi = M(f"CF_LeafHi{key}", ["#7cb556", "#86bd5c", "#6faa4c"][key], var=0.25, scale=7, grime=0.3, pattern="cobble:6", color2="#3f6f30")
+        leaf = M(f"CF_Leaf{key}", ["#4f8f3e", "#5d9c46", "#457f3a"][key], var=0.35, scale=9, grime=0.5)
+        leaf_hi = M(f"CF_LeafHi{key}", ["#7cb556", "#86bd5c", "#6faa4c"][key], var=0.3, scale=11, grime=0.3)
         tex = bpy.data.textures.get("CF_LeafNoise") or bpy.data.textures.new("CF_LeafNoise", "CLOUDS")
         tex.noise_scale = 0.35
         for i in range(12):
@@ -170,7 +170,7 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
             z_ = 3.1 + r.uniform(-0.4, 1.0)
             o = P("ico", "tree_leaves", (x + math.cos(a) * rr * s, y + math.sin(a) * rr * s, z_ * s), (r.uniform(0.6, 0.95) * s,) * 2 + (r.uniform(0.5, 0.8) * s,),
                   leaf_hi if z_ > 3.4 else leaf, subdivisions=3)
-            d = o.modifiers.new("lumpy", "DISPLACE"); d.texture = tex; d.strength = 0.35; d.mid_level = 0.5
+            d = o.modifiers.new("lumpy", "DISPLACE"); d.texture = tex; d.strength = 0.5; d.mid_level = 0.5; d.texture_coords = "GLOBAL"
     elif kind == "barrel":
         P("cyl", "barrel", (x, y, 0.45 * scale), (0.32 * scale, 0.32 * scale, 0.45 * scale), M("CF_BarrelWood", "#8a5a36", pattern="plank:4", color2="#3a2618"), vertices=16)
         for hz in (0.18, 0.72):

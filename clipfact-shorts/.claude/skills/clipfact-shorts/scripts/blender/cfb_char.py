@@ -55,7 +55,7 @@ def shaped_normal(n, l, uv_socket, shape, k=0.65):
         nd.use_clamp = False
         return nd.outputs[0]
     nx = m("MULTIPLY", m("SUBTRACT", sep.outputs["X"], 0.5), 2.0 * k)
-    nz = m("MULTIPLY", m("SUBTRACT", sep.outputs["Y"], 0.5), 2.0 * k) if shape == "sphere" else 0.0
+    nz = m("MULTIPLY", m("SUBTRACT", sep.outputs["Y"], 0.5), 1.0 * k) if shape == "sphere" else 0.0   # half roundness top-bottom: side light models, chin stays clean
     r2 = m("ADD", m("MULTIPLY", nx, nx), m("MULTIPLY", nz, nz) if shape == "sphere" else 0.0)
     ny = m("SQRT", m("MAXIMUM", m("SUBTRACT", 1.0, r2), 0.0))
     geo = n.new("ShaderNodeNewGeometry")                       # card front is local -Y; seen from behind, the bulge is +Y
@@ -339,6 +339,17 @@ class Timeline:
             self.rot["head"][i] += (3 if run else 1.5) + 1.2 * math.sin(2 * ph)
             self.lift[i] += self.ch.hh * (0.08 if run else 0.06) * abs(math.cos(ph)) * (1 + (build - 1) * s)
             self.face[i] = face
+        for g in range(max(self.f0, a - 4), a):           # anticipation: rock back before the first step
+            i = self.idx(g); v = math.sin(math.pi * (g - (a - 4)) / 4)
+            self.rot["spine"][i] += 4 * v; self.rot["head"][i] += 2 * v; self.face[i] = face
+        for g in range(b + 1, min(self.f1, b + 9) + 1):   # stop: body carries forward, then settles to a dead hold
+            i = self.idx(g); t = (g - b) / 8
+            v = math.sin(math.pi * t) * (1 - t)
+            self.rot["spine"][i] += -7 * v; self.rot["head"][i] += -4 * v
+            self.rot["upper_arm_near"][i] += 10 * v; self.rot["upper_arm_far"][i] += -10 * v
+            self.face[i] = face
+        for g in range(b + 1, self.f1 + 1):               # stay where the walk ended (was: snapped back to the start)
+            self.loc[self.idx(g)] = tuple(end)
 
     def gesture(self, a, b, kind="talk"):
         """talk: beat gestures with the near arm; point: anticipation dip, overshoot, settle; shrug; surprise."""
@@ -439,8 +450,20 @@ class Timeline:
                 k = min(len(letters) - 1, int((g - a) / span * len(letters)))
                 self.mouth[self.idx(g)] = MOUTHS.index(vis.get(letters[k], "B"))
 
+    LAG = {"head": 2, "fore_arm_near": 2, "fore_arm_far": 2, "shin_near": 1, "shin_far": 1}   # follow-through (frames)
+
+    @staticmethod
+    def move_curve(t, os=0.08, settle=4, mv=5):
+        """Pose move over mv frames: fast ease-out past the target by os, then settle back over `settle` frames."""
+        if t <= 0:
+            return 0.0
+        if t < mv:
+            return (1 + os) * C.ease_out(t / mv, 3)
+        return 1 + os * (1 - C.smoother(min(1.0, (t - mv) / settle)))
+
     def holds(self, seed=0):
-        """Reference timing: 3-7 f move, then hold 8-30 f. Applied to every non-walking span; walks stay on ones."""
+        """Reference timing: 3-7 f move, then hold 8-30 f. Applied to every non-walking span; walks stay on ones.
+        Each move overshoots ~8 % and settles in 4 f; head and forearms trail their parent by 1-2 f (follow-through)."""
         r = C.seeded(seed)
         n = len(self.lift)
         moving = [self.face[i] is not None for i in range(n)]
@@ -458,8 +481,8 @@ class Timeline:
                 end = min(j, k + mv + hold)
                 tgt = {b: self.rot[b][min(j - 1, k + mv + hold // 2)] for b in self.BONES}
                 for g in range(k, end):
-                    u = C.smoother(min(1.0, (g - k + 1) / mv))
                     for b in self.BONES:
+                        u = self.move_curve(g - k + 1 - self.LAG.get(b, 0), mv=mv)
                         self.rot[b][g] = prev[b] + (tgt[b] - prev[b]) * u
                 prev, k = tgt, end
             i = j

@@ -302,7 +302,7 @@ def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=
         col_out = _pattern(n, l, tc, pattern, col_out, hexrgb(color2 or "#2a2024"))
     col_flat = col_out                                   # bump from paint, not from AO (AO per bump tap is slow)
     if grime > 0:
-        ao = n.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.35
+        ao = n.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.35; ao.samples = 4   # default 16 rays: the main CPU cost
         g2 = n.new("ShaderNodeMix"); g2.data_type = "RGBA"; g2.blend_type = "MULTIPLY"
         mr = n.new("ShaderNodeMapRange")
         mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.0, 1.0
