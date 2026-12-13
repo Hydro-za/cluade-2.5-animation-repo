@@ -39,8 +39,40 @@ PRESETS = {  # expression name -> (eyes, mouth); use {"f": 0, "preset": "shocked
 
 
 # ------------------------------------------------------------------------------------------- materials
-def card_material(name, img_path, atlas=None):
-    """Illustrated card: 55 % lit diffuse + 45 % self-colour so flats stay readable, alpha cut-out, scene-lit."""
+def shaped_normal(n, l, uv_socket, shape, k=0.65):
+    """World normal of a sphere ('sphere', heads) or upright cylinder ('cyl', torsos) inscribed in a flat card, so the
+    scene's key light shades one side and highlights the other like a turned form. k: 0 flat .. 1 full roundness."""
+    sep = n.new("ShaderNodeSeparateXYZ"); l.new(uv_socket, sep.inputs[0])
+    def m(op, a, b=None, val=None):
+        nd = n.new("ShaderNodeMath"); nd.operation = op
+        for i, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                nd.inputs[i].default_value = x
+            else:
+                l.new(x, nd.inputs[i])
+        nd.use_clamp = False
+        return nd.outputs[0]
+    nx = m("MULTIPLY", m("SUBTRACT", sep.outputs["X"], 0.5), 2.0 * k)
+    nz = m("MULTIPLY", m("SUBTRACT", sep.outputs["Y"], 0.5), 2.0 * k) if shape == "sphere" else 0.0
+    r2 = m("ADD", m("MULTIPLY", nx, nx), m("MULTIPLY", nz, nz) if shape == "sphere" else 0.0)
+    ny = m("SQRT", m("MAXIMUM", m("SUBTRACT", 1.0, r2), 0.0))
+    geo = n.new("ShaderNodeNewGeometry")                       # card front is local -Y; seen from behind, the bulge is +Y
+    side = m("SUBTRACT", m("MULTIPLY", geo.outputs["Backfacing"], 2.0), 1.0)
+    comb = n.new("ShaderNodeCombineXYZ")
+    l.new(nx, comb.inputs["X"]); l.new(m("MULTIPLY", ny, side), comb.inputs["Y"])
+    if shape == "sphere":
+        l.new(nz, comb.inputs["Z"])
+    vt = n.new("ShaderNodeVectorTransform"); vt.vector_type = "NORMAL"; vt.convert_from = "OBJECT"; vt.convert_to = "WORLD"
+    l.new(comb.outputs[0], vt.inputs[0])
+    nrm = n.new("ShaderNodeVectorMath"); nrm.operation = "NORMALIZE"; l.new(vt.outputs[0], nrm.inputs[0])
+    return nrm.outputs[0]
+
+
+def card_material(name, img_path, atlas=None, shape=None):
+    """Illustrated card, alpha cut-out, scene-lit: diffuse on a shaped normal (sphere head, cylinder torso) so the key
+    light models the form, a translucent share so back-lit cards still read, and a low emission floor (CARD_EMIT)."""
     m, n, l = C.new_mat(name)
     if n is None:
         return m
@@ -56,6 +88,8 @@ def card_material(name, img_path, atlas=None):
     else:
         l.new(uv.outputs["UV"], tex.inputs["Vector"])
     dif = n.new("ShaderNodeBsdfDiffuse"); dif.inputs["Roughness"].default_value = 1.0
+    if shape:
+        l.new(shaped_normal(n, l, uv.outputs["UV"], shape), dif.inputs["Normal"])
     tr = n.new("ShaderNodeBsdfTranslucent")
     em = n.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = C.CARD_EMIT
     for nd in (dif, tr):
@@ -158,7 +192,8 @@ class Character:
         for part, info in R["parts"].items():
             me = card_mesh(f"{uid}_{part}", info["w"], info["h"], *info["pivot"])
             ob = bpy.data.objects.new(f"{uid}_{part}", me)
-            ob.data.materials.append(card_material(f"CFC_{uid}_{part}", self.dir / "parts" / info["file"]))
+            ob.data.materials.append(card_material(f"CFC_{uid}_{part}", self.dir / "parts" / info["file"],
+                                                    shape={"head": "sphere", "torso": "cyl"}.get(part)))
             C.link(ob, "CHARACTERS")
             self._parent(ob, bone_for.get(part, part), self.joint[part], DEPTH[part])
             self.parts[part] = ob
@@ -214,7 +249,7 @@ class Character:
             ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
             l.new(grad.outputs["Fac"], ramp.inputs["Fac"])
             tr = n.new("ShaderNodeBsdfTransparent"); em = n.new("ShaderNodeEmission")
-            em.inputs["Color"].default_value = (0.03, 0.02, 0.05, 1)
+            em.inputs["Color"].default_value = (0.03, 0.026, 0.022, 1)     # neutral-warm, no violet
             mix = n.new("ShaderNodeMixShader")
             inv = n.new("ShaderNodeMath"); inv.operation = "MULTIPLY"; inv.inputs[1].default_value = 0.55
             l.new(ramp.outputs["Color"], inv.inputs[0])

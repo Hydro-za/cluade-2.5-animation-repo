@@ -103,10 +103,33 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
                 continue
             lit = night and rng.random() < 0.6
             objs += window(f"{name}_w{fl}{c}", wx, y_front - facing * 0.02, wz + 0.2, 0.85, 1.25, facing, trim, glass, lit, shut, rng)
-    if rng.random() < 0.6:                              # shop awning / sign on some ground floors
-        aw = M(f"CF_Awn_{name}", acc_c, var=0.06, pattern="plank:3", color2=trim_c)
-        a = C.box(f"{name}_awning", (w * 0.8, 1.1, 0.08), (x, y_front - facing * 0.55, 2.7), aw, rot=(math.radians(-18 * facing), 0, 0))
-        objs.append(a)
+    for fl in range(1, floors):                         # stone string course at every floor line
+        objs.append(C.box(f"{name}_ledge{fl}", (w + 0.12, 0.2, 0.14), (x, y_front - facing * 0.08, fl * 2.7 + 0.45), trim, bevel=0.02))
+    pipe = M("CF_Pipe", "#5d5f66", var=0.08, rough=0.4)
+    objs.append(C.prim("cyl", f"{name}_pipe", (x + w / 2 - 0.18, y_front - facing * 0.12, h / 2), (0.06, 0.06, h / 2), pipe, vertices=10))
+    if floors > 1 and rng.random() < 0.45:              # iron balcony on the first floor
+        bx = x - w / 2 + (rng.randrange(cols) + 0.5) * w / cols
+        rail = M("CF_Rail", "#2f3a38", var=0.05, rough=0.4)
+        objs.append(C.box(f"{name}_balc", (1.5, 0.7, 0.12), (bx, y_front - facing * 0.35, 3.0), trim, bevel=0.02))
+        for k in range(9):
+            objs.append(C.box(f"{name}_bal_post", (0.03, 0.03, 0.9), (bx - 0.7 + k * 0.175, y_front - facing * 0.68, 3.12), rail, ink=False))
+        objs.append(C.box(f"{name}_bal_top", (1.5, 0.05, 0.05), (bx, y_front - facing * 0.68, 4.0), rail))
+    if rng.random() < 0.6:                              # shopfront: display window, painted fascia sign, striped awning
+        shop_w = min(w - 0.6, 3.6)
+        sx0 = x + (w / 2 - shop_w / 2 - 0.3) * (1 if door_col < cols / 2 else -1)
+        objs.append(C.box(f"{name}_shopframe", (shop_w + 0.2, 0.16, 2.3), (sx0, y_front - facing * 0.05, 0.4), door, bevel=0.02))
+        objs.append(C.box(f"{name}_shopglass", (shop_w, 0.12, 1.9), (sx0, y_front - facing * 0.1, 0.6), glass, ink=False))
+        for g in range(3):
+            objs.append(C.box(f"{name}_goods", (0.35, 0.3, rng.uniform(0.3, 0.7)), (sx0 - shop_w / 3 + g * shop_w / 3, y_front + facing * 0.25, 0.6),
+                              M(f"CF_Goods{g}", ["#d8463a", "#e9b44c", "#4f8a6e"][g], var=0.1), ink=False))
+        objs.append(C.box(f"{name}_fascia", (shop_w + 0.4, 0.14, 0.5), (sx0, y_front - facing * 0.1, 2.75),
+                          M(f"CF_Fascia_{name}", acc_c, var=0.06, grime=0.2), bevel=0.02))
+        objs.append(C.box(f"{name}_letters", (shop_w * 0.7, 0.04, 0.2), (sx0, y_front - facing * 0.19, 2.9), M("CF_Letters", "#f6efe0"), ink=False))
+        aw = M(f"CF_Awn_{name}", acc_c, var=0.06, pattern="stripe:3", color2="#f4efe4")
+        objs.append(C.box(f"{name}_awning", (shop_w + 0.3, 1.2, 0.05), (sx0, y_front - facing * 0.6, 2.55), aw, rot=(math.radians(-16 * facing), 0, 0)))
+    for k in range(rng.randrange(0, 3)):                # rooftop vents / AC boxes
+        objs.append(C.box(f"{name}_vent", (0.5, 0.5, 0.4), (x + rng.uniform(-w / 3, w / 3), yc + facing * d * 0.25, h + 0.1),
+                          M("CF_Vent", "#9a9ca4", var=0.08, rough=0.4), bevel=0.02))
     for o in objs:
         o["cf_kind"] = "building"
     return objs
@@ -129,12 +152,25 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
         if night:
             C.point_light("lamp_light", (x, y, 3.3 * scale), "#ffc77a", 220)
     elif kind == "tree":
-        P("cyl", "tree_trunk", (x, y, 1.3 * scale), (0.18 * scale, 0.18 * scale, 1.3 * scale), M("CF_Bark", "#6b4a35", var=0.15), vertices=10)
-        leaf = M(f"CF_Leaf{int(x*10)%3}", ["#5f9a4a", "#6fa852", "#4f8a48"][int(abs(x) * 10) % 3], var=0.18, scale=4, grime=0.45)
         r = rng or C.seeded(int(x * 100))
-        for i in range(4):
-            P("ico", "tree_crown", (x + r.uniform(-0.6, 0.6) * scale, y + r.uniform(-0.5, 0.5) * scale, (2.9 + r.uniform(-0.2, 0.9)) * scale),
-              (r.uniform(0.9, 1.3) * scale,) * 3, leaf, subdivisions=2)
+        s = scale
+        bark = M("CF_Bark", "#6b4a35", var=0.2, scale=8, grime=0.4, pattern="plank:6", color2="#3e2a1e")
+        P("cone", "tree_trunk", (x, y, 1.4 * s), (0.2 * s, 0.2 * s, 1.4 * s), bark, vertices=12, radius1=1.0, radius2=0.55)
+        for i in range(4):                                # branches fan out into the crown
+            a = i * 1.57 + r.uniform(-0.4, 0.4)
+            P("cone", "tree_branch", (x + math.cos(a) * 0.35 * s, y + math.sin(a) * 0.35 * s, 2.6 * s), (0.07 * s, 0.07 * s, 0.6 * s), bark,
+              vertices=8, radius1=1.0, radius2=0.4, rot=(math.cos(a + 1.57) * 0.7, math.sin(a + 1.57) * 0.7, 0))
+        key = int(abs(x * 10)) % 3
+        leaf = M(f"CF_Leaf{key}", ["#4f8f3e", "#5d9c46", "#457f3a"][key], var=0.3, scale=6, grime=0.5, pattern="cobble:5", color2="#2f5a2a")
+        leaf_hi = M(f"CF_LeafHi{key}", ["#7cb556", "#86bd5c", "#6faa4c"][key], var=0.25, scale=7, grime=0.3, pattern="cobble:6", color2="#3f6f30")
+        tex = bpy.data.textures.get("CF_LeafNoise") or bpy.data.textures.new("CF_LeafNoise", "CLOUDS")
+        tex.noise_scale = 0.35
+        for i in range(12):
+            a, rr = r.uniform(0, 6.28), r.uniform(0.2, 1.1)
+            z_ = 3.1 + r.uniform(-0.4, 1.0)
+            o = P("ico", "tree_leaves", (x + math.cos(a) * rr * s, y + math.sin(a) * rr * s, z_ * s), (r.uniform(0.6, 0.95) * s,) * 2 + (r.uniform(0.5, 0.8) * s,),
+                  leaf_hi if z_ > 3.4 else leaf, subdivisions=3)
+            d = o.modifiers.new("lumpy", "DISPLACE"); d.texture = tex; d.strength = 0.35; d.mid_level = 0.5
     elif kind == "barrel":
         P("cyl", "barrel", (x, y, 0.45 * scale), (0.32 * scale, 0.32 * scale, 0.45 * scale), M("CF_BarrelWood", "#8a5a36", pattern="plank:4", color2="#3a2618"), vertices=16)
         for hz in (0.18, 0.72):
@@ -871,6 +907,41 @@ def workshop(seed=1, light="interior", **_):
     return out
 
 
+def clouds(rng, count=10, dist=(160, 420), height=(70, 140)):
+    """Soft cumulus puffs on the far sky (FAR collection: no ink, no Freestyle)."""
+    cloud = M("CF_Cloud", "#ffffff", var=0.05, scale=0.5, grime=0.0, emit=0.6)
+    for _ in range(count):
+        a = rng.uniform(0, 6.28); r = rng.uniform(*dist)
+        cx, cy, cz = math.cos(a) * r, math.sin(a) * r, rng.uniform(*height)
+        for _k in range(6):
+            C.prim("ico", "cloud", (cx + rng.uniform(-16, 16), cy + rng.uniform(-6, 6), cz + rng.uniform(-3, 4)),
+                   (rng.uniform(8, 16), rng.uniform(5, 9), rng.uniform(3, 6)), cloud, subdivisions=2, ink=False, coll="FAR")
+
+
+def scatter_litter(name, areas, count, rng, z=0.152):
+    """Paper scraps, fallen leaves and bottle caps as one merged mesh of tiny quads (fast): floors are never clean."""
+    import bmesh
+    bm = bmesh.new()
+    cols = ("#f1ece0", "#d9c9a3", "#c8743a", "#a4b06a", "#8a5a36", "#e0463a")
+    mats = [M(f"CF_Litter{i}", c, var=0.2, scale=8, grime=0.0) for i, c in enumerate(cols)]
+    for i in range(count):
+        x0, x1, y0, y1 = areas[i % len(areas)]
+        sx, sy = rng.uniform(0.03, 0.12), rng.uniform(0.02, 0.08)
+        res = bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1.0)
+        m = (Matrix.Translation((rng.uniform(x0, x1), rng.uniform(y0, y1), z)) @ Euler((rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, 6.3))).to_matrix().to_4x4()
+             @ Matrix.Diagonal((sx, sy, 1, 1)))
+        bmesh.ops.transform(bm, matrix=m, verts=res["verts"])
+        slot = rng.randrange(len(mats))
+        for f in {f for v in res["verts"] for f in v.link_faces}:
+            f.material_index = slot
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    for mt in mats:
+        me.materials.append(mt)
+    C.link(ob, "DETAIL")
+    return ob
+
+
 def traffic_light(x, y, face_rot, lit="green"):
     """Pole with a 3-lamp head turned to face_rot (radians); the lit lamp glows."""
     pole = M("CF_SignalPole", "#2f4a3e", var=0.06, rough=0.4)
@@ -980,6 +1051,13 @@ def intersection(seed=1, light="day", reach=60.0, **_):
     for k in range(5):
         C.prim("sphere", "hill", (rng.uniform(-200, 200), rng.choice([-1, 1]) * rng.uniform(150, 230), -25), (rng.uniform(60, 110), 40, rng.uniform(30, 45)),
                M(f"CF_Hill{k % 2}", ["#6f9a64", "#5e8a6a"][k % 2], var=0.12, scale=0.08, grime=0.0), ink=False, coll="FAR", segments=24, ring_count=12)
+    clouds(rng, 12)
+    side = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            side += [(sx * R + sx * 0.3, sx * reach, sy * (R + 0.3), sy * B0), (sx * (R + 0.3), sx * B0, sy * R, sy * reach)]
+    scatter_litter("litter", [(min(a_, b_), max(a_, b_), min(c_, d_), max(c_, d_)) for a_, b_, c_, d_ in side], 2500, rng)
+    scatter_litter("road_litter", [(-reach, reach, -R, R), (-R, R, -reach, reach)], 500, rng, z=0.003)
     marks = {"center": (0, 0, 0)}
     for sx, nx in ((-1, "w"), (1, "e")):
         for sy, ny in ((-1, "s"), (1, "n")):

@@ -26,15 +26,15 @@ profiles:
     cycles_samples: 24
     eevee_samples: 16
     denoise: true
-    ink: freestyle            # none | freestyle (world ink lines, both engines) | hull (experimental); a shot can override
+    ink: none                 # none | freestyle (world ink lines, both engines) | hull (experimental); a shot can override
     motion_blur: false
   final:
     scale: 1.0
     blender_engine: auto
-    cycles_samples: 96
+    cycles_samples: 48         # OIDN-denoised; adaptive sampling stops early on flat areas
     eevee_samples: 64
     denoise: true
-    ink: freestyle
+    ink: none
     motion_blur: true
   # Used when hardware.json reports < 6 GB VRAM or < 16 GB RAM
   final_lowmem:
@@ -43,7 +43,7 @@ profiles:
     cycles_samples: 64
     eevee_samples: 32
     denoise: true
-    ink: freestyle
+    ink: none
     motion_blur: false
     tile_size: 1024
 
@@ -52,7 +52,7 @@ look:
   grade:                               # numbers measured on the 5 reference Shorts
     saturation: 1.25                   # refs are saturated, warm sets (v003 canyon, station)
     contrast: 1.06
-    lift: [0.05, 0.03, 0.045]          # lifted violet blacks (darkest ~#2a1829, never #000)
+    lift: [0.045, 0.038, 0.032]        # lifted warm blacks (~13/255 like the refs), never #000, no violet cast
     gain: [1.02, 1.00, 0.97]           # warm highlights
     vignette: 0.28                     # corner/centre ~0.72
     bloom_threshold: 0.90

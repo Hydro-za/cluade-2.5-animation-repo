@@ -1,0 +1,207 @@
+{
+ "id": "b_medium",
+ "frames": [
+  0,
+  59
+ ],
+ "environment": {
+  "kit": "intersection",
+  "seed": 4,
+  "light": "day"
+ },
+ "characters": [
+  {
+   "id": "rick",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    }
+   ],
+   "performance": [
+    {
+     "do": "talk",
+     "from": 5,
+     "to": 59
+    }
+   ],
+   "at": [
+    -5.6,
+    -10.0,
+    0.15
+   ]
+  },
+  {
+   "id": "skeptic",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ],
+   "at": [
+    -5.4,
+    -7.0,
+    0.15
+   ]
+  },
+  {
+   "id": "baker",
+   "face": "right",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    }
+   ],
+   "at": [
+    -6.2,
+    9.0,
+    0.15
+   ]
+  },
+  {
+   "id": "clerk",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "neutral"
+    }
+   ],
+   "at": [
+    6.0,
+    7.0,
+    0.15
+   ]
+  },
+  {
+   "id": "miner",
+   "face": "left",
+   "performance": [
+    {
+     "do": "walk",
+     "from": 0,
+     "to": 59,
+     "end": [
+      16.0,
+      -6.0,
+      0.15
+     ]
+    }
+   ],
+   "at": [
+    8.0,
+    -6.0,
+    0.15
+   ]
+  },
+  {
+   "id": "judge",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ],
+   "at": [
+    6.2,
+    -16.0,
+    0.15
+   ]
+  }
+ ],
+ "props": [
+  {
+   "kind": "car",
+   "at": [
+    -22,
+    -2.1,
+    0
+   ],
+   "drive": [
+    14,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    -40,
+    -2.1,
+    0
+   ],
+   "drive": [
+    14,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    18,
+    2.1,
+    0
+   ],
+   "rot": 180,
+   "drive": [
+    -12,
+    0,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    2.1,
+    -30,
+    0
+   ],
+   "rot": 90,
+   "drive": [
+    0,
+    10,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    -2.1,
+    22,
+    0
+   ],
+   "rot": -90,
+   "drive": [
+    0,
+    -8,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    -2.1,
+    40,
+    0
+   ],
+   "rot": -90,
+   "drive": [
+    0,
+    -8,
+    0
+   ]
+  }
+ ],
+ "camera": {
+  "shot": "MS",
+  "subject": "rick",
+  "side": -35,
+  "move": "push_in"
+ }
+}

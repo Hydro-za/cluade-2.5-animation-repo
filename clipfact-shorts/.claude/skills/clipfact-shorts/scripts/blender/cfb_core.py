@@ -300,6 +300,7 @@ def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=
     col_out = mul.outputs["Result"]
     if pattern:
         col_out = _pattern(n, l, tc, pattern, col_out, hexrgb(color2 or "#2a2024"))
+    col_flat = col_out                                   # bump from paint, not from AO (AO per bump tap is slow)
     if grime > 0:
         ao = n.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.35
         g2 = n.new("ShaderNodeMix"); g2.data_type = "RGBA"; g2.blend_type = "MULTIPLY"
@@ -309,11 +310,16 @@ def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=
         l.new(ao.outputs["AO"], mr.inputs["Value"])
         l.new(mr.outputs[0], g2.inputs["Factor"])
         l.new(col_out, g2.inputs["A"])
-        g2.inputs["B"].default_value = (0.25, 0.2, 0.28, 1)        # shadows go violet, never brown
+        g2.inputs["B"].default_value = (0.45, 0.43, 0.42, 1)        # creases darken in the surface's own hue
         col_out = g2.outputs["Result"]
     bsdf = n.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = rough
-    bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    rr = n.new("ShaderNodeMapRange")
+    rr.inputs["To Min"].default_value, rr.inputs["To Max"].default_value = max(0.05, rough - 0.15), min(1.0, rough + 0.08)
+    l.new(noise.outputs["Fac"], rr.inputs["Value"]); l.new(rr.outputs[0], bsdf.inputs["Roughness"])
+    bsdf.inputs["Specular IOR Level"].default_value = 0.3
+    bw = n.new("ShaderNodeRGBToBW"); l.new(col_flat, bw.inputs[0])
+    bump = n.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.35; bump.inputs["Distance"].default_value = 0.02
+    l.new(bw.outputs[0], bump.inputs["Height"]); l.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     l.new(col_out, bsdf.inputs["Base Color"])
     if emit > 0:
         l.new(col_out, bsdf.inputs["Emission Color"])
@@ -386,9 +392,10 @@ def mat_glass(name, tint="#9cc7e0"):
     if n is None:
         return m
     b = n.new("ShaderNodeBsdfPrincipled")
-    b.inputs["Base Color"].default_value = hexrgb(tint)
-    b.inputs["Roughness"].default_value = 0.15     # painted glass: low specular, or the bright sky reflection turns panes white
-    b.inputs["Specular IOR Level"].default_value = 0.08
+    c = hexrgb(tint)
+    b.inputs["Base Color"].default_value = (c[0] * 0.22, c[1] * 0.22, c[2] * 0.22, 1)   # dark room behind the pane
+    b.inputs["Roughness"].default_value = 0.05     # real glass: crisp reflections of sky and the street opposite
+    b.inputs["Specular IOR Level"].default_value = 0.5
     return _finish(m, b.outputs[0], n, l)
 
 
@@ -440,17 +447,17 @@ def add_ink(ob, width=None):
 LIGHTS = {
     # sun_el = elevation deg, sun_az_rel = azimuth relative to the camera's view direction (deg, + = from the right)
     # tint = colour of the scene light on 2D cards (their emission floor), so characters sit IN the light
-    "day":    dict(sky_top="#3e7df1", sky_hor="#eee6df", sun="#fff1dc", sun_str=4.2, sun_el=48, sun_az_rel=-55,
-                   fill="#9db8ff", fill_str=1.5, rim_str=0.0, fog="#dfe3ea", fog_start=30, fog_end=320, world_str=1.0,
+    "day":    dict(sky_top="#4a8ae6", sky_hor="#e6ecf2", sun="#fff0da", sun_str=4.8, sun_el=38, sun_az_rel=-55,
+                   fill="#eef0f2", fill_str=0.45, rim_str=0.0, fog="#dfe3ea", fog_start=30, fog_end=320, world_str=1.0,
                    tint="#fff6ee"),
     "golden": dict(sky_top="#ffb877", sky_hor="#ffd59a", sun="#ffb36b", sun_str=4.8, sun_el=7, sun_az_rel=155,
-                   fill="#5b4fb0", fill_str=0.5, rim_str=2.0, fog="#ffcf98", fog_start=20, fog_end=260, world_str=0.75,
+                   fill="#9a8c9a", fill_str=0.5, rim_str=2.0, fog="#ffcf98", fog_start=20, fog_end=260, world_str=0.75,
                    tint="#ffd9b0"),
     "night":  dict(sky_top="#0b1430", sky_hor="#24365e", sun="#9fb4ff", sun_str=0.7, sun_el=40, sun_az_rel=-30,
                    fill="#3b4c8f", fill_str=0.6, rim_str=0.8, fog="#1d2b4f", fog_start=15, fog_end=180, world_str=0.6,
                    tint="#9aa6e0"),
     "interior": dict(sky_top="#d8c9b0", sky_hor="#f4e6cc", sun="#ffcf8a", sun_str=3.2, sun_el=35, sun_az_rel=-70,
-                     fill="#6fa8e0", fill_str=1.0, rim_str=0.6, fog="#f4e6cc", fog_start=60, fog_end=400, world_str=0.5,
+                     fill="#d4dae0", fill_str=0.6, rim_str=0.6, fog="#f4e6cc", fog_start=60, fog_end=400, world_str=0.5,
                      tint="#ffe9cf"),
     # refs v001: lantern-lit timber interiors, warm brown shadows, dark world; kits add warm point lights
     "lantern": dict(sky_top="#2a1a10", sky_hor="#4a2e1a", sun="#ffb96b", sun_str=1.8, sun_el=55, sun_az_rel=-60,
@@ -461,7 +468,7 @@ LIGHTS = {
                   tint="#dfe4ef"),
 }
 CARD_TINT = {"rgb": (1.0, 1.0, 1.0)}        # set by sky(); read by cfb_char.card_material
-CARD_EMIT = 1.0                            # emission floor x albedo: near-white faces read 240+ under PBR Neutral
+CARD_EMIT = 0.5                            # emission floor x albedo; the rest comes from scene light on shaped normals
 
 
 def sky(preset: str):
@@ -483,7 +490,12 @@ def sky(preset: str):
     rmp.color_ramp.elements[1].position, rmp.color_ramp.elements[1].color = 0.45, hexrgb(L["sky_top"])
     l.new(sep.outputs["Z"], rmp.inputs["Fac"])
     bg = n.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = L["world_str"]
-    l.new(rmp.outputs["Color"], bg.inputs["Color"])
+    amb = n.new("ShaderNodeHueSaturation"); amb.inputs["Saturation"].default_value = 0.3      # ambient light: sky hue, not sky blue
+    l.new(rmp.outputs["Color"], amb.inputs["Color"])
+    lp = n.new("ShaderNodeLightPath"); pick = n.new("ShaderNodeMix"); pick.data_type = "RGBA"
+    l.new(lp.outputs["Is Camera Ray"], pick.inputs["Factor"])
+    l.new(amb.outputs["Color"], pick.inputs["A"]); l.new(rmp.outputs["Color"], pick.inputs["B"])
+    l.new(pick.outputs["Result"], bg.inputs["Color"])
     out = n.new("ShaderNodeOutputWorld")
     l.new(bg.outputs[0], out.inputs["Surface"])
     set_atmosphere(L["fog"], L["fog_start"], L["fog_end"])
