@@ -19,7 +19,6 @@ cast:
     hair: {style: short, color: "#3a2a22"}
 locations:
   lake: {kit: dry_lake, light: day, seed: 3}
-  lake_dusk: {kit: dry_lake, light: golden, seed: 3}    # the record run
   workshop: {kit: interior, light: interior, seed: 5}
 beats:
   - say: "Imagine building a car with no engine, no fuel and no battery."
@@ -73,7 +72,7 @@ beats:
     camera: {shot: EWS, target: [6, 0, 0], subject_h: 4.0, side: 80, move: track}
     props: [{kind: propcar, mark: car, drive: [14, 0, 0]}]
   - say: "It travels directly downwind, faster than the wind itself!"
-    at: lake_dusk
+    at: lake
     cast: [{id: rick, mark: beside, face: left, expression: shocked, then: [laughing, 0.5]}]
     camera: {shot: CU, side: 30}
   - say: "Up to about 2.8 times the wind speed."
@@ -93,10 +92,10 @@ beats:
     cast: [{id: skeptic, mark: by_table, face: left, expression: uneasy, do: shrug}]
     camera: {shot: MCU, side: 35}
   - say: "In July 2010, Blackbird hit 27.7 miles per hour in a 10 mile per hour wind,"
-    at: lake_dusk
+    at: lake
     insert: {prop: newspaper, clutter: [coin, pocket_watch], move: push_in}
   - say: "a record independently observed by the North American Land Sailing Association."
-    at: lake_dusk
+    at: lake
     cast:
       - {id: judge, at_xyz: [2.6, -2.4, 0], face: left, expression: happy, talk: true}
       - {id: rick, mark: beside, face: right, expression: laughing}
