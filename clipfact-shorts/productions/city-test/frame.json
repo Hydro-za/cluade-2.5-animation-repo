@@ -1,12 +1,12 @@
 {
- "id": "city_frame",
+ "id": "intersection_frame",
  "frames": [
   0,
   59
  ],
  "environment": {
-  "kit": "town_street",
-  "seed": 2,
+  "kit": "intersection",
+  "seed": 4,
   "light": "day"
  },
  "characters": [
@@ -26,11 +26,91 @@
      "to": 59
     }
    ],
-   "lipsync": false,
    "at": [
-    -1.5,
-    -3.6,
-    0.14
+    -5.6,
+    -19.0,
+    0.15
+   ]
+  },
+  {
+   "id": "skeptic",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ],
+   "at": [
+    -5.4,
+    -7.0,
+    0.15
+   ]
+  },
+  {
+   "id": "baker",
+   "face": "right",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "happy"
+    }
+   ],
+   "at": [
+    -6.2,
+    9.0,
+    0.15
+   ]
+  },
+  {
+   "id": "clerk",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "neutral"
+    }
+   ],
+   "at": [
+    6.0,
+    7.0,
+    0.15
+   ]
+  },
+  {
+   "id": "miner",
+   "face": "left",
+   "performance": [
+    {
+     "do": "walk",
+     "from": 0,
+     "to": 59,
+     "end": [
+      16.0,
+      -6.0,
+      0.15
+     ]
+    }
+   ],
+   "at": [
+    8.0,
+    -6.0,
+    0.15
+   ]
+  },
+  {
+   "id": "judge",
+   "face": "left",
+   "expressions": [
+    {
+     "f": 0,
+     "preset": "content"
+    }
+   ],
+   "at": [
+    6.2,
+    -16.0,
+    0.15
    ]
   }
  ],
@@ -38,12 +118,12 @@
   {
    "kind": "car",
    "at": [
-    -15,
-    -1.6,
+    -22,
+    -2.1,
     0
    ],
    "drive": [
-    9,
+    14,
     0,
     0
    ]
@@ -51,12 +131,12 @@
   {
    "kind": "car",
    "at": [
-    5,
-    -1.6,
+    -40,
+    -2.1,
     0
    ],
    "drive": [
-    9,
+    14,
     0,
     0
    ]
@@ -64,13 +144,13 @@
   {
    "kind": "car",
    "at": [
-    1,
-    1.6,
+    18,
+    2.1,
     0
    ],
    "rot": 180,
    "drive": [
-    -8,
+    -12,
     0,
     0
    ]
@@ -78,36 +158,84 @@
   {
    "kind": "car",
    "at": [
-    17,
-    1.6,
+    2.1,
+    -30,
     0
    ],
-   "rot": 180,
+   "rot": 90,
    "drive": [
-    -8,
     0,
+    10,
     0
    ]
   },
   {
    "kind": "car",
    "at": [
-    -20,
-    1.6,
+    -2.1,
+    22,
     0
    ],
-   "rot": 180,
+   "rot": -90,
    "drive": [
-    -8,
     0,
+    -8,
+    0
+   ]
+  },
+  {
+   "kind": "car",
+   "at": [
+    -2.1,
+    40,
+    0
+   ],
+   "rot": -90,
+   "drive": [
+    0,
+    -8,
     0
    ]
   }
  ],
  "camera": {
-  "shot": "WS",
-  "subject": "rick",
-  "side": 30,
-  "move": "creep"
+  "keys": [
+   {
+    "f": 0,
+    "pos": [
+     -7.5,
+     -27.0,
+     8.5
+    ],
+    "look": [
+     -1.5,
+     -4.0,
+     0.0
+    ],
+    "lens": 20
+   },
+   {
+    "f": 59,
+    "pos": [
+     -7.2,
+     -26.0,
+     8.3
+    ],
+    "look": [
+     -1.5,
+     -4.0,
+     0.0
+    ],
+    "lens": 20
+   }
+  ]
+ },
+ "dof": {
+  "fstop": 8,
+  "focus": [
+   -5.6,
+   -19.0,
+   1.0
+  ]
  }
 }

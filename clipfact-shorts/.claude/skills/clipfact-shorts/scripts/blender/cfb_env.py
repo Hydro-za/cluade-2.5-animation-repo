@@ -871,6 +871,125 @@ def workshop(seed=1, light="interior", **_):
     return out
 
 
+def traffic_light(x, y, face_rot, lit="green"):
+    """Pole with a 3-lamp head turned to face_rot (radians); the lit lamp glows."""
+    pole = M("CF_SignalPole", "#2f4a3e", var=0.06, rough=0.4)
+    C.prim("cyl", "signal_pole", (x, y, 1.9), (0.08, 0.08, 1.9), pole, vertices=12)
+    root = C.link(bpy.data.objects.new("signal", None), "PROPS")
+    root.location, root.rotation_euler = (x, y, 3.3), (0, 0, face_rot)
+    head = C.box("signal_head", (0.36, 0.3, 1.0), (0, 0, 0), M("CF_SignalHead", "#22302a", var=0.05), bevel=0.04)
+    parts = [head]
+    for i, (c, on) in enumerate((("#e8322e", "red"), ("#f2b33a", "amber"), ("#4fd36a", "green"))):
+        mat = C.mat_emit("CF_Sig" + on, c, 6.0) if on == lit else M("CF_SigOff" + on, "#3a3a40")
+        parts.append(C.prim("cyl", "signal_lamp", (0, -0.16, 0.82 - i * 0.3), (0.11, 0.11, 0.03), mat, rot=(math.pi / 2, 0, 0), vertices=16, ink=False))
+        parts.append(C.box("signal_visor", (0.26, 0.14, 0.04), (0, -0.2, 0.92 - i * 0.3), M("CF_SignalHead", "#22302a"), ink=False))
+    for o in parts:
+        o.parent = root
+
+
+def street_sign(x, y, names, rot):
+    pole = M("CF_SignalPole", "#2f4a3e")
+    C.prim("cyl", "sign_pole", (x, y, 1.4), (0.04, 0.04, 1.4), pole, vertices=10)
+    for i, nm in enumerate(names):
+        C.box("street_name", (1.0, 0.04, 0.22), (x, y, 2.55 + i * 0.26), M("CF_StreetSign", "#2f7a4a", var=0.04), rot=(0, 0, rot + i * math.pi / 2), bevel=0.01)
+
+
+def intersection(seed=1, light="day", reach=60.0, **_):
+    """City crossroads: two 2-lane roads (X and Y) with zebra crossings, stop lines, manholes and dashes; raised
+    sidewalks with curbs; 4 blocks of tall painted townhouses with shopfronts; traffic lights, lamps, trees,
+    benches, bins, hydrants, street signs, planters, bunting. Ground (sidewalk) z = 0.15, road z = 0."""
+    rng = C.seeded(seed)
+    night = light == "night"
+    R, SW = 4.2, 4.0                                     # road half-width, sidewalk width
+    asphalt = M("CF_Asphalt", "#8a8690", var=0.16, scale=2.5, grime=0.1)
+    C.box("ground_far", (900, 900, 0.1), (0, 0, -0.2), M("CF_Grass", "#6aa84f", var=0.25, scale=0.6, grime=0.0), ink=False)
+    C.box("road_x", (2 * reach + 40, 2 * R, 0.06), (0, 0, -0.06), asphalt, ink=False)
+    C.box("road_y", (2 * R, 2 * reach + 40, 0.06), (0, 0, -0.062), asphalt, ink=False)   # 2 mm under road_x: no z-fight in the junction
+    patch = M("CF_AsphaltPatch", "#6f6c78", var=0.1, scale=3)
+    for _ in range(14):                                  # repair patches, oil, manholes
+        ax = rng.choice([0, 1])
+        px, py = (rng.uniform(-reach, reach), rng.uniform(-R + 0.6, R - 0.6)) if ax else (rng.uniform(-R + 0.6, R - 0.6), rng.uniform(-reach, reach))
+        C.box("road_patch", (rng.uniform(0.8, 2.6), rng.uniform(0.6, 1.6), 0.004), (px, py, 0.0), patch, rot=(0, 0, rng.uniform(-0.2, 0.2)), ink=False)
+    iron = M("CF_Iron", "#2f3140", var=0.06, rough=0.5)
+    for mx, my in ((1.8, -1.6), (-9, 1.8), (12, -1.9), (-1.7, 10), (1.9, -14)):
+        C.prim("cyl", "manhole", (mx, my, 0.004), (0.36, 0.36, 0.006), iron, vertices=20, ink=False)
+    paint, white = M("CF_RoadPaint", "#f0c23a", var=0.05), M("CF_RoadWhite", "#eeeae0", var=0.06)
+    for sgn in (-1, 1):
+        d = R + SW + 1.5
+        while d < reach:                                 # centre dashes, outside the junction box
+            C.box("dash", (2.0, 0.14, 0.012), (sgn * d, 0, 0.012), paint, ink=False)
+            C.box("dash", (0.14, 2.0, 0.012), (0, sgn * d, 0.012), paint, ink=False)
+            d += 4.5
+        for k in range(9):                               # zebra crossings on all four arms
+            off = -R + 0.45 + k * 0.92
+            C.box("zebra", (0.55, 2.6, 0.012), (off, sgn * (R + 1.5), 0.012), white, ink=False)
+            C.box("zebra", (2.6, 0.55, 0.012), (sgn * (R + 1.5), off, 0.012), white, ink=False)
+        C.box("stop_line", (0.3, R, 0.012), (sgn * (R + 3.1), -sgn * R / 2, 0.012), white, ink=False)
+        C.box("stop_line", (R, 0.3, 0.012), (sgn * R / 2, sgn * (R + 3.1), 0.012), white, ink=False)
+    walk = M("CF_Pavers", "#c9b9a3", var=0.12, scale=1.5, grime=0.3, pattern="brick:4", color2="#8f7f6c")
+    curb = M("CF_Curb", "#d8d2c6", var=0.06, grime=0.3)
+    L = reach + 20
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * (R + L / 2), sy * (R + L / 2)
+            C.box("sidewalk", (L, L, 0.15), (cx, cy, 0), walk, ink=False)
+            C.box("curb_x", (L, 0.25, 0.16), (cx, sy * (R + 0.12), 0), curb, bevel=0.02)
+            C.box("curb_y", (0.25, L, 0.16), (sx * (R + 0.12), cy, 0), curb, bevel=0.02)
+    # buildings: every house is built at the origin facing -Y, then turned onto its block front
+    pal = PALETTES["storybook"]
+    B0 = R + SW                                          # building line
+    def place(px, py, rot, w):
+        before = set(bpy.data.objects)
+        h = rng.choice([9.0, 10.2, 11.4, 12.6])
+        house(f"ix{len(before)}", 0, 0, 1, w - 0.05, rng.uniform(6, 8), h, rng.choice(pal), rng, night)
+        root = C.link(bpy.data.objects.new("block", None), "WORLD")
+        for o in set(bpy.data.objects) - before - {root}:
+            if o.parent is None:
+                o.parent = root
+        root.location, root.rotation_euler = (px, py, 0.15), (0, 0, rot)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            t = B0                                       # row facing the X road
+            while t < reach:
+                w = rng.uniform(4.5, 7.0); place(sx * (t + w / 2), sy * B0, 0 if sy > 0 else math.pi, w); t += w
+            t = B0 + 8.5                                 # row facing the Y road (starts past the corner house's depth)
+            while t < reach:
+                w = rng.uniform(4.5, 7.0); place(sx * B0, sy * (t + w / 2), -math.pi / 2 if sx > 0 else math.pi / 2, w); t += w
+    # street furniture on each corner
+    S = R + 0.9                                          # kerbside line
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            traffic_light(sx * S, sy * S, math.atan2(-sy, -sx) - math.pi / 2, lit=rng.choice(["green", "red"]))
+            street_sign(sx * (S + 0.4), sy * (S + 1.4), ["Main St", "Oak Ave"], 0)
+            C.prim("cyl", "hydrant", (sx * S, sy * (S + 3.2), 0.5), (0.13, 0.13, 0.35), M("CF_Hydrant", "#d8352e", var=0.06, rough=0.4), vertices=12)
+            C.prim("sphere", "hydrant_cap", (sx * S, sy * (S + 3.2), 0.86), (0.13, 0.13, 0.1), M("CF_Hydrant", "#d8352e"))
+            C.prim("cyl", "bin", (sx * (S + 3.0), sy * S, 0.6), (0.25, 0.25, 0.45), M("CF_Bin", "#3f6b5c", var=0.08, pattern="stripe:4", color2="#2f5045"), vertices=14)
+            for k in range(3):
+                d = S + 8 + k * 12
+                prop("lamp", (sx * d, sy * S, 0.15), night=night)
+                prop("lamp", (sx * S, sy * d, 0.15), night=night)
+                prop("tree", (sx * (d + 5), sy * (S + 0.3), 0.15), rng=rng, scale=rng.uniform(0.8, 1.0))
+                prop("tree", (sx * (S + 0.3), sy * (d + 5), 0.15), rng=rng, scale=rng.uniform(0.8, 1.0))
+            prop("bench", (sx * (S + 6.5), sy * (B0 - 0.9), 0.15), rot_z=0 if sy < 0 else math.pi, rng=rng)
+            for k in range(4):
+                prop(rng.choice(["flowerpot", "crate", "barrel", "flowerpot"]), (sx * rng.uniform(B0 + 1, reach - 5), sy * (B0 - 0.5), 0.15),
+                     rot_z=rng.uniform(-0.3, 0.3), rng=rng)
+                prop(rng.choice(["flowerpot", "crate", "sign"]), (sx * (B0 - 0.5), sy * rng.uniform(B0 + 9, reach - 5), 0.15), rng=rng)
+    bunting("flags_x", (-14, -B0 + 0.3, 6.5), (-14, B0 - 0.3, 6.5), 0.8, rng, n=20)
+    bunting("flags_y", (B0 - 0.3, 14, 6.5), (-B0 + 0.3, 14, 6.5), 0.8, rng, n=20)
+    for k in range(5):
+        C.prim("sphere", "hill", (rng.uniform(-200, 200), rng.choice([-1, 1]) * rng.uniform(150, 230), -25), (rng.uniform(60, 110), 40, rng.uniform(30, 45)),
+               M(f"CF_Hill{k % 2}", ["#6f9a64", "#5e8a6a"][k % 2], var=0.12, scale=0.08, grime=0.0), ink=False, coll="FAR", segments=24, ring_count=12)
+    marks = {"center": (0, 0, 0)}
+    for sx, nx in ((-1, "w"), (1, "e")):
+        for sy, ny in ((-1, "s"), (1, "n")):
+            marks[f"corner_{ny}{nx}"] = (sx * (R + 2.0), sy * (R + 2.0), 0.15)
+            marks[f"walk_{ny}{nx}_x"] = (sx * (R + 12.0), sy * (R + 2.0), 0.15)     # along the X road's sidewalk
+            marks[f"walk_{ny}{nx}_y"] = (sx * (R + 2.0), sy * (R + 12.0), 0.15)     # along the Y road's sidewalk
+    marks.update({"lane_east": (-reach, -R / 2, 0), "lane_west": (reach, R / 2, 0), "lane_north": (R / 2, -reach, 0), "lane_south": (-R / 2, reach, 0)})
+    return {"marks": marks, "ground_z": 0.15, "kit": "intersection"}
+
+
 KITS = {"town_street": town_street, "interior": interior, "railroad": railroad, "mine_tunnel": mine_tunnel, "shop": shop,
         "road_field": road_field, "tabletop": tabletop,
-        "dry_lake": dry_lake, "workshop": workshop}
+        "dry_lake": dry_lake, "workshop": workshop, "intersection": intersection}

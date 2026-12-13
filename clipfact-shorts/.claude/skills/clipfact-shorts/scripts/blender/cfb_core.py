@@ -162,17 +162,40 @@ def box(name, size, loc, mat=None, rot=(0, 0, 0), bevel=0.0, coll="WORLD", ink=T
     return ob
 
 
+def _prim_mesh(kind, kw):
+    """Primitive mesh via bmesh (bpy.ops.mesh.*_add slows to ~0.7 s per call in a 5k-object scene).
+    Defaults match the bpy.ops primitives so existing sizes are unchanged."""
+    import bmesh
+    bm = bmesh.new()
+    if kind in ("cyl", "cone"):
+        r1 = kw.get("radius1", kw.get("radius", 1.0))
+        r2 = r1 if kind == "cyl" else kw.get("radius2", 0.0)
+        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=kw.get("vertices", 32), radius1=r1, radius2=r2,
+                              depth=kw.get("depth", 2.0))
+    elif kind == "sphere":
+        bmesh.ops.create_uvsphere(bm, u_segments=kw.get("segments", 32), v_segments=kw.get("ring_count", 16), radius=kw.get("radius", 1.0))
+    elif kind == "ico":
+        bmesh.ops.create_icosphere(bm, subdivisions=kw.get("subdivisions", 2), radius=kw.get("radius", 1.0))
+    elif kind == "plane":
+        bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=kw.get("size", 2.0) / 2)
+    elif kind == "torus":
+        R, r = kw.get("major_radius", 1.0), kw.get("minor_radius", 0.25)
+        M_, N_ = kw.get("major_segments", 48), kw.get("minor_segments", 12)
+        vs = [[bm.verts.new(((R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a), r * math.sin(b)))
+               for b in (2 * math.pi * j / N_ for j in range(N_))] for a in (2 * math.pi * i / M_ for i in range(M_))]
+        for i in range(M_):
+            for j in range(N_):
+                bm.faces.new((vs[i][j], vs[(i + 1) % M_][j], vs[(i + 1) % M_][(j + 1) % N_], vs[i][(j + 1) % N_]))
+    else:
+        raise ValueError(kind)
+    me = bpy.data.meshes.new(kind)
+    bm.to_mesh(me); bm.free()
+    return me
+
+
 def prim(kind, name, loc, scale=(1, 1, 1), mat=None, rot=(0, 0, 0), coll="WORLD", ink=True, **kw):
-    fn = {"cyl": bpy.ops.mesh.primitive_cylinder_add, "sphere": bpy.ops.mesh.primitive_uv_sphere_add,
-          "ico": bpy.ops.mesh.primitive_ico_sphere_add, "cone": bpy.ops.mesh.primitive_cone_add,
-          "plane": bpy.ops.mesh.primitive_plane_add, "torus": bpy.ops.mesh.primitive_torus_add}[kind]
-    fn(location=loc, rotation=rot, **kw)
-    ob = bpy.context.active_object
-    ob.name = name
-    ob.scale = scale
-    for c in list(ob.users_collection):
-        c.objects.unlink(ob)
-    link(ob, coll)
+    ob = link(bpy.data.objects.new(name, _prim_mesh(kind, kw)), coll)
+    ob.location, ob.rotation_euler, ob.scale = loc, rot, scale
     if mat:
         ob.data.materials.append(mat)
     if kind in ("sphere", "ico", "cyl", "cone", "torus"):
