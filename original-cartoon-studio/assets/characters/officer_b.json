@@ -1,0 +1,26 @@
+{
+  "description": "Police officer 1920: average build, navy tunic, police cap.",
+  "body": "average",
+  "height": 1.0,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#6b4a2e"
+  },
+  "top": {
+    "style": "uniform",
+    "color": "#1f2a44"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#1f2a44"
+  },
+  "shoes": {
+    "color": "#141214",
+    "sole": "#141214"
+  },
+  "accessories": [
+    "police_cap"
+  ]
+}

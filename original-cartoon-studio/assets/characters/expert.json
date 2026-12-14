@@ -1,0 +1,29 @@
+{
+  "description": "Financial expert: round build, bald, grey moustache, glasses, white shirt.",
+  "body": "round",
+  "height": 0.98,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "bald"
+  },
+  "top": {
+    "style": "shirt",
+    "color": "#f3f0ea"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#5a5f66"
+  },
+  "shoes": {
+    "color": "#2a2522",
+    "sole": "#1d1a19"
+  },
+  "accessories": [
+    "glasses",
+    {
+      "name": "moustache",
+      "color": "#8d8a86"
+    }
+  ]
+}

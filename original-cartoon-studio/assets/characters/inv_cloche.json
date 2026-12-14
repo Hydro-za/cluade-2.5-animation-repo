@@ -1,0 +1,29 @@
+{
+  "description": "Investor: pear build, teal cloche over an auburn bun, plum longsleeve, navy skirt.",
+  "body": "pear",
+  "height": 0.94,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "bun",
+    "color": "#7a3a22"
+  },
+  "top": {
+    "style": "longsleeve",
+    "color": "plum"
+  },
+  "bottom": {
+    "style": "skirt",
+    "color": "#2b3352"
+  },
+  "shoes": {
+    "color": "#3d2a22",
+    "sole": "#241c18"
+  },
+  "accessories": [
+    {
+      "name": "cloche",
+      "color": "#2f7d78"
+    }
+  ]
+}

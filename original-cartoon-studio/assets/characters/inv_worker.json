@@ -1,0 +1,31 @@
+{
+  "description": "Investor: broad, rust-and-cream striped longsleeve, charcoal trousers, navy flat cap.",
+  "body": "broad",
+  "height": 1.03,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#16110f"
+  },
+  "top": {
+    "style": "longsleeve",
+    "color": "rust",
+    "pattern": "stripes",
+    "stripe": "cream"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "charcoal"
+  },
+  "shoes": {
+    "color": "#2a201b",
+    "sole": "#1a1513"
+  },
+  "accessories": [
+    {
+      "name": "flat_cap",
+      "color": "#26304f"
+    }
+  ]
+}

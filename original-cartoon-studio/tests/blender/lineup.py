@@ -3,6 +3,7 @@
   $BLENDER_PATH -b --factory-startup --python-exit-code 1 -P tests/blender/lineup.py -- OUT.png [scale%] [samples] [face]
 """
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -21,6 +22,8 @@ face = len(args) > 3 and args[3] == "face"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 chars = registry.characters()
+if os.environ.get("LINEUP_IDS"):  # e.g. LINEUP_IDS=ponzi,reporter
+    chars = {k: chars[k] for k in os.environ["LINEUP_IDS"].split(",")}
 exprs = ["happy", "surprised", "skeptical"]
 for i, (cid, data) in enumerate(chars.items()):
     ch = C.build_character(cid, data)

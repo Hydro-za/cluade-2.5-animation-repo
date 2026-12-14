@@ -19,10 +19,10 @@ from . import base_model as B
 from . import expressions as E
 from . import rigging as R
 
-TOP_STYLES = ("tee", "longsleeve", "hoodie", "shirt")
+TOP_STYLES = ("tee", "longsleeve", "hoodie", "shirt", "suit", "uniform")
 BOTTOM_STYLES = ("trousers", "jeans", "shorts", "skirt", "none")
-HAIR_STYLES = ("crop", "curly", "bun", "long", "tuft", "bald")
-ACCESSORIES = ("glasses", "watch", "cap")
+HAIR_STYLES = ("crop", "curly", "bun", "long", "tuft", "slick", "bald")
+ACCESSORIES = ("glasses", "watch", "cap", "boater", "fedora", "flat_cap", "cloche", "police_cap", "moustache")
 K = B.HEAD_R / 0.165  # hair/accessory sizes were designed on a 0.165 m head
 
 
@@ -123,6 +123,10 @@ def build_top(name, spec, rig, coll, body="average"):
         extras += _hoodie_extras(name, mat, trim, rig, coll, body)
     if style == "shirt":
         extras += _collar_extras(name, mat, rig, coll, body)
+    if style == "suit":
+        extras += _suit_extras(name, spec, rig, coll, body)
+    if style == "uniform":
+        extras += _uniform_extras(name, spec, rig, coll, body)
     return ob, covered, extras
 
 
@@ -134,6 +138,55 @@ def _front_y(body, z):
             t = (z - a["p"][2]) / (b["p"][2] - a["p"][2])
             return -(a["r"][1] + (b["r"][1] - a["r"][1]) * t)
     return -nodes[-1]["r"][1]
+
+
+def _front_panel(name, body, zmin, zmax, keep, mat, rig, coll, ease=0.006, bones=("pelvis", "spine", "chest")):
+    """A garment panel lying on the torso front: faces of an eased torso copy where keep(x, z)."""
+    t = B.torso(body, ease=ease)
+    pn = [n for n in t["nodes"] if zmin - 0.13 <= n["p"][2] <= zmax + 0.13]
+    v, f, w, _ = G.loft(pn, sides=240, per_seg=28, front=(0, -1, 0), bones=list(bones)[:len(pn) - 1] or ["spine"],  # dense: filtered edges stay smooth
+                        blend=0.05, cap_start=False, cap_end=False)
+    f = [q for q in f if all(v[i][1] < -0.03 and zmin <= v[i][2] <= zmax and keep(v[i][0], v[i][2]) for i in q)]
+    mb = G.MeshBuilder()
+    mb.add(v, f, w, 0)
+    return _cloth_object(mb, name, [mat], rig, coll, thickness=0.003)
+
+
+def _suit_extras(name, spec, rig, coll, body):
+    """Jacket look on the capsule: white shirt V, lapel edges, tie, two buttons."""
+    top = B.TORSO_TOP + 0.04
+    v_bot = 0.84
+    shirt = M.fabric(f"CS_SuitShirt_{name}", spec.get("shirt", "#f1ede4"), weave=900)
+    tie = M.fabric(f"CS_Tie_{name}", spec.get("tie", "#8c2f2a"), weave=900, sheen=0.5)
+    half = lambda z: 0.085 * (z - v_bot) / (top - v_bot)  # V half-width at height z
+    out = [_front_panel(f"{name}_shirtv", body, v_bot, top, lambda x, z: abs(x) < half(z) + 0.004, shirt, rig, coll,
+                        ease=0.005)]
+    out.append(_front_panel(f"{name}_tie", body, v_bot + 0.01, top - 0.01,
+                            lambda x, z: abs(x) < (0.014 if z > top - 0.06 else 0.024 - 0.012 * (z - v_bot) / (top - v_bot)),
+                            tie, rig, coll, ease=0.009))
+    lap = M.fabric(f"CS_Top_{name}", spec.get("color", "charcoal"))  # same cached cloth as the jacket
+    out.append(_front_panel(f"{name}_lapels", body, v_bot - 0.02, top + 0.02,
+                            lambda x, z: half(z) - 0.002 < abs(x) < half(z) + 0.045, lap, rig, coll, ease=0.011))
+    btn = M.paint("CS_SuitButton", "#1b161e", rough=0.3, var=0.0)
+    for z in (0.80, 0.72):
+        b = G.cylinder(f"{name}_button", 0.010, 0.006, loc=(0, _front_y(body, z) - 0.011, z), mat=btn, sides=12,
+                       rot=(math.radians(90), 0, 0), collection=coll)
+        G.parent_keep(b, rig, "spine")
+        out.append(b)
+    return out
+
+
+def _uniform_extras(name, spec, rig, coll, body):
+    """Police tunic: brass button placket, dark belt, collar."""
+    out = _collar_extras(name, M.fabric(f"CS_Top_{name}", spec.get("color", "navy")), rig, coll, body)
+    brass = M.metal("CS_Brass", "#c9a54a", rough=0.3)
+    for o in out:
+        if "button" in o.name:
+            o.data.materials.clear()
+            o.data.materials.append(brass)
+    belt = M.paint("CS_Belt", "#1d1a1a", rough=0.45, var=0.03)
+    out.append(_front_panel(f"{name}_belt", body, 0.70, 0.75, lambda x, z: True, belt, rig, coll, ease=0.008))
+    return out
 
 
 def _hoodie_extras(name, mat, trim, rig, coll, body):
@@ -270,7 +323,7 @@ def build_hair(name, spec, rig, coll, under_cap=False):
     mat = M.hair(f"CS_Hair_{name}", color)
     rng = random.Random(zlib.crc32(name.encode()))
     out = []
-    lift = {"crop": 1.05, "curly": 1.05, "bun": 1.03, "long": 1.04, "tuft": 1.02}[style]
+    lift = {"crop": 1.05, "curly": 1.05, "bun": 1.03, "long": 1.04, "tuft": 1.02, "slick": 1.025}[style]
     cap = G.sphere(f"{name}_hair", B.HEAD_R, loc=B.HEAD_C, scale=B.HEAD_SQUASH, mat=mat, collection=coll,
                    segs=48, rings=24)
     me = cap.data
@@ -282,12 +335,12 @@ def build_hair(name, spec, rig, coll, under_cap=False):
         d = vtx.co.normalized()
         az = math.atan2(d.x, -d.y)
         el = math.asin(max(-1, min(1, d.z)))
-        edge = _hairline(az) + {"bun": 0.04, "crop": 0.07}.get(style, 0.0)
+        edge = _hairline(az) + {"bun": 0.04, "crop": 0.07, "slick": 0.12}.get(style, 0.0)
         if el < edge:
             kill.append(vtx)
         else:  # volume: fuller at the crown, tighter at the hairline
             crown = max(0.0, el - edge)
-            vtx.co *= lift + 0.03 * min(1.0, crown * 1.4) + rng.uniform(-0.004, 0.004)
+            vtx.co *= lift + (0.012 if style == "slick" else 0.03) * min(1.0, crown * 1.4) + rng.uniform(-0.004, 0.004) * (style != "slick")
     bmesh.ops.delete(bm, geom=kill, context="VERTS")
     bm.to_mesh(me)
     bm.free()
@@ -425,6 +478,11 @@ def build_accessories(name, items_in, rig, coll):
         cs.rotation_euler = (-B.PALM_N).to_track_quat("Z", "Y").to_euler()
         G.parent_keep(cs, rig, "forearm.L")
         out += [st, cs]
+    for kind in ("boater", "fedora", "flat_cap", "cloche", "police_cap"):
+        if kind in items:
+            out += _hat(name, kind, items_color(items, kind, HAT_COLORS[kind]), rig, coll)
+    if "moustache" in items:
+        out.append(_moustache(name, items_color(items, "moustache", "#1b161e"), rig, coll))
     if "cap" in items:  # baseball cap: crown over the hair, brim forward
         cap_mat = M.fabric(f"CS_Cap_{name}", items_color(items, "cap", "#c2452d"), weave=700)
         import bmesh
@@ -448,6 +506,103 @@ def build_accessories(name, items_in, rig, coll):
         G.parent_keep(brim, rig, "head")
         out += [crown, brim]
     return out
+
+
+HAT_COLORS = {"boater": "#e3cf96", "fedora": "#5b4a3c", "flat_cap": "#7a6a55", "cloche": "#8c3f55",
+              "police_cap": "#1f2a44"}
+
+
+def _ink(ob):
+    ob["cs_outline"] = "hair"  # build_character outlines tagged accessories
+    return ob
+
+
+def _hat(name, kind, color, rig, coll):
+    """Period hats sized to the sphere head. Crowns sit on the skull; brims are flat discs."""
+    import bmesh
+    felt = M.fabric(f"CS_Hat_{name}_{kind}", color, weave=650, sheen=0.25)
+    band = M.fabric(f"CS_HatBand_{name}", "#2a2024" if kind != "boater" else "#2b2f4a", weave=900)
+    R, C = B.HEAD_R, B.HEAD_C
+    out = []
+
+    def put(ob, bone="head"):
+        G.parent_keep(ob, rig, bone)
+        out.append(_ink(ob))
+        return ob
+
+    if kind in ("boater", "fedora", "police_cap"):
+        z0 = C.z + R * {"boater": 0.80, "fedora": 0.74, "police_cap": 0.76}[kind]
+        r = {"boater": 0.165, "fedora": 0.168, "police_cap": 0.175}[kind]
+        h = {"boater": 0.085, "fedora": 0.13, "police_cap": 0.10}[kind]
+        r2 = {"boater": 0.163, "fedora": 0.135, "police_cap": 0.205}[kind]
+        crown = put(G.cylinder(f"{name}_{kind}_crown", r, h, loc=(0, 0, z0 + h / 2), mat=felt, sides=40, r2=r2,
+                               collection=coll, bevel_w=0.012))
+        put(G.cylinder(f"{name}_{kind}_band", r + 0.003, 0.028 if kind != "police_cap" else 0.035,
+                       loc=(0, 0, z0 + 0.018), mat=band, sides=40, collection=coll))
+        if kind == "police_cap":
+            visor = G.cylinder(f"{name}_visor", 0.14, 0.01, mat=M.paint("CS_Visor", "#141216", rough=0.2, coat=0.6),
+                               sides=32, collection=coll, loc=(0, -0.13, z0 + 0.005))
+            visor.scale = (1.0, 0.55, 1.0)
+            visor.rotation_euler = (math.radians(-12), 0, 0)
+            put(visor)
+            badge = G.cylinder(f"{name}_badge", 0.022, 0.006, mat=M.metal("CS_Brass", "#c9a54a", rough=0.3), sides=6,
+                               collection=coll, loc=(0, -(r + 0.01), z0 + 0.06), rot=(math.radians(90), 0, 0))
+            G.parent_keep(badge, rig, "head")
+            out.append(badge)
+        else:
+            brim_r = {"boater": 0.27, "fedora": 0.25}[kind]
+            brim = put(G.cylinder(f"{name}_{kind}_brim", brim_r, 0.012, loc=(0, 0, z0), mat=felt, sides=48,
+                                  collection=coll, bevel_w=0.004))
+            if kind == "fedora":
+                brim.rotation_euler = (math.radians(-6), 0, 0)
+    elif kind in ("flat_cap", "cloche"):
+        scale_z = 0.62 if kind == "flat_cap" else 1.0
+        cut = 0.30 if kind == "flat_cap" else 0.40
+        crown = G.sphere(f"{name}_{kind}_crown", R * 1.09, loc=C, mat=felt, collection=coll, segs=40, rings=20,
+                         scale=(1.0, 1.0, scale_z))
+        if kind == "flat_cap":
+            crown.location.z += R * 0.30
+        bm = bmesh.new()
+        bm.from_mesh(crown.data)
+        lim = -0.55 if kind == "flat_cap" else cut
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.normalized().z < lim], context="VERTS")
+        bm.to_mesh(crown.data)
+        bm.free()
+        sol = crown.modifiers.new("Thickness", "SOLIDIFY")
+        sol.thickness = 0.012
+        G.subsurf(crown, 1, 2)
+        put(crown)
+        if kind == "flat_cap":
+            d = E._dir(0.0, 0.32)
+            peak = G.cylinder(f"{name}_peak", 0.12, 0.012, mat=felt, collection=coll, sides=32,
+                              loc=C + d * R * 1.05 + Vector((0, -0.06, -0.01)))
+            peak.scale = (1.0, 0.5, 1.0)
+            peak.rotation_euler = (math.radians(-14), 0, 0)
+            put(peak)
+        else:
+            zc = C.z + R * cut
+            rr = R * 1.09 * math.sqrt(1 - cut * cut)
+            put(G.cylinder(f"{name}_cloche_brim", rr + 0.035, 0.018, loc=(0, 0, zc - 0.004), mat=felt, sides=48,
+                           collection=coll, r2=rr + 0.004))
+            put(G.cylinder(f"{name}_cloche_band", rr + 0.006, 0.026, loc=(0, 0, zc + 0.02), mat=band, sides=48,
+                           collection=coll))
+    return out
+
+
+def _moustache(name, color, rig, coll):
+    """A drawn-on moustache: a soft ink bar that curls down at the ends, on the face surface."""
+    m = E._frame_at(0.0, E.MOUTH_EL + 0.11)
+    pts = [(-0.062, 0.004, -0.018), (-0.035, 0.006, -0.002), (0.0, 0.008, 0.002), (0.035, 0.006, -0.002),
+           (0.062, 0.004, -0.018)]
+    rr = [(0.007, 0.004), (0.014, 0.006), (0.011, 0.006), (0.014, 0.006), (0.007, 0.004)]
+    nodes = [{"p": tuple(m @ Vector(p)), "r": r} for p, r in zip(pts, rr)]
+    v, f, _, _ = G.loft(nodes, sides=10, per_seg=3, front=tuple(m.to_3x3() @ Vector((0, 1, 0))))
+    mb = G.MeshBuilder()
+    mb.add(v, f)
+    ob = mb.object(f"{name}_moustache", [M.paint(f"CS_Moustache_{name}", color, rough=0.6, var=0.0)], coll)
+    G.subsurf(ob, 1, 2)
+    G.parent_keep(ob, rig, "head")
+    return ob
 
 
 def items_color(items, key, default):
@@ -502,13 +657,15 @@ def build_character(char_id, data, coll_parent=None):
     top, cov_t, top_x = build_top(char_id, data.get("top", {}), rig, coll, body_type)
     bottom, cov_b, bot_x = build_bottom(char_id, data.get("bottom", {}), rig, coll, body_type)
     shoes = build_shoes(char_id, data.get("shoes", {}), rig, coll)
-    hair_obs = build_hair(char_id, hair, rig, coll, under_cap="cap" in str(data.get("accessories", [])))
+    hats = ("cap", "boater", "fedora", "flat_cap", "cloche", "police_cap")
+    hair_obs = build_hair(char_id, hair, rig, coll,
+                          under_cap=any(h in str(data.get("accessories", [])) for h in hats))
     acc = build_accessories(char_id, data.get("accessories", []), rig, coll)
     _mask(body, cov_t | cov_b)
     for ob, k in [(head, "head"), (body, "body"), (top, "top"), (bottom, "bottom")] + \
             [(o, "shoe") for o in shoes] + [(o, "hair") for o in hair_obs] + \
             [(o, "top") for o in top_x if "button" not in o.name and "string" not in o.name] + \
-            [(o, "hair") for o in acc if o.name.split("_")[-1] in ("cap", "brim")]:
+            [(o, "hair") for o in acc if o.name.split("_")[-1] in ("cap", "brim") or o.get("cs_outline")]:
         if ob is not None:
             G.outline(ob, OUTLINE[k], ink)
     E.apply(rig, "neutral")

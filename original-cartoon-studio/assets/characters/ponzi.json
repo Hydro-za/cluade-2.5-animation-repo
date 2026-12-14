@@ -1,0 +1,29 @@
+{
+  "description": "Charles Ponzi (cartoon likeness only): short and slim, slicked black hair, moustache, navy suit, burgundy tie, straw boater, two-tone shoes.",
+  "body": "slim",
+  "height": 0.92,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "slick",
+    "color": "#16110f"
+  },
+  "top": {
+    "style": "suit",
+    "color": "#2f3550",
+    "shirt": "#f3efe6",
+    "tie": "#8c2f2a"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#2f3550"
+  },
+  "shoes": {
+    "color": "#1b1a1c",
+    "sole": "#ece6da"
+  },
+  "accessories": [
+    "boater",
+    "moustache"
+  ]
+}

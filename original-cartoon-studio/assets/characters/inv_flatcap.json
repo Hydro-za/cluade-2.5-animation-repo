@@ -1,0 +1,29 @@
+{
+  "description": "Investor: average build, sand longsleeve, brown trousers, grey flat cap.",
+  "body": "average",
+  "height": 1.0,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#2b1d14"
+  },
+  "top": {
+    "style": "longsleeve",
+    "color": "#d9c59a"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#5a4232"
+  },
+  "shoes": {
+    "color": "#2e2420",
+    "sole": "#1d1816"
+  },
+  "accessories": [
+    {
+      "name": "flat_cap",
+      "color": "#6e6d6a"
+    }
+  ]
+}

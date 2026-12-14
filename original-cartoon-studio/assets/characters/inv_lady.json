@@ -1,0 +1,29 @@
+{
+  "description": "Investor: slim, mustard longsleeve, brown skirt, plum cloche, long hair.",
+  "body": "slim",
+  "height": 0.96,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "long",
+    "color": "#2a1d16"
+  },
+  "top": {
+    "style": "longsleeve",
+    "color": "mustard"
+  },
+  "bottom": {
+    "style": "skirt",
+    "color": "#5a3f30"
+  },
+  "shoes": {
+    "color": "#2a201b",
+    "sole": "#1a1513"
+  },
+  "accessories": [
+    {
+      "name": "cloche",
+      "color": "#6b2f45"
+    }
+  ]
+}

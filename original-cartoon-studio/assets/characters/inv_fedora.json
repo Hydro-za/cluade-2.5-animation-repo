@@ -1,0 +1,30 @@
+{
+  "description": "Investor: round build, brown suit, dark fedora.",
+  "body": "round",
+  "height": 0.98,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#3a2a20"
+  },
+  "top": {
+    "style": "suit",
+    "color": "#6b4a32",
+    "tie": "#2f4f3a"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#6b4a32"
+  },
+  "shoes": {
+    "color": "#2a201b",
+    "sole": "#1a1513"
+  },
+  "accessories": [
+    {
+      "name": "fedora",
+      "color": "#2f2a28"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "description": "Government auditor: slim, grey suit, navy tie, glasses.",
+  "body": "slim",
+  "height": 1.02,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#7a6a5a"
+  },
+  "top": {
+    "style": "suit",
+    "color": "#6d7078",
+    "tie": "#22304f"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#6d7078"
+  },
+  "shoes": {
+    "color": "#1b1a1c",
+    "sole": "#1b1a1c"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

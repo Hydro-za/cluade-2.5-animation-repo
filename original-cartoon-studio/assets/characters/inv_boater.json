@@ -1,0 +1,27 @@
+{
+  "description": "Investor: slim, tall, white shirt, navy trousers, straw boater, moustache.",
+  "body": "slim",
+  "height": 1.05,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#8a5a32"
+  },
+  "top": {
+    "style": "shirt",
+    "color": "#f2efe8"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#26304f"
+  },
+  "shoes": {
+    "color": "#2a201b",
+    "sole": "#1a1513"
+  },
+  "accessories": [
+    "boater",
+    "moustache"
+  ]
+}

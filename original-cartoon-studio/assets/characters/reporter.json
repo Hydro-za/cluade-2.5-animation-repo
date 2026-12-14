@@ -1,0 +1,26 @@
+{
+  "description": "Newspaper reporter: cream shirt, brown trousers, brown fedora.",
+  "body": "average",
+  "height": 1.0,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#4b3324"
+  },
+  "top": {
+    "style": "shirt",
+    "color": "#efe3c4"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#6b4f39"
+  },
+  "shoes": {
+    "color": "#3a2a20",
+    "sole": "#2a2220"
+  },
+  "accessories": [
+    "fedora"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "description": "Police officer 1920: broad, tall, navy tunic with brass buttons, police cap.",
+  "body": "broad",
+  "height": 1.05,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {
+    "style": "crop",
+    "color": "#3a2a20"
+  },
+  "top": {
+    "style": "uniform",
+    "color": "#1f2a44"
+  },
+  "bottom": {
+    "style": "trousers",
+    "color": "#1f2a44"
+  },
+  "shoes": {
+    "color": "#141214",
+    "sole": "#141214"
+  },
+  "accessories": [
+    "police_cap",
+    "moustache"
+  ]
+}
