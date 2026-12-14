@@ -1,7 +1,7 @@
 """Master character: one skeleton and rig shared by the whole cast (bpy).
 
 Design (studio identity, see productions/*/WORLD_BIBLE.md and README "Character style"):
-a 3D stick-figure. A perfect sphere head (diameter 0.48 m, ~28% of the 1.74 m height) on a
+a 3D stick-figure. A perfect sphere head (diameter 0.48 m, ~29% of the 1.69 m height) on a
 short visible neck, a rounded capsule torso that is the shirt itself, and thick tube limbs
 with chunky four-finger hands. Every part carries an ink outline (inverted hull), so the
 characters read as drawn even though they are lit 3D. Body types vary only the torso
@@ -28,7 +28,7 @@ ANKLE = Vector((0.080, 0.015, 0.075))
 BALL = Vector((0.082, -0.065, 0.028))
 TOE_TIP = Vector((0.083, -0.125, 0.028))
 
-HEAD_C = Vector((0.0, 0.0, 1.50))
+HEAD_C = Vector((0.0, 0.0, 1.445))  # ~4 cm of neck shows between shirt and head
 HEAD_R = 0.24
 HEAD_SQUASH = (1.0, 1.0, 1.0)  # a perfect sphere: the one rule of the design
 NECK_R = 0.045
@@ -153,8 +153,8 @@ def bone_defs():
         "pelvis": ((0, 0, 0.70), (0, 0, 0.82), "root", True, None),
         "spine": ((0, 0, 0.82), (0, 0, 0.94), "pelvis", True, None),
         "chest": ((0, 0, 0.94), (0, 0, 1.08), "spine", True, None),
-        "neck": ((0, 0, 1.08), (0, 0, 1.27), "chest", True, None),
-        "head": ((0, 0, 1.27), (0, 0, HEAD_C.z + HEAD_R), "neck", True, None),
+        "neck": ((0, 0, 1.08), (0, 0, 1.21), "chest", True, None),
+        "head": ((0, 0, 1.21), (0, 0, HEAD_C.z + HEAD_R), "neck", True, None),
     }
     for side in (1, -1):
         s = "L" if side > 0 else "R"

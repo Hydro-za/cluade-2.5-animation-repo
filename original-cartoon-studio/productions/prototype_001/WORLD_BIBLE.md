@@ -10,9 +10,9 @@ from one warm palette, cinematic key/fill/rim lighting. Characters are the styli
 Direction (owner's brief): "round-head stick men, but 3D: a neck, perfect round heads (not
 beans), thicker limbs, different bodies". Built from the stick-figure explainer genre's design
 language, with no specific existing character, costume or channel look copied.
-- Head: a PERFECT sphere, radius 0.24 m (diameter 0.48 m, ~28% of the 1.74 m height),
+- Head: a PERFECT sphere, radius 0.24 m (diameter 0.48 m, ~29% of the 1.69 m height),
   off-white (#f4f1ea), no nose or ears. Never squashed, never bean-shaped.
-- Neck: a visible 9-10 cm ink stalk (r 0.045 m) between the shirt and the head.
+- Neck: short, about 4 cm of ink stalk (r 0.045 m) visible between the shirt and the head.
 - Torso: a closed rounded capsule that IS the top (tee, longsleeve, hoodie, shirt; plain or
   striped). Body types change only the capsule: average, slim, round, broad, pear.
 - Limbs: thick ink tubes (arms r 0.032, legs r 0.038 m, x body-type scale), chunky
