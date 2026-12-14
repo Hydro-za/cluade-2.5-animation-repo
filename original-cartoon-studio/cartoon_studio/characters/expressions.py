@@ -1,8 +1,8 @@
 """Head and face (bpy): eyes, brows and a shape-keyed mouth, all driven by rig face props.
 
-Face design (studio identity): glossy dark oval eyes with a painted catch-light that slide
-around the round head to look, short rounded brows, and a mouth that is always visible:
-a soft line at rest that opens into a dark interior with teeth and tongue when speaking.
+Face design (studio identity, 3D stick figure): tall ink-oval eyes with a small catch-light
+that slide around the sphere to look, short ink-dash brows, and a mouth that is always
+visible: an ink line at rest that opens into a dark interior with teeth and tongue.
 
 Mouth shapes (shape keys, additive): open, wide, narrow, smile, frown, o.
 """
@@ -31,15 +31,19 @@ EXPRESSIONS = {
 
 MOUTH_N = 28
 # shape: (width, height, corner curve, centre drop)
-MOUTH_SHAPES = {
-    "Basis": (0.050, 0.0055, 0.003, 0.0),
+_MS = 1.4  # mouth scale relative to the 0.165 m head these shapes were designed on
+MOUTH_SHAPES = {k: tuple(_MS * x for x in v) for k, v in {
+    "Basis": (0.050, 0.0060, 0.003, 0.0),
     "open": (0.048, 0.050, 0.0, -0.014),
     "wide": (0.072, 0.022, 0.002, -0.004),
     "narrow": (0.026, 0.030, 0.0, -0.004),
-    "smile": (0.066, 0.009, 0.017, 0.002),
-    "frown": (0.054, 0.007, -0.014, -0.002),
+    "smile": (0.066, 0.010, 0.019, 0.002),
+    "frown": (0.054, 0.008, -0.015, -0.002),
     "o": (0.034, 0.056, 0.0, -0.014),
-}
+}.items()}
+EYE_AZ, EYE_EL, EYE_SIZE = 0.25, 0.10, (0.031, 0.012, 0.047)
+BROW_AZ, BROW_EL = 0.27, 0.31
+MOUTH_EL = -0.24
 MOUTH_DRIVERS = {"open": "mouth_open", "wide": "mouth_wide", "narrow": "mouth_narrow",
                  "smile": "smile", "frown": "frown", "o": "mouth_o"}
 
@@ -78,7 +82,7 @@ def build_head(name, rig, skin_mat, brow_color, coll):
                     collection=coll, segs=48, rings=24)
     G.subsurf(head, 1, 1)
     G.parent_keep(head, rig, "head")
-    eye_mat = M.paint("CS_Eye", "#0d0c10", rough=0.32, spec=0.35, var=0.0, coat=0.25)
+    eye_mat = M.paint("CS_Eye", "#16121a", rough=0.45, spec=0.3, var=0.0, coat=0.15)
     glint_mat = M.emissive("CS_EyeGlint", "#ffffff", 1.5)
     brow_mat = M.paint(f"CS_Brow_{name}", brow_color, rough=0.6, var=0.0)
     for side, s in ((1, "L"), (-1, "R")):
@@ -90,12 +94,12 @@ def build_head(name, rig, skin_mat, brow_color, coll):
         _drive(piv, "rotation_euler", 2, rig, "x*0.42", {"x": "look_x"})  # +x = character's left
         _drive(piv, "rotation_euler", 0, rig, "-y*0.30", {"y": "look_y"})  # +y = up
         eye = G.sphere(f"{name}_eye.{s}", 1.0, mat=eye_mat, collection=coll, segs=24, rings=12)
-        eye.matrix_world = _frame_at(side * 0.36, 0.08) @ Matrix.Diagonal((0.021, 0.009, 0.031, 1))
+        eye.matrix_world = _frame_at(side * EYE_AZ, EYE_EL) @ Matrix.Diagonal((*EYE_SIZE, 1))
         G.parent_keep(eye, piv)
         _drive(eye, "scale", 2, rig, "1-0.9*b", {"b": f"blink_{s}"})
         glint = G.sphere(f"{name}_glint.{s}", 1.0, mat=glint_mat, collection=coll, segs=12, rings=6)
-        glint.matrix_world = (_frame_at(side * 0.36 + 0.03, 0.08 + 0.075)
-                              @ Matrix.Translation((0, 0.0085, 0)) @ Matrix.Diagonal((0.0055, 0.002, 0.0055, 1)))
+        glint.matrix_world = (_frame_at(side * EYE_AZ + 0.035, EYE_EL + 0.09)
+                              @ Matrix.Translation((0, 0.011, 0)) @ Matrix.Diagonal((0.0075, 0.002, 0.0075, 1)))
         G.parent_keep(glint, eye)
         # Brow: pivot at head centre (raise = slide up), brow rotates about its own normal (angle).
         bpiv = bpy.data.objects.new(f"{name}_brow_pivot.{s}", None)
@@ -104,7 +108,7 @@ def build_head(name, rig, skin_mat, brow_color, coll):
         G.parent_keep(bpiv, rig, "head")
         _drive(bpiv, "rotation_euler", 0, rig, "-r*0.10", {"r": f"brow_raise_{s}"})
         brow = _brow(f"{name}_brow.{s}", brow_mat, coll)
-        brow.matrix_world = _frame_at(side * 0.37, 0.28)
+        brow.matrix_world = _frame_at(side * BROW_AZ, BROW_EL)
         G.parent_keep(brow, bpiv)
         _drive(brow, "rotation_euler", 1, rig, f"{side}*a*0.42", {"a": "brow_angry"})
     mouth = _mouth(name, rig, head, coll)
@@ -112,8 +116,8 @@ def build_head(name, rig, skin_mat, brow_color, coll):
 
 
 def _brow(name, mat, coll):
-    pts = [(-0.030, -0.004, -0.004), (0.0, 0.0, 0.003), (0.030, -0.004, -0.002)]
-    nodes = [{"p": p, "r": (0.0065, 0.0042)} for p in pts]
+    pts = [(-0.036, -0.005, -0.004), (0.0, 0.0, 0.004), (0.036, -0.005, -0.002)]
+    nodes = [{"p": p, "r": (0.0105, 0.0065)} for p in pts]
     v, f, _, _ = G.loft(nodes, sides=10, per_seg=3, front=(0, 1, 0))
     mb = G.MeshBuilder()
     mb.add(v, f)
@@ -186,7 +190,7 @@ def _mouth(name, rig, head, coll):
     me.materials.append(_mouth_material(name, rig))
     ob = bpy.data.objects.new(name + "_mouth", me)
     coll.objects.link(ob)
-    ob.matrix_world = _frame_at(0.0, -0.36)
+    ob.matrix_world = _frame_at(0.0, MOUTH_EL)
     ob.shape_key_add(name="Basis")
     for key, shape in MOUTH_SHAPES.items():
         if key == "Basis":
@@ -196,7 +200,7 @@ def _mouth(name, rig, head, coll):
             sk.data[i].co = p
         _drive(sk, "value", None, rig, "v", {"v": MOUTH_DRIVERS[key]})
     sw = ob.modifiers.new("OnHead", "SHRINKWRAP")
-    sw.target, sw.wrap_method, sw.offset = head, "NEAREST_SURFACEPOINT", 0.0012
+    sw.target, sw.wrap_method, sw.offset = head, "NEAREST_SURFACEPOINT", 0.0016
     G.parent_keep(ob, rig, "head")
     return ob
 

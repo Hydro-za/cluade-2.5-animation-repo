@@ -18,7 +18,7 @@ It is separate from `clipfact-shorts/` and shares no code with it.
 | `cartoon_studio/scene_builder.py` | Builds one manifest shot |
 | `cartoon_studio/rendering/` | Profiles; per-shot runner with logs, resume and rerender-only-changed |
 | `cartoon_studio/editing/ffmpeg.py`, `cartoon_studio/qa/checks.py` | Assembly and delivery QA |
-| `assets/characters/*.json` | Cast variants (skin, hair, top, bottom, shoes, accessories) |
+| `assets/characters/*.json` | Cast variants (body type, height, head/limb colour, hair, top, bottom, shoes, accessories) |
 | `productions/<id>/` | `manifest.json` (source of truth), PROJECT.md, WORLD_BIBLE.md; `renders/` and `out/` are git-ignored |
 | `tests/` | `test_manifests.py` (unit tests); `tests/blender/*.py` (look-dev lineup, pose sheet, set stills) |
 

@@ -4,25 +4,31 @@
 Believable, art-directed 3D town with a clear cartoon identity: real proportions, real
 construction details (recessed windows, sills, cornices, kerbs), soft stylized PBR materials
 from one warm palette, cinematic key/fill/rim lighting. Characters are the stylized element:
-round heads on human bodies.
+3D stick figures drawn with ink, standing in a lit, believable 3D world.
 
 ## Character system (cartoon_studio/characters)
-- Head design: a smooth sphere, radius 0.165 m (diameter 0.33 m), skin-coloured, no ears or
-  nose. The studio's signature is a big round "stick-figure" head on a real body.
-- Body proportions: 1.86 m to the top of the head, about 5.6 heads tall; shoulders 0.46 m;
-  real limb lengths (upper arm 0.29, forearm 0.255, thigh 0.43, shin 0.41 m).
-- Face and mouth: glossy dark oval eyes with a painted catch-light that slide over the sphere
-  to look around; short rounded brows; a mouth that is ALWAYS visible. At rest it is a soft
-  line; it opens to a dark interior with upper teeth and a tongue. Shape keys: open, wide,
-  narrow, smile, frown, o.
-- Rig: root, pelvis, spine, chest, neck, head; clavicles; FK arms with IK targets and elbow
-  poles, used for all gestures and contact; 2-segment fingers and thumb; IK legs with knee
-  poles and planted feet; face controls as rig properties (mouth_*, smile, frown, blink_L/R,
-  brow_raise_L/R, brow_angry, look_x/y).
-- Skin variants: per-character hex colour, soft subsurface (skin()).
-- Hair library: crop, curly, bun, long, bald.
-- Clothing library: tops tshirt / longsleeve / hoodie / collared; bottoms trousers / jeans /
-  shorts with belt; sneakers or shoes with sole, toe cap and laces; accessories glasses, watch.
+Direction (owner's brief): "round-head stick men, but 3D: a neck, perfect round heads (not
+beans), thicker limbs, different bodies". Built from the stick-figure explainer genre's design
+language, with no specific existing character, costume or channel look copied.
+- Head: a PERFECT sphere, radius 0.24 m (diameter 0.48 m, ~28% of the 1.74 m height),
+  off-white (#f4f1ea), no nose or ears. Never squashed, never bean-shaped.
+- Neck: a visible 9-10 cm ink stalk (r 0.045 m) between the shirt and the head.
+- Torso: a closed rounded capsule that IS the top (tee, longsleeve, hoodie, shirt; plain or
+  striped). Body types change only the capsule: average, slim, round, broad, pear.
+- Limbs: thick ink tubes (arms r 0.032, legs r 0.038 m, x body-type scale), chunky
+  four-finger hands with a thumb, rounded cartoon shoes. Legwear: trousers, jeans, shorts,
+  skirt or bare sticks.
+- Height: uniform rig scale per character (0.9-1.1). One skeleton for the whole cast.
+- Ink outline: every visible part (head, limbs, garments, shoes, hair, caps) has an inverted-
+  hull outline in #241c26 (head 11 mm, body 8 mm) seen only by the camera, so the cast reads
+  as drawn even under 3D light.
+- Face: tall ink-oval eyes with a catch-light that slide over the sphere to look; short ink-
+  dash brows; a mouth that is ALWAYS visible, an ink line at rest that opens to a dark interior
+  with teeth and tongue. Shape keys: open, wide, narrow, smile, frown, o.
+- Rig: root, pelvis, spine, chest, neck, head; clavicles; arms with IK targets and elbow poles;
+  2-segment fingers and thumb; IK legs with knee poles and planted feet; face controls as rig
+  properties (mouth_*, smile, frown, blink_L/R, brow_raise_L/R, brow_angry, look_x/y).
+- Hair library: crop, curly, bun, long, tuft, bald. Accessories: glasses, watch, cap.
 - Expression library: neutral, happy, curious, surprised, shocked, worried, angry, sad,
   determined, skeptical.
 

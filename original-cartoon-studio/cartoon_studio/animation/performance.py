@@ -20,13 +20,16 @@ import random
 
 from mathutils import Euler, Matrix, Vector
 
+from ..characters import base_model as BM
 from ..characters import expressions as E
 
 FPS = 30
 BLEND = 7  # frames of crossfade between actions
 
 # hanging-arm stance (wrist targets in character space)
-HAND_REST = {"L": Vector((0.235, -0.02, 0.885)), "R": Vector((-0.235, -0.02, 0.885))}
+# pose targets are in character space, built from the master skeleton landmarks
+SH = BM.SHOULDER
+HAND_REST = {"L": Vector((0.215, -0.02, SH.z - 0.42)), "R": Vector((-0.215, -0.02, SH.z - 0.42))}
 HAND_REST_ROT = {"L": (0.0, 35.0, 0.0), "R": (0.0, -35.0, 0.0)}  # roll A-pose hand to hang
 SPINE = ("pelvis", "spine", "chest", "neck", "head")
 FINGER_NAMES = ("index", "middle", "ring", "pinky", "thumb")
@@ -67,7 +70,7 @@ def base_pose():
         "shrug": 0.0,
         "hand_L": HAND_REST["L"].copy(), "hand_R": HAND_REST["R"].copy(),
         "hand_rot_L": Vector(HAND_REST_ROT["L"]), "hand_rot_R": Vector(HAND_REST_ROT["R"]),
-        "pole_L": Vector((0.40, 0.45, 1.15)), "pole_R": Vector((-0.40, 0.45, 1.15)),
+        "pole_L": Vector((0.35, 0.40, SH.z - 0.22)), "pole_R": Vector((-0.35, 0.40, SH.z - 0.22)),
         "curl_L": 0.25, "curl_R": 0.25, "point_L": 0.0, "point_R": 0.0,
         "foot_L": Vector((0, 0, 0)), "foot_R": Vector((0, 0, 0)),
     }
@@ -88,7 +91,7 @@ def _target_dir(ctx, target):
     """Unit vector (character space) from the chest towards a target, flattened mostly."""
     if target is None:
         return Vector((0, -1, 0))
-    d = ctx["to_local"](target) - Vector((0, 0, 1.4))
+    d = ctx["to_local"](target) - Vector((0, 0, SH.z))
     return d.normalized() if d.length > 1e-4 else Vector((0, -1, 0))
 
 
@@ -117,7 +120,7 @@ def act_react_surprise(t, dur, p, ctx):
     p["head_rot"] += Vector((-6 * k + 6 * dip, 0, 0))
     p["shrug"] += 0.6 * k
     for s, sx in (("L", 1), ("R", -1)):
-        up = Vector((0.25 * sx, -0.22, 1.27))
+        up = Vector((0.23 * sx, -0.20, SH.z - 0.12))
         p[f"hand_{s}"] = p[f"hand_{s}"].lerp(up, k)
         p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-60, 20 * sx, -30 * sx)), k)
         p[f"curl_{s}"] = p[f"curl_{s}"] * (1 - k) + 0.05 * k
@@ -129,8 +132,8 @@ def act_point(t, dur, p, ctx, side="R"):
     d = _target_dir(ctx, ctx.get("target"))
     sx = 1 if side == "L" else -1
     k = _overshoot(t, 0.08, 0.45, 0.1)
-    shoulder = Vector((0.18 * sx, 0.0, 1.40))
-    aim = shoulder + Vector((d.x, d.y, max(-0.2, min(0.35, d.z)))).normalized() * 0.5
+    shoulder = Vector((SH.x * sx, 0.0, SH.z))
+    aim = shoulder + Vector((d.x, d.y, max(-0.2, min(0.35, d.z)))).normalized() * 0.44
     p[f"hand_{side}"] = p[f"hand_{side}"].lerp(aim, k)
     yaw = math.degrees(math.atan2(d.x, -d.y))
     p[f"hand_rot_{side}"] = p[f"hand_rot_{side}"].lerp(Vector((-75, 0, yaw + 90 * sx)), k)
@@ -145,7 +148,7 @@ def act_shrug(t, dur, p, ctx):
     p["shrug"] += 1.0 * k
     p["head_rot"] += Vector((0, 8 * k, 0))
     for s, sx in (("L", 1), ("R", -1)):
-        p[f"hand_{s}"] = p[f"hand_{s}"].lerp(Vector((0.34 * sx, -0.16, 1.0)), k)
+        p[f"hand_{s}"] = p[f"hand_{s}"].lerp(Vector((0.31 * sx, -0.16, SH.z - 0.36)), k)
         p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-80, 0, 70 * sx)), k)
         p[f"curl_{s}"] = p[f"curl_{s}"] * (1 - k) + 0.1 * k
     return p
@@ -155,11 +158,11 @@ def act_wave(t, dur, p, ctx, side="R"):
     sx = 1 if side == "L" else -1
     k = _overshoot(t, 0.05, 0.35, 0.1) * (1 - _env(t, max(0.5, dur - 0.35), dur))
     osc = math.sin(2 * math.pi * 2.4 * t) * _env(t, 0.3, 0.45)
-    pos = Vector((0.36 * sx + 0.07 * osc, -0.06, 1.66))
+    pos = Vector((0.32 * sx + 0.06 * osc, -0.06, SH.z + 0.24))
     p[f"hand_{side}"] = p[f"hand_{side}"].lerp(pos, k)
     p[f"hand_rot_{side}"] = p[f"hand_rot_{side}"].lerp(Vector((0, -150 * sx + 18 * osc, 0)), k)
     p[f"curl_{side}"] = p[f"curl_{side}"] * (1 - k)
-    p[f"pole_{side}"] = p[f"pole_{side}"].lerp(Vector((0.6 * sx, 0.3, 1.0)), k)
+    p[f"pole_{side}"] = p[f"pole_{side}"].lerp(Vector((0.55 * sx, 0.3, SH.z - 0.1)), k)
     p["chest_rot"] += Vector((0, -3 * sx * k, 0))
     return p
 
@@ -167,12 +170,12 @@ def act_wave(t, dur, p, ctx, side="R"):
 def act_think(t, dur, p, ctx, side="R"):
     sx = 1 if side == "L" else -1
     k = _overshoot(t, 0.1, 0.5, 0.08)
-    p[f"hand_{side}"] = p[f"hand_{side}"].lerp(Vector((0.03 * sx, -0.2, 1.49)), k)
-    p[f"pole_{side}"] = p[f"pole_{side}"].lerp(Vector((0.35 * sx, -0.2, 0.9)), k)  # elbow down/forward
+    p[f"hand_{side}"] = p[f"hand_{side}"].lerp(Vector((0.04 * sx, -(BM.HEAD_R + 0.02), BM.HEAD_C.z - BM.HEAD_R - 0.02)), k)
+    p[f"pole_{side}"] = p[f"pole_{side}"].lerp(Vector((0.30 * sx, -0.2, SH.z - 0.42)), k)  # elbow down/forward
     p[f"hand_rot_{side}"] = p[f"hand_rot_{side}"].lerp(Vector((-100, 0, 60 * sx)), k)
     p[f"curl_{side}"] = p[f"curl_{side}"] * (1 - k) + 0.75 * k
     other = "L" if side == "R" else "R"
-    p[f"hand_{other}"] = p[f"hand_{other}"].lerp(Vector((-0.1 * sx, -0.17, 1.12)), k)
+    p[f"hand_{other}"] = p[f"hand_{other}"].lerp(Vector((-0.08 * sx, -0.19, SH.z - 0.26)), k)
     p[f"hand_rot_{other}"] = p[f"hand_rot_{other}"].lerp(Vector((-80, 0, -80 * sx)), k)
     p["head_rot"] += Vector((-4 * k, 7 * k * sx, 0))
     p["pelvis_off"] += Vector((0.02 * sx * k, 0, 0))
@@ -182,9 +185,9 @@ def act_think(t, dur, p, ctx, side="R"):
 def act_hands_on_hips(t, dur, p, ctx):
     k = _overshoot(t, 0.05, 0.4, 0.1)
     for s, sx in (("L", 1), ("R", -1)):
-        p[f"hand_{s}"] = p[f"hand_{s}"].lerp(Vector((0.205 * sx, 0.0, 1.0)), k)
+        p[f"hand_{s}"] = p[f"hand_{s}"].lerp(Vector((0.20 * sx, 0.0, BM.HIP.z + 0.08)), k)
         p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((0, 100 * sx, -20 * sx)), k)
-        p[f"pole_{s}"] = p[f"pole_{s}"].lerp(Vector((0.8 * sx, 0.1, 1.1)), k)
+        p[f"pole_{s}"] = p[f"pole_{s}"].lerp(Vector((0.7 * sx, 0.1, SH.z - 0.05)), k)
         p[f"curl_{s}"] = p[f"curl_{s}"] * (1 - k) + 0.5 * k
     p["chest_rot"] += Vector((-3 * k, 0, 0))
     return p
@@ -309,7 +312,7 @@ class Performer:
         (fl, tgt), _ = self._active(self.looks, max(0, f))
         if tgt is None:
             return (0.0, 0.0)
-        d = self.to_local(self.resolve(tgt)) - Vector((0, 0.0, 1.70))
+        d = self.to_local(self.resolve(tgt)) - Vector((0, 0.0, BM.HEAD_C.z))
         yaw = math.degrees(math.atan2(d.x, -d.y))
         pitch = math.degrees(math.atan2(d.z, max(1e-4, math.hypot(d.x, d.y))))
         return (max(-75, min(75, yaw)), max(-35, min(35, pitch)))

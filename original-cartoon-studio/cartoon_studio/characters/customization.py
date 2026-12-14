@@ -1,9 +1,10 @@
-"""Data-driven cast (bpy): one master body + rig, varied by skin, hair, clothing, shoes and
-accessories from assets/characters/<id>.json.
+"""Data-driven cast (bpy): one skeleton + rig, varied by body type, height, head and limb
+colour, hair, clothing, shoes and accessories from assets/characters/<id>.json.
 
-Clothes are lofted from the same chains as the body with ease added, open hems and a
-cloth thickness (solidify), so they fit every cast member identically. Body regions under
-a garment are masked out, so skin can never poke through cloth.
+3D stick-figure design: the torso is the shirt (a closed capsule), limbs are thick tubes,
+the head a perfect sphere. Garments are lofted from the same chains as the limbs with ease,
+so they fit every body type; stick regions under a garment are masked out. Every visible
+part gets an ink outline (inverted hull) so the cast reads as drawn.
 """
 import math
 import random
@@ -18,10 +19,11 @@ from . import base_model as B
 from . import expressions as E
 from . import rigging as R
 
-TOP_STYLES = ("tshirt", "longsleeve", "hoodie", "collared")
-BOTTOM_STYLES = ("trousers", "jeans", "shorts")
-HAIR_STYLES = ("crop", "curly", "bun", "long", "bald")
-ACCESSORIES = ("glasses", "watch")
+TOP_STYLES = ("tee", "longsleeve", "hoodie", "shirt")
+BOTTOM_STYLES = ("trousers", "jeans", "shorts", "skirt", "none")
+HAIR_STYLES = ("crop", "curly", "bun", "long", "tuft", "bald")
+ACCESSORIES = ("glasses", "watch", "cap")
+K = B.HEAD_R / 0.165  # hair/accessory sizes were designed on a 0.165 m head
 
 
 # ----------------------------------------------------------------- chain helpers
@@ -70,7 +72,7 @@ def _arc_to(chain, idx):
 def _cloth_object(mb, name, mats, rig, coll, thickness=0.0045):
     ob = mb.object(name, mats, coll)
     sol = ob.modifiers.new("Thickness", "SOLIDIFY")
-    sol.thickness, sol.offset, sol.use_even_offset = thickness, 1.0, True
+    sol.thickness, sol.offset, sol.use_even_offset = thickness, 1.0, False  # even offset spikes on deformed cap tips
     sol.material_offset_rim = 0
     R.skin_to(ob, rig)
     ob.modifiers.move(len(ob.modifiers) - 1, 0)  # armature before solidify
@@ -79,190 +81,177 @@ def _cloth_object(mb, name, mats, rig, coll, thickness=0.0045):
 
 
 # ----------------------------------------------------------------- garments
-def build_top(name, spec, rig, coll):
-    style = spec.get("style", "tshirt")
-    mat = M.fabric(f"CS_Top_{name}", spec.get("color", "teal"), weave=520 if style != "hoodie" else 300,
-                   sheen=0.4 if style == "hoodie" else 0.3)
+def _top_mat(name, spec, style):
+    color = spec.get("color", "teal")
+    if spec.get("pattern") == "stripes":
+        return M.stripes(f"CS_Top_{name}", color, spec.get("stripe", "cream"), width=spec.get("stripe_width", 0.045),
+                         axis="Z", rough=0.8)
+    return M.fabric(f"CS_Top_{name}", color, weave=520 if style != "hoodie" else 300,
+                    sheen=0.4 if style == "hoodie" else 0.3)
+
+
+def build_top(name, spec, rig, coll, body="average"):
+    """The torso IS the top: a closed rounded capsule, plus sleeves over the stick arms."""
+    style = spec.get("style", "tee")
+    mat = _top_mat(name, spec, style)
     trim = M.fabric(f"CS_TopTrim_{name}", spec.get("trim", spec.get("color", "teal")), weave=900)
     mb = G.MeshBuilder()
-    t = B.torso()
-    shell = _cut(dict(t, nodes=t["nodes"][::-1], bones=t["bones"][::-1], tags=t["tags"][::-1]), 5, 0.22)
-    shell = dict(shell, nodes=shell["nodes"][::-1], bones=shell["bones"][::-1], tags=shell["tags"][::-1])
-    neck_open = {"p": (0, 0.008, 1.505), "r": (0.066, 0.062)}
-    shell["nodes"] = shell["nodes"] + [neck_open]
-    shell["bones"] = shell["bones"] + ["chest"]
-    shell["tags"] = shell["tags"] + ["torso"]
-    loose = 0.022 if style == "hoodie" else 0.014
-    shell = _ease(shell, loose, loose + 0.004)
-    shell["nodes"][-1]["r"] = (0.066, 0.062) if style != "hoodie" else (0.075, 0.07)
-    for nd in shell["nodes"][:2]:  # hem clears the trousers' waist
-        nd["r"] = (nd["r"][0] + 0.012, nd["r"][1] + 0.012)
-    _shell(mb, shell, 0, wobble=_folds(0.007, 5, 9, seed=1), sides=24)
+    _shell(mb, B.torso(body), 0, cap_start=True, cap_end=True, wobble=_folds(0.012, 5, 9, seed=1), sides=28)
     covered = {"torso"}
+    ls = B.limb_scale(body)
     for side in (1, -1):
-        a = B.arm(side)
-        if style == "tshirt":
-            sl = _ease(_cut(a, 2, 0.35), 0.016, 0.016)
+        a = B.arm(side, body)
+        if style in ("tee", "shirt"):
+            sl = _ease(_cut(a, 2, 0.6), 0.02 * ls, 0.02 * ls, grow=0.006)
             covered.add("upper_arm_a")
-            wob = _folds(0.03, 3, 25, seed=2 + side)
+            wob = _folds(0.04, 3, 25, seed=2 + side)
         else:
-            sl = _ease(_cut(a, 4, 1.0), loose - 0.002, loose - 0.002)
-            sl["nodes"][-1]["r"] = (0.027, 0.033)  # cuff hugs the wrist
+            sl = _ease(_cut(a, 4, 0.9), 0.017 * ls, 0.017 * ls)
             covered |= {"upper_arm_a", "upper_arm_b", "forearm"}
-            wob = _folds(0.03, 3, 20, bunch_at=_arc_to(a, 3), bunch=0.07, seed=3 + side)
+            wob = _folds(0.04, 3, 20, bunch_at=_arc_to(a, 3), bunch=0.08, seed=3 + side)
         _shell(mb, sl, 0, cap_start=True, wobble=wob)
-        if style != "tshirt":  # rib cuff
+        if style not in ("tee", "shirt"):  # rib cuff
             n = sl["nodes"]
-            cuff = {"nodes": [dict(n[-1], p=tuple(Vector(n[-1]["p"]).lerp(Vector(n[-2]["p"]), 0.22)),
+            cuff = {"nodes": [dict(n[-1], p=tuple(Vector(n[-1]["p"]).lerp(Vector(n[-2]["p"]), 0.3)),
                                    r=(n[-1]["r"][0] + 0.004, n[-1]["r"][1] + 0.004)),
                               dict(n[-1], r=(n[-1]["r"][0] + 0.003, n[-1]["r"][1] + 0.003))],
                     "bones": [sl["bones"][-1]], "front": (0, -1, 0)}
             _shell(mb, cuff, 1, per_seg=2)
-    # collar / neckband
-    neck_r = shell["nodes"][-1]["r"]
-    band = {"nodes": [{"p": (0, 0.008, 1.49), "r": (neck_r[0] + 0.006, neck_r[1] + 0.006)},
-                      {"p": (0, 0.010, 1.515), "r": (neck_r[0] + 0.002, neck_r[1] + 0.002)}],
-            "bones": ["chest"], "front": (0, -1, 0)}
-    _shell(mb, band, 1, per_seg=2, sides=24)
-    ob = _cloth_object(mb, f"{name}_top", [mat, trim], rig, coll)
+    ob = _cloth_object(mb, f"{name}_top", [mat, trim], rig, coll, thickness=0.004)
     extras = []
     if style == "hoodie":
-        extras += _hoodie_extras(name, mat, trim, rig, coll)
-    if style == "collared":
-        extras += _collar_extras(name, mat, rig, coll)
+        extras += _hoodie_extras(name, mat, trim, rig, coll, body)
+    if style == "shirt":
+        extras += _collar_extras(name, mat, rig, coll, body)
     return ob, covered, extras
 
 
-def _hoodie_extras(name, mat, trim, rig, coll):
+def _front_y(body, z):
+    """Front surface y of the torso capsule at height z (for things stuck on the chest)."""
+    nodes = B.torso(body)["nodes"]
+    for a, b in zip(nodes, nodes[1:]):
+        if a["p"][2] <= z <= b["p"][2]:
+            t = (z - a["p"][2]) / (b["p"][2] - a["p"][2])
+            return -(a["r"][1] + (b["r"][1] - a["r"][1]) * t)
+    return -nodes[-1]["r"][1]
+
+
+def _hoodie_extras(name, mat, trim, rig, coll, body):
     """Hood lying on the back of the neck, kangaroo pocket, drawstrings."""
+    out = []
+    top = B.TORSO_TOP
+    rs = B.BODY_TYPES[body][0][-1]
+    pts = [(-rs * 0.62, 0.02, top + 0.02), (-rs * 0.66, 0.10, top + 0.05), (0.0, 0.15, top + 0.08),
+           (rs * 0.66, 0.10, top + 0.05), (rs * 0.62, 0.02, top + 0.02)]
     mb = G.MeshBuilder()
-    pts = [(-0.10, 0.03, 1.47), (-0.11, 0.10, 1.52), (0.0, 0.14, 1.56), (0.11, 0.10, 1.52), (0.10, 0.03, 1.47)]
-    hood = {"nodes": [{"p": p, "r": (0.035, 0.022)} for p in pts], "bones": ["chest"] * 4, "front": (0, 0, 1)}
+    hood = {"nodes": [{"p": p, "r": (0.045, 0.03)} for p in pts], "bones": ["chest"] * 4, "front": (0, 0, 1)}
     _shell(mb, hood, 0, cap_start=True, cap_end=True, sides=14)
     hood_ob = mb.object(f"{name}_hood", [mat], coll)
     G.subsurf(hood_ob, 1, 2)
     G.parent_keep(hood_ob, rig, "chest")
-    t = B.torso()["nodes"]
-    pn = [{"p": (0, t[1]["p"][1], 0.965), "r": (0.205, 0.148)}, {"p": (0, t[2]["p"][1], 1.06), "r": (0.188, 0.138)},
-          {"p": (0, t[3]["p"][1], 1.15), "r": (0.192, 0.141)}]
-    v, f, w, _ = G.loft(pn, sides=40, per_seg=4, front=(0, -1, 0), bones=["pelvis", "spine"], blend=0.05,
-                        cap_start=False, cap_end=False)
-    f = [q for q in f if all(v[i][1] < -0.085 and abs(v[i][0]) < 0.13 for i in q)]  # front panel only
+    out.append(hood_ob)
+    # pocket: a slightly proud panel on the belly, cut from an eased copy of the torso
+    t = B.torso(body, ease=0.007)
+    pn = [n for n in t["nodes"] if 0.70 <= n["p"][2] <= 0.90] or t["nodes"][1:3]
+    v, f, w, _ = G.loft(pn, sides=40, per_seg=4, front=(0, -1, 0), bones=["pelvis", "spine"][:len(pn) - 1],
+                        blend=0.05, cap_start=False, cap_end=False)
+    lim = 0.55 * B.BODY_TYPES[body][0][1]
+    f = [q for q in f if all(v[i][1] < -0.04 and abs(v[i][0]) < lim for i in q)]
     mbp = G.MeshBuilder()
     mbp.add(v, f, w, 0)
-    pocket = _cloth_object(mbp, f"{name}_pocket", [mat], rig, coll, thickness=0.004)
-    out = [hood_ob, pocket]
-    for sx in (-0.03, 0.03):
-        s = G.cylinder(f"{name}_string", 0.0035, 0.16, loc=(sx, -0.122, 1.405), mat=trim, sides=8,
-                       collection=coll)
+    out.append(_cloth_object(mbp, f"{name}_pocket", [mat], rig, coll, thickness=0.004))
+    for sx in (-0.035, 0.035):
+        z = top - 0.05
+        s = G.cylinder(f"{name}_string", 0.005, 0.14, loc=(sx, _front_y(body, z) - 0.008, z - 0.07), mat=trim,
+                       sides=8, collection=coll)
         G.parent_keep(s, rig, "chest")
         out.append(s)
     return out
 
 
-def _collar_extras(name, mat, rig, coll):
-    """Shirt collar points and a button placket."""
+def _collar_extras(name, mat, rig, coll, body):
+    """Shirt collar points and a button placket down the capsule front."""
     out = []
+    top = B.TORSO_TOP + 0.05
     for side in (1, -1):
-        c = G.box(f"{name}_collar", (0.06, 0.008, 0.035), loc=(side * 0.04, -0.055, 1.50), mat=mat,
-                  bevel_w=0.006, collection=coll, rot=(math.radians(60), 0, side * math.radians(-35)))
+        c = G.box(f"{name}_collar", (0.075, 0.01, 0.045), loc=(side * 0.045, -0.045, top), mat=mat,
+                  bevel_w=0.008, collection=coll, rot=(math.radians(55), 0, side * math.radians(-32)))
         G.parent_keep(c, rig, "chest")
         out.append(c)
     btn = M.paint("CS_Button", "#ece6d8", rough=0.3, var=0.0)
-    for i, z in enumerate((1.40, 1.31, 1.22, 1.13, 1.04)):
-        y = -0.118 - 0.006 * math.sin((z - 0.95) * 6)
-        b = G.cylinder(f"{name}_button", 0.0065, 0.004, loc=(0, y, z), mat=btn, sides=12,
+    for z in (1.04, 0.94, 0.84, 0.74):
+        b = G.cylinder(f"{name}_button", 0.009, 0.005, loc=(0, _front_y(body, z) - 0.009, z), mat=btn, sides=12,
                        rot=(math.radians(90), 0, 0), collection=coll)
-        G.parent_keep(b, rig, "chest" if z > 1.2 else "spine")
+        G.parent_keep(b, rig, "chest" if z > 0.94 else "spine")
         out.append(b)
     return out
 
 
-def build_bottom(name, spec, rig, coll, tucked=False):
+def build_bottom(name, spec, rig, coll, body="average"):
+    """Legwear over the stick legs: trousers, shorts or a skirt; 'none' leaves bare stick legs."""
     style = spec.get("style", "trousers")
+    if style == "none":
+        return None, set(), []
     color = spec.get("color", "navy" if style != "jeans" else "#3c5a80")
     mat = M.fabric(f"CS_Bottom_{name}", color, weave=380 if style == "jeans" else 600, sheen=0.2)
-    belt_mat = M.paint("CS_Belt", spec.get("belt", "#3b2a20"), rough=0.45, var=0.04)
-    buckle = M.metal("CS_Buckle", "#c9b27a", rough=0.25)
     mb = G.MeshBuilder()
-    t = B.torso()
-    pelvis = {"nodes": [dict(t["nodes"][0]), dict(t["nodes"][1]),
-                        {"p": (0, 0.0, 1.02), "r": (0.157, 0.105)}],
-              "bones": ["pelvis", "pelvis"], "tags": ["torso"] * 2, "front": (0, -1, 0)}
-    pelvis = _ease(pelvis, 0.016, 0.016)
-    _shell(mb, pelvis, 0, cap_start=True, sides=24)
-    covered = {"thigh_a"}
-    for side in (1, -1):
-        leg = B.leg(side)
-        if style == "shorts":
-            l2 = _ease(_cut(leg, 2, 0.55), 0.022, 0.022, grow=0.006)
-            wob = _folds(0.025, 3, 18, seed=5 + side)
-        else:
-            l2 = _ease(leg, 0.018, 0.018, grow=0.012 if style == "jeans" else 0.016)
-            l2["nodes"][-1]["p"] = tuple(Vector(l2["nodes"][-1]["p"]) + Vector((0, 0.0, 0.02)))
-            covered |= {"thigh_b", "shin"}
-            arc = _arc_to(leg, 4)
-            wob = _folds(0.022, 3, 14, bunch_at=arc, bunch=0.05, seed=7 + side)
-        _shell(mb, l2, 0, cap_start=True, wobble=wob)
-    ob = _cloth_object(mb, f"{name}_bottom", [mat], rig, coll, thickness=0.005)
-    if not tucked:  # an untucked top hides the waistband; a belt would only poke through
-        return ob, covered, []
-    # waistband + belt + buckle
-    mb2 = G.MeshBuilder()
-    band = {"nodes": [{"p": (0, 0.0, 0.985), "r": (0.176, 0.124)}, {"p": (0, 0.0, 1.018), "r": (0.175, 0.123)}],
-            "bones": ["pelvis"], "front": (0, -1, 0)}
-    _shell(mb2, band, 0, cap_start=False, cap_end=False, sides=28, per_seg=2)
-    belt = mb2.object(f"{name}_belt", [belt_mat], coll)
-    sol = belt.modifiers.new("Thickness", "SOLIDIFY")
-    sol.thickness = 0.005
-    G.subsurf(belt, 1, 2)
-    G.parent_keep(belt, rig, "pelvis")
-    bk = G.box(f"{name}_buckle", (0.045, 0.008, 0.036), loc=(0, -0.13, 1.001), mat=buckle, bevel_w=0.004,
-               collection=coll)
-    G.parent_keep(bk, rig, "pelvis")
-    return ob, covered, [belt, bk]
+    ls = B.limb_scale(body)
+    covered = set()
+    if style == "skirt":
+        rs, rf, _ = B.BODY_TYPES[body]
+        nodes = [{"p": (0, 0, 0.76), "r": (rs[0] + 0.004, rf[0] + 0.004)},
+                 {"p": (0, -0.01, 0.56), "r": (rs[0] + 0.05, rf[0] + 0.045)},
+                 {"p": (0, -0.02, 0.44), "r": (rs[0] + 0.085, rf[0] + 0.07)}]
+        sk = {"nodes": nodes, "bones": ["pelvis", "pelvis"], "front": (0, -1, 0)}
+        _shell(mb, sk, 0, cap_start=False, cap_end=False, wobble=_folds(0.05, 7, 0, seed=9), sides=32)
+        covered.add("thigh_a")
+    else:
+        for side in (1, -1):
+            leg = B.leg(side, body)
+            if style == "shorts":
+                l2 = _ease(_cut(leg, 3, 0.2), 0.018 * ls, 0.018 * ls, grow=0.006)
+                covered |= {"thigh_a", "thigh_b"}
+                wob = _folds(0.03, 3, 18, seed=5 + side)
+            else:
+                l2 = _ease(leg, 0.020 * ls, 0.020 * ls, grow=0.008)
+                l2["nodes"][-1]["p"] = tuple(Vector(l2["nodes"][-1]["p"]) + Vector((0, 0.0, 0.025)))
+                covered |= {"thigh_a", "thigh_b", "shin"}
+                wob = _folds(0.03, 3, 14, bunch_at=_arc_to(leg, 4), bunch=0.05, seed=7 + side)
+            _shell(mb, l2, 0, cap_start=True, wobble=wob)
+    ob = _cloth_object(mb, f"{name}_bottom", [mat], rig, coll, thickness=0.004)
+    return ob, covered, []
 
 
 def build_shoes(name, spec, rig, coll):
-    upper = M.paint(f"CS_ShoeUpper_{name}", spec.get("color", "charcoal"), rough=0.55, var=0.05)
+    """Chunky rounded cartoon shoes with a contrasting sole."""
+    upper = M.paint(f"CS_ShoeUpper_{name}", spec.get("color", "charcoal"), rough=0.55, var=0.04)
     sole = M.rubber(f"CS_ShoeSole_{name}", spec.get("sole", "#f1eee6"))
-    toe = M.paint(f"CS_ShoeToe_{name}", spec.get("toe", spec.get("sole", "#f1eee6")), rough=0.5, var=0.03)
-    lace = M.fabric("CS_Lace", spec.get("lace", "#f4f1ea"), weave=1500)
     out = []
 
     def flat_bottom(th, sec):
-        s = math.sin(th)
-        return 1.0 if s >= 0 else 1.0 - 0.42 * s * s
+        s_ = math.sin(th)
+        return 1.0 if s_ >= 0 else 1.0 - 0.45 * s_ * s_
 
     for side in (1, -1):
         s = "L" if side > 0 else "R"
-        x = lambda v: v * side
-        pts = [((0.102, 0.078, 0.070), (0.026, 0.040)), ((0.102, 0.050, 0.068), (0.043, 0.058)),
-               ((0.104, -0.020, 0.058), (0.046, 0.050)), ((0.106, -0.085, 0.048), (0.049, 0.040)),
-               ((0.108, -0.145, 0.040), (0.043, 0.030)), ((0.108, -0.182, 0.038), (0.024, 0.020))]
-        nodes = [{"p": (x(p[0]), p[1], p[2]), "r": r} for p, r in pts]
+        x = B.ANKLE.x * side
+        pts = [((0.065, 0.060), (0.028, 0.034)), ((0.045, 0.058), (0.044, 0.050)),
+               ((-0.010, 0.052), (0.048, 0.046)), ((-0.075, 0.045), (0.052, 0.040)),
+               ((-0.125, 0.040), (0.046, 0.032)), ((-0.155, 0.040), (0.026, 0.022))]
+        nodes = [{"p": (x, y, z), "r": r} for (y, z), r in pts]
         v, f, _, _ = G.loft(nodes, sides=20, per_seg=4, front=(0, 0, 1), profile=flat_bottom)
         mb = G.MeshBuilder()
         mb.add(v, f, None, 0)
-        sole_nodes = [{"p": (x(p[0]), p[1] - (0.006 if i == len(pts) - 1 else 0), 0.016),
-                       "r": (r[0] + 0.006, 0.016)} for i, (p, r) in enumerate(pts)]
-        sole_nodes[0]["p"] = (x(0.102), 0.086, 0.016)
+        sole_nodes = [{"p": (x, y - (0.006 if i == len(pts) - 1 else 0), 0.015), "r": (r[0] + 0.006, 0.015)}
+                      for i, ((y, z), r) in enumerate(pts)]
+        sole_nodes[0]["p"] = (x, 0.072, 0.015)
         v2, f2, _, _ = G.loft(sole_nodes, sides=16, per_seg=3, front=(0, 0, 1),
                               profile=lambda th, sec: 1.0 if abs(math.sin(th)) < 0.5 else 0.75)
         mb.add(v2, f2, None, 1)
-        ob = mb.object(f"{name}_shoe.{s}", [upper, sole, toe], coll)
-        for poly in ob.data.polygons:  # toe cap
-            if poly.material_index == 0 and poly.center.y < -0.125:
-                poly.material_index = 2
+        ob = mb.object(f"{name}_shoe.{s}", [upper, sole], coll)
         G.subsurf(ob, 1, 2)
         G.parent_keep(ob, rig, f"foot.{s}")
         out.append(ob)
-        for i, yy in enumerate((-0.015, -0.04, -0.065)):
-            zz = 0.112 - i * 0.011
-            l = G.cylinder(f"{name}_lace.{s}", 0.0032, 0.052, loc=(x(0.104), yy, zz), mat=lace, sides=8,
-                           rot=(math.radians(-14), math.radians(90), 0), collection=coll)
-            G.parent_keep(l, rig, f"foot.{s}")
-            out.append(l)
     return out
 
 
@@ -273,7 +262,7 @@ def _hairline(az):
     return -0.40 + 0.84 * front ** 1.6 - 0.10 * math.sin(abs(az)) ** 8
 
 
-def build_hair(name, spec, rig, coll):
+def build_hair(name, spec, rig, coll, under_cap=False):
     style = spec.get("style", "crop")
     if style == "bald":
         return []
@@ -281,7 +270,7 @@ def build_hair(name, spec, rig, coll):
     mat = M.hair(f"CS_Hair_{name}", color)
     rng = random.Random(zlib.crc32(name.encode()))
     out = []
-    lift = {"crop": 1.055, "curly": 1.06, "bun": 1.03, "long": 1.04}[style]
+    lift = {"crop": 1.05, "curly": 1.05, "bun": 1.03, "long": 1.04, "tuft": 1.02}[style]
     cap = G.sphere(f"{name}_hair", B.HEAD_R, loc=B.HEAD_C, scale=B.HEAD_SQUASH, mat=mat, collection=coll,
                    segs=48, rings=24)
     me = cap.data
@@ -303,18 +292,19 @@ def build_hair(name, spec, rig, coll):
     bm.to_mesh(me)
     bm.free()
     sol = cap.modifiers.new("Thickness", "SOLIDIFY")
-    sol.thickness, sol.offset = 0.018, -1.0
+    sol.thickness, sol.offset = 0.018 * K, -1.0
     G.subsurf(cap, 2, 2)
     G.parent_keep(cap, rig, "head")
     out.append(cap)
-    if style == "crop":  # swept fringe over the forehead
+    if style == "crop" and not under_cap:  # swept fringe over the forehead
         for i, az in enumerate((-0.35, -0.12, 0.1, 0.3)):
             el = _hairline(az) + 0.13
             base = B.HEAD_C + E._dir(az, el + 0.12) * B.HEAD_R * 1.06
             tip = B.HEAD_C + E._dir(az + 0.22, el - 0.04) * B.HEAD_R * 1.075
-            mid = base.lerp(tip, 0.5) + E._dir(az + 0.1, el) * 0.012
-            v, f, _, _ = G.loft([{"p": tuple(base), "r": (0.022, 0.012)}, {"p": tuple(mid), "r": (0.018, 0.010)},
-                                 {"p": tuple(tip), "r": (0.004, 0.003)}], sides=10, per_seg=3,
+            mid = base.lerp(tip, 0.5) + E._dir(az + 0.1, el) * 0.012 * K
+            v, f, _, _ = G.loft([{"p": tuple(base), "r": (0.022 * K, 0.012 * K)},
+                                 {"p": tuple(mid), "r": (0.018 * K, 0.010 * K)},
+                                 {"p": tuple(tip), "r": (0.004 * K, 0.003 * K)}], sides=10, per_seg=3,
                                 front=tuple(E._dir(az, el)))
             mb = G.MeshBuilder()
             mb.add(v, f)
@@ -333,7 +323,7 @@ def build_hair(name, spec, rig, coll):
             if el < _hairline(az) + 0.05:
                 continue
             c = G.sphere(f"{name}_curl", 1.0, mat=mat, collection=coll, segs=10, rings=6)
-            s = rng.uniform(0.026, 0.038)
+            s = rng.uniform(0.026, 0.038) * K
             c.location = B.HEAD_C + d * B.HEAD_R * (lift + 0.035)
             c.scale = (s, s, s * 0.85)
             c.rotation_euler = (rng.uniform(0, 3), rng.uniform(0, 3), rng.uniform(0, 3))
@@ -347,19 +337,22 @@ def build_hair(name, spec, rig, coll):
         G.parent_keep(cl, rig, "head")
     if style == "bun":
         d = E._dir(math.pi, 0.75)
-        bun = G.sphere(f"{name}_bun", 0.068, loc=B.HEAD_C + d * B.HEAD_R * 1.12, scale=(1, 0.9, 0.85), mat=mat,
+        bun = G.sphere(f"{name}_bun", 0.068 * K, loc=B.HEAD_C + d * B.HEAD_R * 1.12, scale=(1, 0.9, 0.85), mat=mat,
                        collection=coll)
         G.subsurf(bun, 1, 1)
         G.parent_keep(bun, rig, "head")
         tie = M.paint("CS_HairTie", spec.get("tie", "mustard"), rough=0.5)
-        band = G.cylinder(f"{name}_tie", 0.04, 0.018, loc=B.HEAD_C + d * B.HEAD_R * 1.0, mat=tie,
+        band = G.cylinder(f"{name}_tie", 0.04 * K, 0.018 * K, loc=B.HEAD_C + d * B.HEAD_R * 1.0, mat=tie,
                           collection=coll, sides=20)
         band.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
         G.parent_keep(band, rig, "head")
         out += [bun, band]
     if style == "long":  # back curtain to the shoulder blades
-        pts = [(0, 0.10, 1.80), (0, 0.17, 1.70), (0, 0.17, 1.58), (0, 0.15, 1.44), (0, 0.14, 1.36)]
-        rr = [(0.15, 0.05), (0.165, 0.045), (0.16, 0.04), (0.15, 0.03), (0.14, 0.02)]
+        c = B.HEAD_C
+        pts = [(0, 0.10 * K, c.z + 0.105 * K), (0, 0.17 * K, c.z + 0.005 * K), (0, 0.17 * K, c.z - 0.115 * K),
+               (0, 0.14 * K, c.z - 0.22 * K), (0, 0.12 * K, c.z - 0.28 * K)]
+        rr = [(0.15 * K, 0.05 * K), (0.165 * K, 0.045 * K), (0.16 * K, 0.04 * K), (0.15 * K, 0.03 * K),
+              (0.13 * K, 0.02 * K)]
         v, f, w, _ = G.loft([{"p": p, "r": r} for p, r in zip(pts, rr)], sides=20, per_seg=4,
                             front=(0, 1, 0), bones=["head", "head", "neck", "chest"], blend=0.08)
         mb = G.MeshBuilder()
@@ -368,37 +361,53 @@ def build_hair(name, spec, rig, coll):
         R.skin_to(back, rig)
         G.subsurf(back, 1, 2)
         out.append(back)
+    if style == "tuft":  # a few springy spikes at the crown
+        for i, (az, el, ln) in enumerate(((0.0, 1.15, 0.13), (0.55, 1.05, 0.11), (-0.55, 1.05, 0.11),
+                                          (2.6, 1.0, 0.10), (-2.6, 1.0, 0.10))):
+            d = E._dir(az, el)
+            base = B.HEAD_C + d * B.HEAD_R * 0.97
+            tip = base + (d + Vector((0, 0.35, 0.6))).normalized() * ln
+            mid = base.lerp(tip, 0.5) + Vector((0, -0.015, 0.01))
+            v, f, _, _ = G.loft([{"p": tuple(base), "r": (0.034, 0.026)}, {"p": tuple(mid), "r": (0.02, 0.016)},
+                                 {"p": tuple(tip), "r": (0.004, 0.004)}], sides=10, per_seg=3, front=(0, -1, 0))
+            mb = G.MeshBuilder()
+            mb.add(v, f)
+            sp = mb.object(f"{name}_tuft", [mat], coll)
+            G.subsurf(sp, 1, 2)
+            G.parent_keep(sp, rig, "head")
+            out.append(sp)
     return out
 
 
 # ----------------------------------------------------------------- accessories
-def build_accessories(name, items, rig, coll):
+def build_accessories(name, items_in, rig, coll):
     out = []
+    items = list(items_in) + [it["name"] for it in items_in if isinstance(it, dict)]
     if "glasses" in items:
         frame = M.paint("CS_GlassesFrame", "#1d1d22", rough=0.3, var=0.0, coat=0.6)
         for side in (1, -1):
-            m = E._frame_at(side * 0.36, 0.08) @ Matrix.Translation((0, 0.022, 0))
-            ring = bpy.data.objects.new(f"{name}_lens_rim", _ring_mesh(0.030, 0.026, 0.004))
+            m = E._frame_at(side * E.EYE_AZ, E.EYE_EL) @ Matrix.Translation((0, 0.024, 0))
+            ring = bpy.data.objects.new(f"{name}_lens_rim", _ring_mesh(0.040, 0.036, 0.0055))
             coll.objects.link(ring)
             ring.data.materials.append(frame)
             ring.matrix_world = m
             G.parent_keep(ring, rig, "head")
             out.append(ring)
-            arm_p = B.HEAD_C + E._dir(side * 1.25, 0.10) * (B.HEAD_R + 0.006)
-            front_p = (m @ Vector((-side * 0.032, 0, 0)))
-            v, f, _, _ = G.loft([{"p": tuple(front_p), "r": (0.0035, 0.002)},
-                                 {"p": tuple(arm_p), "r": (0.0035, 0.002)}], sides=6, per_seg=4,
+            arm_p = B.HEAD_C + E._dir(side * 1.25, E.EYE_EL + 0.02) * (B.HEAD_R + 0.006)
+            front_p = (m @ Vector((-side * 0.042, 0, 0)))
+            v, f, _, _ = G.loft([{"p": tuple(front_p), "r": (0.005, 0.003)},
+                                 {"p": tuple(arm_p), "r": (0.005, 0.003)}], sides=6, per_seg=4,
                                 front=(0, 0, 1))
             mb = G.MeshBuilder()
             mb.add(v, f)
             tmp = mb.object(f"{name}_temple", [frame], coll)
             G.parent_keep(tmp, rig, "head")
             out.append(tmp)
-        a = E._frame_at(0.12, 0.13) @ Vector((0, 0.024, 0))
-        b = E._frame_at(-0.12, 0.13) @ Vector((0, 0.024, 0))
+        a = E._frame_at(0.085, E.EYE_EL + 0.04) @ Vector((0, 0.026, 0))
+        b = E._frame_at(-0.085, E.EYE_EL + 0.04) @ Vector((0, 0.026, 0))
         mid = (a + b) / 2 + Vector((0, -0.006, 0.004))
-        v, f, _, _ = G.loft([{"p": tuple(a), "r": (0.003, 0.002)}, {"p": tuple(mid), "r": (0.003, 0.002)},
-                             {"p": tuple(b), "r": (0.003, 0.002)}], sides=6, per_seg=3, front=(0, 0, 1))
+        v, f, _, _ = G.loft([{"p": tuple(a), "r": (0.0045, 0.003)}, {"p": tuple(mid), "r": (0.0045, 0.003)},
+                             {"p": tuple(b), "r": (0.0045, 0.003)}], sides=6, per_seg=3, front=(0, 0, 1))
         mb = G.MeshBuilder()
         mb.add(v, f)
         br = mb.object(f"{name}_bridge", [frame], coll)
@@ -408,15 +417,45 @@ def build_accessories(name, items, rig, coll):
         strap = M.paint("CS_WatchStrap", "#2a2522", rough=0.5)
         face = M.metal("CS_WatchCase", "#cfcfd2", rough=0.2)
         p = B.mirror(B.WRIST - 0.03 * B.D_ARM, 1)
-        st = G.cylinder(f"{name}_watch_strap", 0.031, 0.018, loc=p, mat=strap, collection=coll, sides=20)
+        st = G.cylinder(f"{name}_watch_strap", 0.034, 0.02, loc=p, mat=strap, collection=coll, sides=20)
         st.rotation_euler = B.D_ARM.to_track_quat("Z", "Y").to_euler()
         G.parent_keep(st, rig, "forearm.L")
-        cs = G.cylinder(f"{name}_watch_face", 0.015, 0.008, mat=face, collection=coll, sides=20,
-                        loc=p + Vector((0.0, 0.0, 0.0)) - B.PALM_N * 0.026)
+        cs = G.cylinder(f"{name}_watch_face", 0.017, 0.009, mat=face, collection=coll, sides=20,
+                        loc=p - B.PALM_N * 0.034)
         cs.rotation_euler = (-B.PALM_N).to_track_quat("Z", "Y").to_euler()
         G.parent_keep(cs, rig, "forearm.L")
         out += [st, cs]
+    if "cap" in items:  # baseball cap: crown over the hair, brim forward
+        cap_mat = M.fabric(f"CS_Cap_{name}", items_color(items, "cap", "#c2452d"), weave=700)
+        import bmesh
+        crown = G.sphere(f"{name}_cap", B.HEAD_R * 1.085, loc=B.HEAD_C, mat=cap_mat, collection=coll,
+                         segs=40, rings=20)
+        bm = bmesh.new()
+        bm.from_mesh(crown.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.normalized().z < 0.30], context="VERTS")
+        bm.to_mesh(crown.data)
+        bm.free()
+        sol = crown.modifiers.new("Thickness", "SOLIDIFY")
+        sol.thickness = 0.012
+        G.subsurf(crown, 1, 2)
+        G.parent_keep(crown, rig, "head")
+        d = E._dir(0.0, 0.30)
+        brim = G.cylinder(f"{name}_brim", 0.15, 0.012, mat=cap_mat, collection=coll, sides=32,
+                          loc=B.HEAD_C + d * B.HEAD_R * 1.06 + Vector((0, -0.075, -0.012)))
+        brim.scale = (1.0, 0.62, 1.0)
+        brim.rotation_euler = (math.radians(-10), 0, 0)
+        G.bevel(brim, 0.004)
+        G.parent_keep(brim, rig, "head")
+        out += [crown, brim]
     return out
+
+
+def items_color(items, key, default):
+    """Accessories may be plain names or {'name': ..., 'color': ...} dicts."""
+    for it in items:
+        if isinstance(it, dict) and it.get("name") == key:
+            return it.get("color", default)
+    return default
 
 
 def _ring_mesh(rx, rz, r, n=24, m=6):
@@ -445,26 +484,37 @@ def _ring_mesh(rx, rz, r, n=24, m=6):
 
 
 # ----------------------------------------------------------------- assembly
+OUTLINE = {"head": 0.011, "body": 0.008, "top": 0.008, "bottom": 0.007, "shoe": 0.006, "hair": 0.008}
+
+
 def build_character(char_id, data, coll_parent=None):
     """Build one cast member from its JSON data. Returns {'rig', 'body', 'head', 'mouth', ...}."""
     coll = G.collection(f"CH_{char_id}", coll_parent)
-    skin = M.skin(f"CS_Skin_{char_id}", data.get("skin", "#c98d6a"))
+    body_type = data.get("body", "average")
+    head_mat = M.paint(f"CS_Head_{char_id}", data.get("head", "#f4f1ea"), rough=0.6, spec=0.35, var=0.02)
+    limb_mat = M.paint(f"CS_Limbs_{char_id}", data.get("limbs", "#1b161e"), rough=0.7, spec=0.15, var=0.0)
+    ink = M.ink_outline("CS_InkOutline", data.get("ink", "#241c26"))
     rig = R.build_armature(char_id, coll)
     rig["cs_character"] = char_id
-    body = R.build_body(char_id, rig, skin, coll)
+    body = R.build_body(char_id, rig, limb_mat, coll, body_type)
     hair = data.get("hair", {})
-    brow = data.get("brow_color") or _darken(hair.get("color", "#2a1d16"), 0.7)
-    head, mouth = E.build_head(char_id, rig, skin, brow, coll)
-    top, cov_t, top_x = build_top(char_id, data.get("top", {}), rig, coll)
-    bottom, cov_b, bot_x = build_bottom(char_id, data.get("bottom", {}), rig, coll,
-                                        tucked=data.get("top", {}).get("tucked", False))
+    head, mouth = E.build_head(char_id, rig, head_mat, data.get("brow_color", "#1b161e"), coll)
+    top, cov_t, top_x = build_top(char_id, data.get("top", {}), rig, coll, body_type)
+    bottom, cov_b, bot_x = build_bottom(char_id, data.get("bottom", {}), rig, coll, body_type)
     shoes = build_shoes(char_id, data.get("shoes", {}), rig, coll)
-    hair_obs = build_hair(char_id, hair, rig, coll)
+    hair_obs = build_hair(char_id, hair, rig, coll, under_cap="cap" in str(data.get("accessories", [])))
     acc = build_accessories(char_id, data.get("accessories", []), rig, coll)
     _mask(body, cov_t | cov_b)
+    for ob, k in [(head, "head"), (body, "body"), (top, "top"), (bottom, "bottom")] + \
+            [(o, "shoe") for o in shoes] + [(o, "hair") for o in hair_obs] + \
+            [(o, "top") for o in top_x if "button" not in o.name and "string" not in o.name] + \
+            [(o, "hair") for o in acc if o.name.split("_")[-1] in ("cap", "brim")]:
+        if ob is not None:
+            G.outline(ob, OUTLINE[k], ink)
     E.apply(rig, "neutral")
+    rig.scale = (data.get("height", 1.0),) * 3  # height varies by uniform scale; one skeleton for all
     return {"rig": rig, "body": body, "head": head, "mouth": mouth, "collection": coll,
-            "parts": [top, bottom, *top_x, *bot_x, *shoes, *hair_obs, *acc]}
+            "parts": [p for p in [top, bottom, *top_x, *bot_x, *shoes, *hair_obs, *acc] if p is not None]}
 
 
 def _mask(body, regions):
@@ -478,10 +528,3 @@ def _mask(body, regions):
     m = body.modifiers.new("HideUnderClothes", "MASK")
     m.vertex_group, m.invert_vertex_group = hidden.name, True
     body.modifiers.move(len(body.modifiers) - 1, 0)
-
-
-def _darken(c, k):
-    r = M.rgba(c)
-    lin = [v * k for v in r[:3]]
-    srgb = [12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055 for v in lin]
-    return "#" + "".join(f"{int(max(0, min(1, v)) * 255):02x}" for v in srgb)

@@ -5,8 +5,14 @@
   "height": 1920,
   "fps": 30,
   "title": "The box on the corner (visual prototype)",
-  "audio": {"source": null, "timing_source": "none_visual_prototype"},
-  "cast": {"hero": "curly_mustard", "friend": "bun_teal"},
+  "audio": {
+    "source": null,
+    "timing_source": "none_visual_prototype"
+  },
+  "cast": {
+    "hero": "curly_mustard",
+    "friend": "bun_teal"
+  },
   "shots": [
     {
       "id": "shot_001",
@@ -14,21 +20,62 @@
       "end_frame": 120,
       "location": "street_corner",
       "lighting": "golden_hour_exterior",
-      "characters": ["hero"],
-      "props": ["mystery_box"],
+      "characters": [
+        "hero"
+      ],
+      "props": [
+        "mystery_box"
+      ],
       "narration_phrase": "(visual prototype: no narration)",
       "story_beat": "Hook: something on the sidewalk stops our hero mid-step.",
       "action": "idle",
       "emotion": "neutral",
       "mouth_activity": "speech",
-      "blocking": {"hero": {"position": [-9.1, 1.75], "facing": 0}},
+      "blocking": {
+        "hero": {
+          "position": [
+            -9.1,
+            1.75
+          ],
+          "facing": 0
+        }
+      },
       "performance": [
-        {"character": "hero", "frame": 0, "action": "idle", "expression": "happy", "look_at": "camera"},
-        {"character": "hero", "frame": 26, "action": "notice", "expression": "curious", "look_at": "mystery_box"},
-        {"character": "hero", "frame": 62, "action": "think", "expression": "skeptical", "look_at": "mystery_box"}
+        {
+          "character": "hero",
+          "frame": 0,
+          "action": "idle",
+          "expression": "happy",
+          "look_at": "camera"
+        },
+        {
+          "character": "hero",
+          "frame": 26,
+          "action": "notice",
+          "expression": "curious",
+          "look_at": "mystery_box"
+        },
+        {
+          "character": "hero",
+          "frame": 62,
+          "action": "think",
+          "expression": "skeptical",
+          "look_at": "mystery_box"
+        }
       ],
-      "speech": [{"character": "hero", "start": 78, "end": 112}],
-      "camera": {"size": "medium_wide", "angle": "slightly_low", "movement": "slow_push_in", "subject": "hero"},
+      "speech": [
+        {
+          "character": "hero",
+          "start": 78,
+          "end": 112
+        }
+      ],
+      "camera": {
+        "size": "medium_wide",
+        "angle": "slightly_low",
+        "movement": "slow_push_in",
+        "subject": "hero"
+      },
       "subtitle": ""
     },
     {
@@ -37,15 +84,33 @@
       "end_frame": 195,
       "location": "street_corner",
       "lighting": "golden_hour_exterior",
-      "characters": ["hero"],
-      "props": ["mystery_box"],
+      "characters": [
+        "hero"
+      ],
+      "props": [
+        "mystery_box"
+      ],
       "narration_phrase": "(visual prototype: no narration)",
       "story_beat": "Insert: the unmarked box.",
       "action": "idle",
       "emotion": "curious",
       "mouth_activity": "none",
-      "blocking": {"hero": {"position": [-9.1, 1.75], "facing": 70}},
-      "camera": {"size": "insert", "angle": "high", "movement": "push_in", "subject": "mystery_box", "azimuth": 10},
+      "blocking": {
+        "hero": {
+          "position": [
+            -9.1,
+            1.75
+          ],
+          "facing": 70
+        }
+      },
+      "camera": {
+        "size": "insert",
+        "angle": "high",
+        "movement": "push_in",
+        "subject": "mystery_box",
+        "azimuth": 10
+      },
       "subtitle": ""
     },
     {
@@ -54,26 +119,97 @@
       "end_frame": 345,
       "location": "street_corner",
       "lighting": "golden_hour_exterior",
-      "characters": ["hero", "friend"],
-      "props": ["mystery_box"],
+      "characters": [
+        "hero",
+        "friend"
+      ],
+      "props": [
+        "mystery_box"
+      ],
       "narration_phrase": "(visual prototype: no narration)",
       "story_beat": "Reaction: the friend sees it and cannot believe it.",
       "action": "idle",
       "emotion": "neutral",
       "mouth_activity": "speech",
-      "blocking": {"hero": {"position": [-9.1, 1.75], "facing": 60},
-                   "friend": {"position": [-7.85, 1.5], "facing": -70}},
+      "blocking": {
+        "hero": {
+          "position": [
+            -9.1,
+            1.75
+          ],
+          "facing": 60
+        },
+        "friend": {
+          "position": [
+            -7.85,
+            1.5
+          ],
+          "facing": -70
+        }
+      },
       "performance": [
-        {"character": "friend", "frame": 0, "action": "idle", "expression": "happy", "look_at": "hero"},
-        {"character": "hero", "frame": 0, "action": "idle", "expression": "determined", "look_at": "friend"},
-        {"character": "hero", "frame": 34, "action": "point", "expression": "determined", "look_at": "mystery_box"},
-        {"character": "friend", "frame": 52, "action": "notice", "expression": "curious", "look_at": "mystery_box"},
-        {"character": "friend", "frame": 70, "action": "react_surprise", "expression": "shocked", "look_at": "mystery_box"},
-        {"character": "friend", "frame": 110, "action": "react_surprise", "expression": "surprised", "look_at": "hero"}
+        {
+          "character": "friend",
+          "frame": 0,
+          "action": "idle",
+          "expression": "happy",
+          "look_at": "hero"
+        },
+        {
+          "character": "hero",
+          "frame": 0,
+          "action": "idle",
+          "expression": "determined",
+          "look_at": "friend"
+        },
+        {
+          "character": "hero",
+          "frame": 34,
+          "action": "point",
+          "expression": "determined",
+          "look_at": "mystery_box"
+        },
+        {
+          "character": "friend",
+          "frame": 52,
+          "action": "notice",
+          "expression": "curious",
+          "look_at": "mystery_box"
+        },
+        {
+          "character": "friend",
+          "frame": 70,
+          "action": "react_surprise",
+          "expression": "shocked",
+          "look_at": "mystery_box"
+        },
+        {
+          "character": "friend",
+          "frame": 110,
+          "action": "react_surprise",
+          "expression": "surprised",
+          "look_at": "hero"
+        }
       ],
-      "speech": [{"character": "hero", "start": 6, "end": 34},
-                 {"character": "friend", "start": 112, "end": 142}],
-      "camera": {"size": "medium", "angle": "eye_level", "movement": "slow_push_in", "subject": "friend", "azimuth": 18},
+      "speech": [
+        {
+          "character": "hero",
+          "start": 6,
+          "end": 34
+        },
+        {
+          "character": "friend",
+          "start": 112,
+          "end": 142
+        }
+      ],
+      "camera": {
+        "size": "medium_wide",
+        "angle": "eye_level",
+        "movement": "slow_push_in",
+        "subject": "friend",
+        "azimuth": -8
+      },
       "subtitle": ""
     }
   ]

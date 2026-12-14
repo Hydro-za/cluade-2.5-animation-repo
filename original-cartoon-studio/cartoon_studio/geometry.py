@@ -302,3 +302,18 @@ def join(objs, name=None):
     if name:
         objs[0].name = name
     return objs[0]
+
+
+def outline(ob, thickness, mat):
+    """Ink outline as an inverted hull (solidify outwards, normals flipped, own material).
+    Added last, so it follows armature deformation and subdivision."""
+    n = max(1, len(ob.material_slots))
+    if not ob.material_slots:
+        ob.data.materials.append(None)
+    for _ in range(n):
+        ob.data.materials.append(mat)
+    m = ob.modifiers.new("InkOutline", "SOLIDIFY")
+    m.thickness, m.offset = thickness, 1.0
+    m.use_flip_normals, m.use_even_offset = True, False
+    m.material_offset = m.material_offset_rim = n
+    return m

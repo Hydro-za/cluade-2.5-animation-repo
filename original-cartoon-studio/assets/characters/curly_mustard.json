@@ -1,9 +1,12 @@
 {
-  "description": "Hero look: warm brown skin, curly black hair, mustard hoodie, dark jeans, white sneakers.",
-  "skin": "#9a6447",
+  "description": "Hero: average build, curly black hair, mustard hoodie, dark jeans, white sneakers, watch.",
+  "body": "average",
+  "height": 1.0,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
   "hair": {"style": "curly", "color": "#1c1512"},
   "top": {"style": "hoodie", "color": "mustard", "trim": "#c48f2c"},
   "bottom": {"style": "jeans", "color": "#34507a"},
-  "shoes": {"color": "#f1eee6", "sole": "#f7f5ef", "toe": "#e4e0d6", "lace": "#f4f1ea"},
+  "shoes": {"color": "#f1eee6", "sole": "#d8d2c4"},
   "accessories": ["watch"]
 }

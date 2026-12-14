@@ -24,7 +24,7 @@ chars = registry.characters()
 exprs = ["happy", "surprised", "skeptical"]
 for i, (cid, data) in enumerate(chars.items()):
     ch = C.build_character(cid, data)
-    ch["rig"].location.x = (i - (len(chars) - 1) / 2) * 0.85
+    ch["rig"].location.x = (i - (len(chars) - 1) / 2) * 0.95
     ch["rig"].rotation_euler.z = math.radians((i - 1) * -12)
     E.apply(ch["rig"], exprs[i % 3])
     # relax the arms from the A-pose: drop hand IK targets to the sides
@@ -55,12 +55,12 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 if face:
     cd.lens = 85
-    cam.location = (0, -2.4, 1.68)
-    target = Vector((0, 0, 1.66))
+    cam.location = (0, -3.0, 1.55)
+    target = Vector((0, 0, 1.45))
 else:
     cd.lens = 35
-    cam.location = (0, -6.2, 1.25)
-    target = Vector((0, 0, 0.98))
+    cam.location = (0, -6.0, 1.1)
+    target = Vector((0, 0, 0.9))
 cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.engine = "CYCLES"
 sc.cycles.samples, sc.cycles.use_denoising = samples, True

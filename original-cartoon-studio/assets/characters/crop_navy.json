@@ -1,9 +1,12 @@
 {
-  "description": "Deep brown skin, short cropped hair, navy t-shirt, khaki shorts, charcoal sneakers.",
-  "skin": "#6b4230",
-  "hair": {"style": "crop", "color": "#141010"},
-  "top": {"style": "tshirt", "color": "navy"},
-  "bottom": {"style": "shorts", "color": "#b49a6e"},
-  "shoes": {"color": "charcoal", "sole": "#ece8de", "toe": "#ece8de"},
-  "accessories": []
+  "description": "Neighbour: broad build, tall, short crop, navy/cream striped tee, khaki shorts, red cap, dark sneakers.",
+  "body": "broad",
+  "height": 1.06,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {"style": "crop", "color": "#2b1d14"},
+  "top": {"style": "tee", "color": "navy", "pattern": "stripes", "stripe": "cream"},
+  "bottom": {"style": "shorts", "color": "#b59a6a"},
+  "shoes": {"color": "charcoal", "sole": "#f1eee6"},
+  "accessories": [{"name": "cap", "color": "#c2452d"}]
 }

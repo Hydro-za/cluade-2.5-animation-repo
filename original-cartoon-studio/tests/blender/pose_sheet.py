@@ -59,12 +59,12 @@ cd.lens = 50
 cam = bpy.data.objects.new("Cam", cd)
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam.location = (2.2, -9.5, 1.6)
-cam.rotation_euler = (Vector((0, 0, 1.0)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+cam.location = (0.0, -10.5, 1.3)
+cam.rotation_euler = (Vector((0, 0, 0.9)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.frame_set(int(t * 30) + 1)
 sc.render.engine = "CYCLES"
 sc.cycles.samples, sc.cycles.use_denoising = 12, True
-sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 2400, 900, 60
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 2600, 900, 70
 sc.view_settings.view_transform = "AgX"
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)

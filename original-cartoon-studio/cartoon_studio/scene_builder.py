@@ -16,7 +16,7 @@ from .camera import vertical as CAM
 from .characters import base_model as B, customization as C
 from .environments import lighting as L, locations, set_dressing as D
 
-EYE_LOCAL = Vector((0.0, -0.10, 1.71))  # eyes in character space (front of the head)
+EYE_LOCAL = Vector((0.0, -0.20, 1.54))  # eyes in character space (front of the head)
 
 
 def reset():

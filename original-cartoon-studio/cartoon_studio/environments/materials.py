@@ -411,3 +411,35 @@ def stripes(name, a, b, width=0.25, axis="X", rough=0.75):
     bump = _bump(nt, weave.outputs["Fac"], 0.12, 0.002)
     _link(nt, bump.outputs["Normal"], p.inputs["Normal"])
     return m
+
+
+def ink_outline(name="CS_InkOutline", color="#241c26"):
+    """Inverted-hull outline: flat ink seen by the camera on the hull's inner side, invisible
+    to everything else (no shadows, no reflections, never covers the object it outlines)."""
+    m, nt = _new(name)
+    if not nt:
+        return m
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(n)
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    _link(nt, geo.outputs["Backfacing"], inv.inputs[1])
+    fac = nt.nodes.new("ShaderNodeMath")
+    fac.operation = "MULTIPLY"
+    _link(nt, lp.outputs["Is Camera Ray"], fac.inputs[0])
+    _link(nt, inv.outputs[0], fac.inputs[1])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = rgba(color)
+    em.inputs["Strength"].default_value = 1.0
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    _link(nt, fac.outputs[0], mix.inputs[0])
+    _link(nt, tr.outputs[0], mix.inputs[1])
+    _link(nt, em.outputs[0], mix.inputs[2])
+    _link(nt, mix.outputs[0], out.inputs["Surface"])
+    return m

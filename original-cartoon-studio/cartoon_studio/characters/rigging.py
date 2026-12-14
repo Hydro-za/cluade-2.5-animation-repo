@@ -82,15 +82,16 @@ def _fit_pole_angles(rig):
     bpy.context.view_layer.update()
 
 
-def build_body(name, rig, skin_mat, coll):
-    """Skinned body mesh from the master chains; region groups allow masking under clothes."""
+def build_body(name, rig, limb_mat, coll, body="average"):
+    """Skinned 'stick' mesh (neck, limbs, hands) from the master chains; region groups allow
+    masking under clothes."""
     mb = G.MeshBuilder()
-    for ch in B.body_chains():
+    for ch in B.body_chains(body):
         v, f, w, t = G.loft(ch["nodes"], sides=16 if "f_" not in ch["bones"][0] and "thumb" not in ch["bones"][0] else 10,
                             per_seg=4, front=ch["front"], bones=ch["bones"], blend=ch.get("blend", 0.05),
                             tags=ch["tags"])
         mb.add(v, f, w, 0, t)
-    body = mb.object(name + "_body", [skin_mat], coll)
+    body = mb.object(name + "_body", [limb_mat], coll)
     skin_to(body, rig)
     G.subsurf(body, 1, 2)
     return body
