@@ -1,6 +1,6 @@
-# ponzi_001: "The Ponzi scheme, explained"  (DRAFT: awaiting approval)
+# ponzi_001: "The Ponzi scheme, explained"  (APPROVED, voiceover received)
 
-Length: 143 words (rule: under 145) ≈ 50-55 s at a brisk documentary pace. The final timing comes from the
+Length: 143 words (rule: under 145). Recorded: 59.95 s raw, 46.10 s at the 1.3x rule; timings in timing.json.at a brisk documentary pace. The final timing comes from the
 ElevenLabs MP3. Facts and sources: SOURCES.md.
 
 ## Hook options (pick one; A is in the script)

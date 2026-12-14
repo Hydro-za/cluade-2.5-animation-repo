@@ -4,3 +4,4 @@ productions/*/out/
 *.blend1
 preflight.json
 __pycache__/
+productions/*/audio/

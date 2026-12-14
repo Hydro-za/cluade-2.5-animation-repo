@@ -7,6 +7,7 @@ WIDTH, HEIGHT, FPS = 1080, 1920, 30          # YouTube Shorts, 9:16
 ROOT = Path(__file__).resolve().parents[1]   # original-cartoon-studio/
 ASSETS = ROOT / "assets"
 PRODUCTIONS = ROOT / "productions"
+NARRATION_SPEED = 1.3                        # owner rule: every voiceover is sped up 1.3x (pitch kept)
 
 
 def blender_path():

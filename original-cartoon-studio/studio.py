@@ -7,6 +7,7 @@
   python3 studio.py render    productions/<p>/manifest.json [--shot ID ...] [--profile preview] [--force]
   python3 studio.py assemble  productions/<p>/manifest.json [--profile preview] [--audio narration.mp3]
   python3 studio.py qa        productions/<p>/manifest.json [--profile preview]
+  python3 studio.py narration VOICEOVER.mp3 productions/<p>/audio/narration.wav   (1.3x, the owner rule)
 """
 import argparse
 import json
@@ -31,6 +32,9 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("preflight")
     p.add_argument("--render-test", action="store_true")
+    p = sub.add_parser("narration")
+    p.add_argument("src")
+    p.add_argument("out")
     for name in ("validate", "stills", "render", "assemble", "qa"):
         p = sub.add_parser(name)
         p.add_argument("manifest")
@@ -44,6 +48,10 @@ def main():
     if a.cmd == "preflight":
         args = [sys.executable, str(SKILL / "scripts" / "preflight.py"), "--out", str(config.ROOT / "preflight.json")]
         return subprocess.call(args + (["--render-test"] if a.render_test else []))
+    if a.cmd == "narration":
+        out = ffmpeg.speed_narration(a.src, a.out)
+        print(f"{out}: {config.NARRATION_SPEED}x, {checks.probe(out)['format']['duration']} s")
+        return 0
     try:
         m = manifests.load(a.manifest)
     except manifests.ManifestError as e:

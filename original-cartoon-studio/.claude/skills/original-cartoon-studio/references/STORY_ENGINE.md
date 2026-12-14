@@ -76,6 +76,7 @@ The chosen hook must be truthful, specific, easy to understand when heard once, 
 ## 4. Story structure for 45–60 seconds
 
 **Hard limit (owner rule):** the narration script must be UNDER 145 words. Count only the spoken words; cut, never pad.
+**Owner rule:** every voiceover is sped up 1.3x (pitch kept) before timing: `python3 studio.py narration VO.mp3 productions/<p>/audio/narration.wav`. All shot timing uses the sped-up file.
 
 Use a flexible structure:
 1. Hook (first 1–2 seconds).
