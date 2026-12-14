@@ -19,3 +19,6 @@ productions/*/audio/voice_tts.mp3
 
 # artist rigs (CC-BY Blender Studio), fetched by scripts/production/fetch_rigs.py
 assets/rigs/
+
+# photo-scanned textures (Poly Haven CC0), fetched by scripts/production/fetch_textures.py
+assets/textures/

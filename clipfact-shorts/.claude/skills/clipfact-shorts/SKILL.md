@@ -33,6 +33,8 @@ fi
 export CLAUDE_PROJECT_DIR="$CF" SKILL="$CF/.claude/skills/clipfact-shorts"; cd "$CF" && echo "toolkit: $CF"
 # 2. install. Linux/cloud: apt libs, pip deps, Blender 5.3.1 into /opt/blender (several minutes the first time)
 [ -x /opt/blender/blender ] || bash "$SKILL/scripts/environment-check/setup_linux.sh" /opt
+# photo-scanned CC0 textures for the sets (~35 MB, git-ignored; without them sets fall back to painted shaders)
+python3 "$SKILL/scripts/production/fetch_textures.py"
 # 3. self-tests: both must print "selftest ok"
 python3 "$SKILL/scripts/production/plan_to_shots.py" --selftest && python3 "$SKILL/scripts/rendering/post_grade.py" --selftest
 ```
@@ -103,6 +105,10 @@ Optional audio: `audio/music.wav` is looped and ducked under the voice automatic
 - Rig/animation: pose-to-pose holds (3-7 f moves, 8-30 f holds, 8 % overshoot, head/forearm/hand follow-through) over
   continuous breathing; auto-grounded legs (no floating or sinking feet); walks with knee lift, pelvis twist, counter-
   rotating chest, heel strike, anticipation and settle; eyes and head track the `look` target with saccades; blinks.
+- Set surfaces use photo-scanned PBR textures (Poly Haven CC0, fetch_textures.py), box-projected and re-tinted to the
+  palette: `M(name, colour, tex="white_stucco_02", tint=1)` (tint 1 = painted in the colour, 0 = the photo's own).
+  Walls stucco/brick, stone base, clay roofs, painted wood, concrete pavers, asphalt, cobbles, cracked dry mud, bark.
+  Check textures in a `--profile review` (540x960) or `final` still: preview is too small to judge them.
 - Sets are dressed, never bare: slab paving with weeds in the joints, see-through shop bays with lit shelves of goods,
   window flower boxes, door lamps, cafe tables, fruit stalls, bikes, chalkboards, planters, parked cars.
   build_shot removes dressing that stands where a character stands or walks, at the camera or on its sight line to a

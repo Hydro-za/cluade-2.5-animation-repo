@@ -74,29 +74,30 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
     wall_c, trim_c, roof_c, door_c, acc_c = pal
     style = rng.choice(["plaster", "brick", "plaster", "timber"])
     wall = M(f"CF_Wall_{name}", wall_c, var=0.08, scale=1.2, grime=0.35,
-             pattern="brick:1" if style == "brick" else None, color2="#5a3a34", base_grime=1.4)
-    trim = M(f"CF_Trim_{name}", trim_c, var=0.05, grime=0.2)
-    roof = M(f"CF_Roof_{name}", roof_c, var=0.12, pattern="shingle:1", color2="#2a1e22", grime=0.3)
-    door = M(f"CF_Door_{name}", door_c, var=0.1, pattern="plank:1", color2="#22181c")
+             pattern="brick:1" if style == "brick" else None, color2="#5a3a34", base_grime=1.4,
+             tex="red_brick_03" if style == "brick" else "white_stucco_02", tint=0.35 if style == "brick" else 1.0)
+    trim = M(f"CF_Trim_{name}", trim_c, var=0.05, grime=0.2, tex="white_stucco_02", tex_size=0.9)
+    roof = M(f"CF_Roof_{name}", roof_c, var=0.12, pattern="shingle:1", color2="#2a1e22", grime=0.3, tex="clay_roof_tiles_02", tint=0.55, tex_size=1.6)
+    door = M(f"CF_Door_{name}", door_c, var=0.1, pattern="plank:1", color2="#22181c", tex="wood_planks_grey", tex_size=1.2)
     glass = C.mat_glass("CF_Glass", "#5c7f9e")
     yc = y_front + facing * d / 2
     objs = [C.box(f"{name}_body", (w, d, h), (x, yc, 0), wall, bevel=0.04)]
-    objs.append(C.box(f"{name}_plinth", (w + 0.08, d + 0.08, 0.55), (x, yc, 0), M("CF_Stone", "#8d8378", var=0.12, pattern="cobble:2", color2="#4c4640"), bevel=0.02))
+    objs.append(C.box(f"{name}_plinth", (w + 0.08, d + 0.08, 0.55), (x, yc, 0), M("CF_Stone", "#8d8378", var=0.12, pattern="cobble:2", color2="#4c4640", tex="stone_wall_04", tint=0.2), bevel=0.02))
     objs.append(C.box(f"{name}_cornice", (w + 0.3, d + 0.3, 0.28), (x, yc, h - 0.1), trim, bevel=0.03))
     roof_h = rng.uniform(1.3, 2.2)
     objs.append(gable_roof(f"{name}_roof", x, yc, h + 0.15, w, d, roof_h, roof))
     if rng.random() < 0.8:
         cx = x + rng.uniform(-w * 0.3, w * 0.3)
-        objs.append(C.box(f"{name}_chim", (0.55, 0.55, roof_h + 0.9), (cx, yc + facing * d * 0.15, h), M("CF_ChimBrick", "#9a5444", pattern="brick:2", color2="#4a2c28"), bevel=0.02))
+        objs.append(C.box(f"{name}_chim", (0.55, 0.55, roof_h + 0.9), (cx, yc + facing * d * 0.15, h), M("CF_ChimBrick", "#9a5444", pattern="brick:2", color2="#4a2c28", tex="red_brick_03", tint=0.0), bevel=0.02))
         objs.append(C.box(f"{name}_chimcap", (0.7, 0.7, 0.12), (cx, yc + facing * d * 0.15, h + roof_h + 0.9), trim))
     if style == "timber":
-        beam = M("CF_Beam", "#4a3328", var=0.1)
+        beam = M("CF_Beam", "#4a3328", var=0.1, tex="weathered_planks", tint=0.5)
         for bx in (-w / 2 + 0.15, w / 2 - 0.15, 0):
             objs.append(C.box(f"{name}_beam{bx:.1f}", (0.16, 0.1, h - 0.7), (x + bx, y_front - facing * 0.03, 0.6), beam, ink=False))
         objs.append(C.box(f"{name}_beamh", (w, 0.1, 0.16), (x, y_front - facing * 0.03, h * 0.48), beam, ink=False))
     floors = max(1, int((h - 0.6) / 2.7))
     cols = max(1, int(w / 1.7))
-    shut = M(f"CF_Shut_{name}", acc_c, var=0.1, pattern="plank:2", color2="#2a2024") if rng.random() < 0.5 else None
+    shut = M(f"CF_Shut_{name}", acc_c, var=0.1, pattern="plank:2", color2="#2a2024", tex="wood_planks_grey", tex_size=0.8) if rng.random() < 0.5 else None
     door_col = rng.randrange(cols)
     door_x = x - w / 2 + (door_col + 0.5) * w / cols
     o = -facing                                         # outward y sign
@@ -113,7 +114,7 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
                 continue                                # the shop bay replaces this ground-floor window
             if fl and flowers and rng.random() < 0.7:   # window box under the sill: trailing leaves + blooms
                 bz = wz + 0.2 - 0.09
-                objs.append(C.box(f"{name}_wbox", (0.95, 0.26, 0.2), (wx, y_front + o * 0.2, bz), M("CF_WinBox", "#7a4a32", var=0.1, pattern="plank:3", color2="#3a2418"), bevel=0.01))
+                objs.append(C.box(f"{name}_wbox", (0.95, 0.26, 0.2), (wx, y_front + o * 0.2, bz), M("CF_WinBox", "#7a4a32", var=0.1, pattern="plank:3", color2="#3a2418", tex="weathered_planks", tint=0.6, tex_size=0.8), bevel=0.01))
                 objs.append(C.prim("ico", f"{name}_wleaf", (wx, y_front + o * 0.22, bz + 0.24), (0.5, 0.16, 0.14), M("CF_WinLeaf", "#4f8f3e", var=0.3, scale=12, grime=0.3), subdivisions=2, ink=False))
                 bc = rng.choice(["#e05a6a", "#f2c14e", "#f28ab2", "#ffffff", "#b06ad0"])
                 for k in range(4):
@@ -154,7 +155,7 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
         objs.append(C.box(f"{name}_shoptop", (shop_w + 0.24, D + 0.04, 0.16), (sx0, y_front + o * D / 2, 2.4), door, bevel=0.02))
         for sx in (-1, 1):
             objs.append(C.box(f"{name}_shoppost", (0.12, D, 1.95), (sx0 + sx * (shop_w / 2 + 0.06), y_front + o * D / 2, 0.46), door, bevel=0.01))
-        shelf = M("CF_ShopShelf", "#8a5e3c", var=0.1, pattern="plank:2", color2="#3a2618")
+        shelf = M("CF_ShopShelf", "#8a5e3c", var=0.1, pattern="plank:2", color2="#3a2618", tex="weathered_planks", tint=0.5, tex_size=0.8)
         gcols = ["#d8463a", "#e9b44c", "#4f8a6e", "#3d71c4", "#e07a8a", "#f1e7cf", "#8a5a9a", "#f28a3a"]
         for row, (sz, dep) in enumerate(((0.48, 0.42), (1.12, 0.24), (1.66, 0.2))):
             if row:
@@ -175,7 +176,7 @@ def house(name, x, y_front, facing, w, d, h, pal, rng, night=False):
         for k in (1, 2):
             objs.append(C.box(f"{name}_shopmull", (0.05, 0.05, 1.92), (sx0 - shop_w / 2 + k * shop_w / 3, y_front + o * (D - 0.01), 0.48), door, ink=False))
         objs.append(C.box(f"{name}_fascia", (shop_w + 0.4, 0.14, 0.5), (sx0, y_front + o * (D + 0.05), 2.56),
-                          M(f"CF_Fascia_{name}", acc_c, var=0.06, grime=0.2), bevel=0.02))
+                          M(f"CF_Fascia_{name}", acc_c, var=0.06, grime=0.2, tex="wood_planks_grey", tex_size=1.0), bevel=0.02))
         objs.append(C.box(f"{name}_letters", (shop_w * 0.7, 0.04, 0.2), (sx0, y_front + o * (D + 0.13), 2.71), M("CF_Letters", "#f6efe0"), ink=False))
         aw = M(f"CF_Awn_{name}", acc_c, var=0.06, pattern="stripe:3", color2="#f4efe4")
         objs.append(C.box(f"{name}_awning", (shop_w + 0.3, 1.1, 0.05), (sx0, y_front + o * (D + 0.62), 2.88), aw, rot=(math.radians(-16 * facing), 0, 0)))
@@ -204,7 +205,7 @@ def street_prop(kind, rng):
     P = lambda *a, **k: out.append(C.prim(*a, **k)) or out[-1]
     B = lambda *a, **k: out.append(C.box(*a, **k)) or out[-1]
     iron = M("CF_Iron", "#2f3140", var=0.06, rough=0.5)
-    wood = M("CF_Wood", "#9a6a43", var=0.12, pattern="plank:1", color2="#3c2a20")
+    wood = M("CF_Wood", "#9a6a43", var=0.12, pattern="plank:1", color2="#3c2a20", tex="weathered_planks", tint=0.45, tex_size=1.0)
     if kind == "cafe":                                 # bistro table, two chairs, striped parasol
         top = M("CF_CafeTop", "#f1ece0", var=0.05, rough=0.4)
         P("cyl", "cafe_top", (0, 0, 0.73), (0.38, 0.38, 0.02), top, vertices=24)
@@ -253,7 +254,7 @@ def street_prop(kind, rng):
         for lx, ly in ((-0.2, -0.15), (0.2, -0.15), (-0.2, 0.15), (0.2, 0.15)):
             B("news_leg", (0.04, 0.04, 0.38), (lx, ly, 0), iron)
     elif kind == "planter":
-        B("planter_box", (1.3, 0.55, 0.5), (0, 0, 0), M("CF_Planter", "#b9b0a2", var=0.08, grime=0.4, pattern="slab:0.65", color2="#7d7468"), bevel=0.03)
+        B("planter_box", (1.3, 0.55, 0.5), (0, 0, 0), M("CF_Planter", "#b9b0a2", var=0.08, grime=0.4, pattern="slab:0.65", color2="#7d7468", tex="concrete_floor_02", tint=0.5), bevel=0.03)
         B("planter_soil", (1.2, 0.45, 0.04), (0, 0, 0.47), M("CF_Soil", "#4a3528", var=0.3, scale=10), ink=False)
         lf = M("CF_Shrub" + str(rng.randrange(2)), rng.choice(["#4f8f3e", "#5d9c46"]), var=0.35, scale=9, grime=0.5)
         for k in range(4):
@@ -288,7 +289,7 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
     P = lambda *a, **k: out.append(C.prim(*a, **k)) or out[-1]
     B = lambda *a, **k: out.append(C.box(*a, **k)) or out[-1]
     iron = M("CF_Iron", "#2f3140", var=0.06, rough=0.5)
-    wood = M("CF_Wood", "#9a6a43", var=0.12, pattern="plank:1", color2="#3c2a20")
+    wood = M("CF_Wood", "#9a6a43", var=0.12, pattern="plank:1", color2="#3c2a20", tex="weathered_planks", tint=0.45, tex_size=1.0)
     if kind in STREET_KINDS:
         root = C.link(bpy.data.objects.new(kind, None), "PROPS")
         root.location, root.rotation_euler, root.scale = (x, y, z), (0, 0, rot_z), (scale,) * 3
@@ -307,7 +308,7 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
     elif kind == "tree":
         r = rng or C.seeded(int(x * 100))
         s = scale
-        bark = M("CF_Bark", "#6b4a35", var=0.2, scale=8, grime=0.4, pattern="plank:6", color2="#3e2a1e")
+        bark = M("CF_Bark", "#6b4a35", var=0.2, scale=8, grime=0.4, pattern="plank:6", color2="#3e2a1e", tex="bark_brown_02", tint=0.3, coords="world")
         P("cone", "tree_trunk", (x, y, 1.4 * s), (0.2 * s, 0.2 * s, 1.4 * s), bark, vertices=12, radius1=1.0, radius2=0.55)
         for i in range(4):                                # branches fan out into the crown
             a = i * 1.57 + r.uniform(-0.4, 0.4)
@@ -318,12 +319,28 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
         leaf_hi = M(f"CF_LeafHi{key}", ["#7cb556", "#86bd5c", "#6faa4c"][key], var=0.3, scale=11, grime=0.3)
         tex = bpy.data.textures.get("CF_LeafNoise") or bpy.data.textures.new("CF_LeafNoise", "CLOUDS")
         tex.noise_scale = 0.35
+        leaf_dk = M(f"CF_LeafDk{key}", ["#2f5f2a", "#3a6a30", "#2c5a2c"][key], var=0.3, scale=9, grime=0.6)
+        import bmesh
+        bm = bmesh.new()
         for i in range(12):
             a, rr = r.uniform(0, 6.28), r.uniform(0.2, 1.1)
             z_ = 3.1 + r.uniform(-0.4, 1.0)
-            o = P("ico", "tree_leaves", (x + math.cos(a) * rr * s, y + math.sin(a) * rr * s, z_ * s), (r.uniform(0.6, 0.95) * s,) * 2 + (r.uniform(0.5, 0.8) * s,),
-                  leaf_hi if z_ > 3.4 else leaf, subdivisions=3)
-            d = o.modifiers.new("lumpy", "DISPLACE"); d.texture = tex; d.strength = 0.5; d.mid_level = 0.5; d.texture_coords = "GLOBAL"
+            c = Vector((x + math.cos(a) * rr * s, y + math.sin(a) * rr * s, z_ * s))
+            rad = Vector((r.uniform(0.6, 0.95) * s,) * 2 + (r.uniform(0.5, 0.8) * s,))
+            o = P("ico", "tree_leaves", tuple(c), tuple(rad * 0.85), leaf_dk, subdivisions=2)   # dark core: depth between clumps
+            d = o.modifiers.new("lumpy", "DISPLACE"); d.texture = tex; d.strength = 0.4; d.mid_level = 0.5; d.texture_coords = "GLOBAL"
+            for _k in range(70):                          # leaf clusters: small flat tilted discs on the blob's skin
+                v = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1) + 0.25)).normalized()
+                p_ = c + Vector((v.x * rad.x, v.y * rad.y, v.z * rad.z)) * r.uniform(0.85, 1.08)
+                res = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r.uniform(0.09, 0.17) * s)
+                m = Matrix.Translation(p_) @ Euler((r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3))).to_matrix().to_4x4() @ Matrix.Diagonal((1.3, 0.9, 0.3, 1))
+                bmesh.ops.transform(bm, matrix=m, verts=res["verts"])
+                slot = 1 if p_.z > (3.35 * s) or r.random() < 0.3 else (2 if r.random() < 0.2 else 0)
+                for f in {f for vv in res["verts"] for f in vv.link_faces}:
+                    f.material_index, f.smooth = slot, True
+        me = bpy.data.meshes.new("tree_foliage"); bm.to_mesh(me); bm.free()
+        me.materials.append(leaf); me.materials.append(leaf_hi); me.materials.append(leaf_dk)
+        out.append(C.link(bpy.data.objects.new("tree_foliage", me), "WORLD"))
     elif kind == "barrel":
         P("cyl", "barrel", (x, y, 0.45 * scale), (0.32 * scale, 0.32 * scale, 0.45 * scale), M("CF_BarrelWood", "#8a5a36", pattern="plank:4", color2="#3a2618"), vertices=16)
         for hz in (0.18, 0.72):
@@ -582,7 +599,7 @@ def town_street(seed=1, light="day", length=60.0, palette="storybook", props=Tru
     pal = PALETTES[palette]
     ground = M("CF_Grass", "#7fae5a", var=0.15, scale=0.6, grime=0.0)
     g = C.box("ground", (400, 400, 0.1), (0, 0, -0.14), ground, ink=False)     # top below the road: no z-fight in EEVEE
-    road = M("CF_Cobble", "#b07a55", var=0.18, pattern="cobble:1.4", color2="#4a2f2a", grime=0.0)   # warm, saturated like the refs
+    road = M("CF_Cobble", "#b07a55", var=0.18, pattern="cobble:1.4", color2="#4a2f2a", grime=0.0, tex="cobblestone_floor_04", tint=0.45)   # warm, saturated like the refs
     C.box("road", (length + 40, 6.0, 0.02), (0, 0, -0.02), road, ink=False)
     pave = M("CF_Pave", "#d39a6e", var=0.14, pattern="tile:1", color2="#7a4a3a", grime=0.0)
     curb = M("CF_Curb", "#b8ad9a", var=0.06)
@@ -919,7 +936,7 @@ def road_field(seed=1, light="day", length=120.0, **_):
     """Country road through grass fields (refs v005): asphalt with centre dashes, dense tufts, trees, fence,
     telegraph line, far hills. Road runs along X at y=0."""
     rng = C.seeded(seed)
-    grass = M("CF_Grass", "#6aa84f", var=0.25, scale=0.6, grime=0.0)
+    grass = M("CF_Grass", "#6aa84f", var=0.25, scale=0.6, grime=0.0, tex="grass_path_2", tint=0.6, tex_size=3.0)
     C.box("ground", (600, 600, 0.1), (0, 0, -0.14), grass, ink=False)
     asphalt = M("CF_Asphalt", "#55545c", var=0.12, scale=3, grime=0.3)
     C.box("road", (length + 80, 7.0, 0.06), (0, 0, -0.05), asphalt, ink=False)
@@ -1022,7 +1039,7 @@ def dry_lake(seed=1, light="day", **_):
     course along +X (downwind), windsocks, a pit camp of canopies, trucks and flags, scrub at the shore, layered
     mountain ranges and clouds. Wind runs along +X."""
     rng = C.seeded(seed)
-    clay = M("CF_Playa", "#e2cfa6", var=0.22, scale=0.25, grime=0.15, pattern="tile:1.3", color2="#a88a62")
+    clay = M("CF_Playa", "#e2cfa6", var=0.22, scale=0.25, grime=0.15, pattern="tile:1.3", color2="#a88a62", tex="mud_cracked_dry_03", tint=0.5, tex_size=3.0)
     C.box("ground", (900, 900, 0.1), (0, 0, -0.1), clay, ink=False)
     track = M("CF_TyreTrack", "#c7b088", var=0.1, scale=4, grime=0.0)
     for ty in (-0.95, 0.95, -5.6, -6.6):    # old runs: pairs of darker ruts down the course
@@ -1136,11 +1153,11 @@ def scatter_litter(name, areas, count, rng, z=0.152):
     """Paper scraps, fallen leaves and bottle caps as one merged mesh of tiny quads (fast): floors are never clean."""
     import bmesh
     bm = bmesh.new()
-    cols = ("#f1ece0", "#d9c9a3", "#c8743a", "#a4b06a", "#8a5a36", "#e0463a")
+    cols = ("#e9e3d4", "#cdbd98", "#b0703e", "#98a062", "#7a5232", "#a89a80")    # muted: paper, dry leaves, dust
     mats = [M(f"CF_Litter{i}", c, var=0.2, scale=8, grime=0.0) for i, c in enumerate(cols)]
     for i in range(count):
         x0, x1, y0, y1 = areas[i % len(areas)]
-        sx, sy = rng.uniform(0.03, 0.12), rng.uniform(0.02, 0.08)
+        sx, sy = rng.uniform(0.02, 0.07), rng.uniform(0.015, 0.05)
         res = bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1.0)
         m = (Matrix.Translation((rng.uniform(x0, x1), rng.uniform(y0, y1), z)) @ Euler((rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, 6.3))).to_matrix().to_4x4()
              @ Matrix.Diagonal((sx, sy, 1, 1)))
@@ -1154,6 +1171,36 @@ def scatter_litter(name, areas, count, rng, z=0.152):
         me.materials.append(mt)
     C.link(ob, "DETAIL")
     return ob
+
+
+def as_prop(kind, loc, build, *a, **k):
+    """Run build(*a, **k) and group every new top-level object under one prop root, so keep_clear can remove it whole."""
+    before = set(bpy.data.objects)
+    build(*a, **k)
+    root = C.link(bpy.data.objects.new(kind, None), "PROPS")
+    root.location, root["cf_kind"] = loc, "prop"
+    inv = Matrix.Translation(loc).inverted()
+    for o in set(bpy.data.objects) - before - {root}:
+        if o.parent is None:
+            o.parent, o.matrix_parent_inverse = root, inv
+    return root
+
+
+def bin_(x, y):
+    """Street litter bin: slatted green body, rim and domed lid."""
+    green = M("CF_Bin", "#3f6b5c", var=0.08, pattern="stripe:4", color2="#2f5045", rough=0.45)
+    C.prim("cyl", "bin", (x, y, 0.6), (0.25, 0.25, 0.45), green, vertices=16)
+    C.prim("torus", "bin_rim", (x, y, 1.05), (1, 1, 1), M("CF_Iron", "#2f3140"), major_radius=0.25, minor_radius=0.025, major_segments=24, minor_segments=6)
+    C.prim("sphere", "bin_lid", (x, y, 1.06), (0.26, 0.26, 0.1), green, segments=16, ring_count=8)
+    C.prim("cyl", "bin_foot", (x, y, 0.17), (0.2, 0.2, 0.03), M("CF_Iron", "#2f3140"), vertices=16, ink=False)
+
+
+def hydrant(x, y):
+    red = M("CF_Hydrant", "#d8352e", var=0.06, rough=0.4)
+    C.prim("cyl", "hydrant", (x, y, 0.5), (0.13, 0.13, 0.35), red, vertices=12)
+    C.prim("sphere", "hydrant_cap", (x, y, 0.86), (0.13, 0.13, 0.1), red)
+    for k in (-1, 1):
+        C.prim("cyl", "hydrant_nozzle", (x + k * 0.15, y, 0.62), (0.05, 0.05, 0.05), red, rot=(0, math.pi / 2, 0), vertices=10)
 
 
 def traffic_light(x, y, face_rot, lit="green"):
@@ -1186,16 +1233,16 @@ def intersection(seed=1, light="day", reach=60.0, **_):
     rng = C.seeded(seed)
     night = light == "night"
     R, SW = 4.2, 4.0                                     # road half-width, sidewalk width
-    asphalt = M("CF_Asphalt", "#76747a", var=0.22, scale=5.0, grime=0.1, pattern="tile:0.35", color2="#5f5d63")   # worn, hairline cracks
-    C.box("ground_far", (900, 900, 0.1), (0, 0, -0.2), M("CF_Grass", "#6aa84f", var=0.25, scale=0.6, grime=0.0), ink=False)
+    asphalt = M("CF_Asphalt", "#76747a", var=0.22, scale=0.15, grime=0.1, pattern="tile:0.35", color2="#5f5d63", tex="asphalt_02", tint=0.25)
+    C.box("ground_far", (900, 900, 0.1), (0, 0, -0.2), M("CF_Grass", "#6aa84f", var=0.25, scale=0.6, grime=0.0, tex="grass_path_2", tint=0.6, tex_size=3.0), ink=False)
     C.box("road_x", (2 * reach + 40, 2 * R, 0.06), (0, 0, -0.06), asphalt, ink=False)
     C.box("road_y", (2 * R, 2 * reach + 40, 0.06), (0, 0, -0.062), asphalt, ink=False)   # 2 mm under road_x: no z-fight in the junction
-    patch = M("CF_AsphaltPatch", "#6f6c78", var=0.1, scale=3)
+    patch = M("CF_AsphaltPatch", "#5f5c64", var=0.1, scale=3, tex="asphalt_02", tint=0.8, tex_size=2.2)
     for _ in range(14):                                  # repair patches, oil, manholes
         ax = rng.choice([0, 1])
         px, py = (rng.uniform(-reach, reach), rng.uniform(-R + 0.6, R - 0.6)) if ax else (rng.uniform(-R + 0.6, R - 0.6), rng.uniform(-reach, reach))
         C.box("road_patch", (rng.uniform(0.8, 2.6), rng.uniform(0.6, 1.6), 0.004), (px, py, 0.0), patch, rot=(0, 0, rng.uniform(-0.2, 0.2)), ink=False)
-    gutter = M("CF_Gutter", "#5d5a5f", var=0.18, scale=4, grime=0.2)
+    gutter = M("CF_Gutter", "#5d5a5f", var=0.18, scale=4, grime=0.2, tex="concrete_floor_02", tint=0.9)
     for sgn in (-1, 1):                                  # darker, dirtier gutter strip along every kerb
         C.box("gutter_x", (2 * reach + 40, 0.4, 0.003), (0, sgn * (R - 0.2), 0.0), gutter, ink=False)
         C.box("gutter_y", (0.4, 2 * reach + 40, 0.003), (sgn * (R - 0.2), 0, -0.001), gutter, ink=False)
@@ -1215,8 +1262,8 @@ def intersection(seed=1, light="day", reach=60.0, **_):
             C.box("zebra", (2.6, 0.55, 0.012), (sgn * (R + 1.5), off, 0.012), white, ink=False)
         C.box("stop_line", (0.3, R, 0.012), (sgn * (R + 3.1), -sgn * R / 2, 0.012), white, ink=False)
         C.box("stop_line", (R, 0.3, 0.012), (sgn * R / 2, sgn * (R + 3.1), 0.012), white, ink=False)
-    walk = M("CF_Pavers", "#cdc3b3", var=0.14, scale=0.9, grime=0.3, pattern="slab:0.6", color2="#6f6458")
-    curb = M("CF_Curb", "#d8d2c6", var=0.06, grime=0.3)
+    walk = M("CF_Pavers", "#cdc3b3", var=0.14, scale=0.25, grime=0.3, pattern="slab:0.6", color2="#6f6458", tex="concrete_pavers_02", tint=0.55)
+    curb = M("CF_Curb", "#d8d2c6", var=0.06, grime=0.3, tex="concrete_floor_02", tint=0.6, tex_size=1.2)
     L = reach + 20
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -1248,11 +1295,10 @@ def intersection(seed=1, light="day", reach=60.0, **_):
     S = R + 0.9                                          # kerbside line
     for sx in (-1, 1):
         for sy in (-1, 1):
-            traffic_light(sx * S, sy * S, math.atan2(-sy, -sx) - math.pi / 2, lit=rng.choice(["green", "red"]))
-            street_sign(sx * (S + 0.4), sy * (S + 1.4), ["Main St", "Oak Ave"], 0)
-            C.prim("cyl", "hydrant", (sx * S, sy * (S + 3.2), 0.5), (0.13, 0.13, 0.35), M("CF_Hydrant", "#d8352e", var=0.06, rough=0.4), vertices=12)
-            C.prim("sphere", "hydrant_cap", (sx * S, sy * (S + 3.2), 0.86), (0.13, 0.13, 0.1), M("CF_Hydrant", "#d8352e"))
-            C.prim("cyl", "bin", (sx * (S + 3.0), sy * S, 0.6), (0.25, 0.25, 0.45), M("CF_Bin", "#3f6b5c", var=0.08, pattern="stripe:4", color2="#2f5045"), vertices=14)
+            as_prop("signal", (sx * S, sy * S, 0.15), traffic_light, sx * S, sy * S, math.atan2(-sy, -sx) - math.pi / 2, lit=rng.choice(["green", "red"]))
+            as_prop("street_sign", (sx * (S + 0.4), sy * (S + 1.4), 0.15), street_sign, sx * (S + 0.4), sy * (S + 1.4), ["Main St", "Oak Ave"], 0)
+            as_prop("hydrant", (sx * S, sy * (S + 3.2), 0.15), hydrant, sx * S, sy * (S + 3.2))
+            as_prop("bin", (sx * (S + 3.0), sy * S, 0.15), bin_, sx * (S + 3.0), sy * S)
             for k in range(3):
                 d = S + 8 + k * 12
                 prop("lamp", (sx * d, sy * S, 0.15), night=night)

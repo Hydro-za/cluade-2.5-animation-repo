@@ -6,8 +6,10 @@ to a warning instead of a crash.
 """
 from __future__ import annotations
 
+import json
 import math
 import random
+from pathlib import Path
 
 import bpy
 from mathutils import Euler, Matrix, Vector
@@ -275,12 +277,77 @@ def new_mat(name):
     return m, nt.nodes, nt.links
 
 
-def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=None, color2=None, emit=0.0, base_grime=0.0):
+TEX_DIR = Path(__file__).resolve().parents[5] / "assets" / "textures"     # fetch_textures.py (Poly Haven CC0)
+_TEX = {}
+
+
+def tex_set(tid):
+    """Manifest entry of a downloaded texture set, or None (then the procedural paint is used)."""
+    if "_man" not in _TEX:
+        p = TEX_DIR / "manifest.json"
+        _TEX["_man"] = json.loads(p.read_text()) if p.exists() else {}
+    e = _TEX["_man"].get(tid)
+    if e and all((TEX_DIR / f).exists() for f in e["maps"].values()):
+        return e
+    if ("miss", tid) not in _TEX:
+        _TEX[("miss", tid)] = True
+        warn(f"texture {tid!r} not downloaded (scripts/production/fetch_textures.py): procedural paint instead")
+    return None
+
+
+def _tex_mean(im):
+    """Mean linear RGB of an image: tint / mean keeps a palette colour's brightness on a photo texture."""
+    if "cf_mean" not in im:
+        import numpy as np
+        a = np.empty(len(im.pixels), dtype=np.float32)
+        im.pixels.foreach_get(a)
+        rgb = a.reshape(-1, 4)[::31, :3]
+        lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+        im["cf_mean"] = [float(v) for v in lin.mean(0)]
+    return list(im["cf_mean"])
+
+
+def _tex_nodes(n, l, tc, T, color, tint, size, coords):
+    """Box-projected photo texture (no UVs needed): colour (optionally re-tinted to the palette colour), roughness, height."""
+    mp = n.new("ShaderNodeMapping")
+    if coords == "world":
+        geo = n.new("ShaderNodeNewGeometry"); l.new(geo.outputs["Position"], mp.inputs["Vector"])
+    else:
+        l.new(tc.outputs["Object"], mp.inputs["Vector"])
+    k = 1.0 / (size or T["size_m"])
+    mp.inputs["Scale"].default_value = (k, k, k)
+    out = {}
+    for kind in ("diff", "rough", "disp"):
+        t = n.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(str(TEX_DIR / T["maps"][kind]), check_existing=True)
+        if kind != "diff":
+            t.image.colorspace_settings.name = "Non-Color"
+        t.projection, t.projection_blend = "BOX", 0.3
+        l.new(mp.outputs[0], t.inputs["Vector"])
+        out[kind] = t.outputs["Color"]
+    if tint > 0:                                         # photo detail, palette colour: grey * colour / mean, blended by tint
+        mean = _tex_mean(bpy.data.images.load(str(TEX_DIR / T["maps"]["diff"]), check_existing=True))
+        lum = max(0.02, 0.2126 * mean[0] + 0.7152 * mean[1] + 0.0722 * mean[2])
+        bw = n.new("ShaderNodeRGBToBW"); l.new(out["diff"], bw.inputs[0])
+        g = n.new("ShaderNodeMix"); g.data_type = "RGBA"; g.blend_type = "MULTIPLY"; g.inputs["Factor"].default_value = 1.0
+        l.new(bw.outputs[0], g.inputs["A"])
+        g.inputs["B"].default_value = tuple(c / lum for c in hexrgb(color)[:3]) + (1.0,)
+        mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs["Factor"].default_value = tint
+        l.new(out["diff"], mx.inputs["A"]); l.new(g.outputs["Result"], mx.inputs["B"])
+        out["diff"] = mx.outputs["Result"]
+    return out
+
+
+def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=None, color2=None, emit=0.0, base_grime=0.0,
+              tex=None, tint=1.0, tex_size=None, coords="object", bump=0.6):
     """Hand-painted stylised surface: low-frequency colour wobble, brush-stroke noise, crease/grime darkening (AO),
-    optional brick/plank/cobble pattern. Never a flat plastic colour."""
+    optional brick/plank/cobble pattern. Never a flat plastic colour.
+    tex: a photo texture set id (fetch_textures.py) box-projected instead of the flat colour + pattern; tint 0..1 re-colours
+    it to `color` (1 = painted surface in the palette colour, 0 = the photo's own colour); tex_size = metres per tile."""
     m, n, l = new_mat(name)
     if n is None:
         return m
+    T = tex_set(tex) if tex else None
     tc = n.new("ShaderNodeTexCoord")
     noise = n.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = scale
     noise.inputs["Detail"].default_value = 3.0
@@ -292,13 +359,14 @@ def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=
     base = n.new("ShaderNodeRGB"); base.outputs[0].default_value = hexrgb(color)
     mul = n.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"
     mul.inputs["Factor"].default_value = 1.0
-    l.new(base.outputs[0], mul.inputs["A"])
+    TX = _tex_nodes(n, l, tc, T, color, tint, tex_size, coords) if T else None
+    l.new(TX["diff"] if TX else base.outputs[0], mul.inputs["A"])
     val2rgb = n.new("ShaderNodeCombineColor")
     for i in range(3):
         l.new(ramp.outputs[0], val2rgb.inputs[i])
     l.new(val2rgb.outputs[0], mul.inputs["B"])
     col_out = mul.outputs["Result"]
-    if pattern:
+    if pattern and not TX:
         col_out = _pattern(n, l, tc, pattern, col_out, hexrgb(color2 or "#2a2024"))
     if base_grime > 0:                                   # weathering: darker, dirtier toward the ground (object z 0 -> base_grime m)
         sz = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Object"], sz.inputs[0])
@@ -329,11 +397,16 @@ def mat_paint(name, color, var=0.10, scale=2.5, rough=0.85, grime=0.25, pattern=
     bsdf = n.new("ShaderNodeBsdfPrincipled")
     rr = n.new("ShaderNodeMapRange")
     rr.inputs["To Min"].default_value, rr.inputs["To Max"].default_value = max(0.05, rough - 0.15), min(1.0, rough + 0.08)
-    l.new(noise.outputs["Fac"], rr.inputs["Value"]); l.new(rr.outputs[0], bsdf.inputs["Roughness"])
+    l.new((TX["rough"] if TX else noise.outputs["Fac"]), rr.inputs["Value"]); l.new(rr.outputs[0], bsdf.inputs["Roughness"])
     bsdf.inputs["Specular IOR Level"].default_value = 0.3
-    bw = n.new("ShaderNodeRGBToBW"); l.new(col_flat, bw.inputs[0])
-    bump = n.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.35; bump.inputs["Distance"].default_value = 0.02
-    l.new(bw.outputs[0], bump.inputs["Height"]); l.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bmp = n.new("ShaderNodeBump")
+    if TX:                                               # real height map: mortar joints, cracks, grain catch the light
+        bmp.inputs["Strength"].default_value = bump; bmp.inputs["Distance"].default_value = 0.03
+        l.new(TX["disp"], bmp.inputs["Height"])
+    else:
+        bmp.inputs["Strength"].default_value = 0.35; bmp.inputs["Distance"].default_value = 0.02
+        bw = n.new("ShaderNodeRGBToBW"); l.new(col_flat, bw.inputs[0]); l.new(bw.outputs[0], bmp.inputs["Height"])
+    l.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
     l.new(col_out, bsdf.inputs["Base Color"])
     if emit > 0:
         l.new(col_out, bsdf.inputs["Emission Color"])
@@ -421,7 +494,17 @@ def mat_glass(name, tint="#9cc7e0", clear=False):
         b.inputs["Transmission Weight"].default_value = 1.0
         b.inputs["Roughness"].default_value, b.inputs["IOR"].default_value = 0.02, 1.05
         return _finish(m, b.outputs[0], n, l)
-    b.inputs["Base Color"].default_value = (c[0] * 0.22, c[1] * 0.22, c[2] * 0.22, 1)   # dark room behind the pane
+    # a room behind the pane: lighter low (floor bounce), dark at the top (ceiling), soft blotches (furniture, curtains)
+    tc = n.new("ShaderNodeTexCoord"); sep = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Generated"], sep.inputs[0])
+    grad = n.new("ShaderNodeMapRange"); l.new(sep.outputs["Z"], grad.inputs["Value"])
+    grad.inputs["To Min"].default_value, grad.inputs["To Max"].default_value = 0.42, 0.14
+    nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.5; l.new(tc.outputs["Generated"], nz.inputs["Vector"])
+    blot = n.new("ShaderNodeMapRange"); l.new(nz.outputs["Fac"], blot.inputs["Value"])
+    blot.inputs["To Min"].default_value, blot.inputs["To Max"].default_value = 0.6, 1.35
+    k = n.new("ShaderNodeMath"); k.operation = "MULTIPLY"; l.new(grad.outputs[0], k.inputs[0]); l.new(blot.outputs[0], k.inputs[1])
+    tint_ = n.new("ShaderNodeMix"); tint_.data_type = "RGBA"; tint_.blend_type = "MULTIPLY"; tint_.inputs["Factor"].default_value = 1.0
+    tint_.inputs["A"].default_value = (c[0], c[1], c[2], 1); l.new(k.outputs[0], tint_.inputs["B"])
+    l.new(tint_.outputs["Result"], b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.05     # real glass: crisp reflections of sky and the street opposite
     b.inputs["Specular IOR Level"].default_value = 0.5
     return _finish(m, b.outputs[0], n, l)

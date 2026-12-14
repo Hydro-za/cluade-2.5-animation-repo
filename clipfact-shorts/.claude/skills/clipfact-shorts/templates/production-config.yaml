@@ -28,6 +28,14 @@ profiles:
     denoise: true
     ink: none                 # none | freestyle (world ink lines, both engines) | hull (experimental); a shot can override
     motion_blur: false
+  review:                     # 540x960, for showing work-in-progress on a CPU-only machine (~4x preview cost)
+    scale: 0.5
+    blender_engine: auto
+    cycles_samples: 16
+    eevee_samples: 32
+    denoise: true
+    ink: none
+    motion_blur: false
   final:
     scale: 1.0
     blender_engine: auto
