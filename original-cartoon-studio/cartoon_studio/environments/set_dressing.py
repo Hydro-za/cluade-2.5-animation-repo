@@ -272,6 +272,50 @@ def story_prop(kind, coll, loc, yaw=0):
     elif kind == "envelope":
         paper = M.paint("CS_Envelope", "#efe6d2", rough=0.6)
         parts = [G.box("envelope", (0.22, 0.004, 0.11), loc=(0, 0, 0), mat=paper, collection=coll)]
+    elif kind == "coupon":
+        # an invented reply-coupon design (not a reproduction): cream slip, blue border, lettering
+        paper = M.paint("CS_CouponPaper", "#ece3c6", rough=0.7)
+        blue = M.paint("CS_CouponInk", "#2d4d7a", rough=0.6)
+        parts = [G.box("coupon_paper", (0.11, 0.075, 0.0015), mat=paper, collection=coll),
+                 G.box("coupon_border", (0.1, 0.065, 0.0016), mat=blue, collection=coll),
+                 G.box("coupon_inner", (0.094, 0.059, 0.0018), mat=paper, collection=coll)]
+        for body, y, size in (("REPLY COUPON", 0.014, 0.0095), ("INTERNATIONAL", -0.002, 0.006),
+                              ("POSTAGE", -0.014, 0.008)):
+            parts.append(text_obj("coupon_text", body, coll, size, blue, 0.0, loc=(0, y, 0.0011), rot=(0, 0, 0)))
+    elif kind == "stamp":
+        red = M.paint("CS_StampRed", "#a3302a", rough=0.6)
+        white = M.paint("CS_StampEdge", "#f3eee2", rough=0.7)
+        parts = [G.box("stamp_edge", (0.05, 0.058, 0.0015), mat=white, collection=coll),
+                 G.box("stamp_face", (0.04, 0.048, 0.0017), mat=red, collection=coll),
+                 text_obj("stamp_value", "5c", coll, 0.016, white, 0.0, loc=(0, -0.004, 0.0011), rot=(0, 0, 0))]
+    elif kind == "cash_stack":
+        note = M.paint("CS_Bills", "#7f9a6a", rough=0.75, var=0.08)
+        band = M.paint("CS_BillBand", "#efe7d2", rough=0.7)
+        parts = [G.box("cash_bills", (0.16, 0.07, 0.05), loc=(0, 0, 0.025), mat=note, bevel_w=0.003, collection=coll),
+                 G.box("cash_band", (0.03, 0.072, 0.052), loc=(0, 0, 0.025), mat=band, collection=coll)]
+    elif kind == "coins":
+        silver = M.metal("CS_Coin", "#b8b3a8", rough=0.3)
+        parts = [G.cylinder("coin", 0.012, 0.002, loc=(dx, dy, 0.001 + 0.002 * i), mat=silver, sides=16,
+                            collection=coll)
+                 for i, (dx, dy) in enumerate(((0, 0), (0.002, 0.001), (0.03, 0.01)))]
+    elif kind == "newspaper":
+        paper = M.paint("CS_Newsprint", "#e6dfcc", rough=0.85, var=0.05)
+        ink = M.paint("CS_NewsInk", "#1d1a1c", rough=0.7)
+        grey = M.paint("CS_NewsColumns", "#9a9384", rough=0.85)
+        parts = [G.box("news_sheet", (0.42, 0.58, 0.004), loc=(0, 0, 0.002), mat=paper, collection=coll)]
+        for body, y, size in (("THE BOSTON POST", 0.24, 0.042), ("PONZI A FORGER", 0.15, 0.05),
+                              ("SERVED TIME IN CANADA", 0.095, 0.026)):
+            parts.append(text_obj("news_text", body, coll, size, ink, 0.0, loc=(0, y, 0.0042), rot=(0, 0, 0)))
+        parts.append(G.box("news_rule", (0.38, 0.004, 0.0005), loc=(0, 0.21, 0.0042), mat=ink, collection=coll))
+        for cx in (-0.135, 0.0, 0.135):  # body-copy columns as grey blocks (no fake readable copy)
+            for k in range(9):
+                parts.append(G.box("news_col", (0.11, 0.008, 0.0004), loc=(cx, 0.05 - k * 0.026, 0.0042), mat=grey,
+                                   collection=coll))
+    elif kind == "notebook":
+        cover = M.paint("CS_NotebookCover", "#2d2a2e", rough=0.6)
+        page = M.paint("CS_NotebookPage", "#f1ead8", rough=0.8)
+        parts = [G.box("nb_cover", (0.09, 0.14, 0.008), loc=(0, 0, 0.004), mat=cover, collection=coll),
+                 G.box("nb_page", (0.084, 0.134, 0.002), loc=(0, 0, 0.009), mat=page, collection=coll)]
     else:
         raise KeyError(f"unknown prop {kind}")
     return _group(kind, coll, loc, yaw, parts)

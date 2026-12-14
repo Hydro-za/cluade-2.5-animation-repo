@@ -49,7 +49,7 @@ def build(m, shot_id, profile):
     report = {"shot": shot_id, "frames": n, "warnings": []}
 
     set_coll = G.collection("SET")
-    loc = locations.BUILDERS[spec["location"]](set_coll, spec["lighting"])
+    loc = locations.BUILDERS[spec["location"]](set_coll, spec["lighting"], spec.get("dressing", {}))
 
     # cast
     cast_coll = G.collection("CAST")

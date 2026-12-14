@@ -8,11 +8,12 @@ import json
 from ..config import ASSETS
 
 # Built by cartoon_studio/environments/locations.py
-LOCATIONS = ("street_corner",)
+LOCATIONS = ("street_corner", "ponzi_office", "newsroom")
 # Built by cartoon_studio/environments/lighting.py
-LIGHTING = ("golden_hour_exterior", "overcast_day_exterior", "night_street")
+LIGHTING = ("golden_hour_exterior", "overcast_day_exterior", "night_street", "interior_warm")
 # Built by cartoon_studio/environments/set_dressing.py (story props a shot can place)
-PROPS = ("mystery_box", "smartphone", "coffee_cup", "envelope")
+PROPS = ("mystery_box", "smartphone", "coffee_cup", "envelope", "coupon", "stamp", "cash_stack", "coins",
+         "newspaper", "notebook")
 # cartoon_studio/camera/vertical.py
 SHOT_SIZES = {  # name -> (default lens mm, vertical frame height in metres around the subject)
     "establishing": (18, 9.0), "wide": (24, 4.2), "medium_wide": (32, 2.4),

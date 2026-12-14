@@ -34,6 +34,14 @@ PRESETS = {
         "rim": 160, "rim_color": (0.6, 0.75, 1.0), "practicals": 1.0, "exposure": 0.6,
         "mist": (0.06, 0.08, 0.12, 0.02),
     },
+    # interiors: the room is open on the camera side, so the camera-relative sun still keys the
+    # face like a big window; the pendants and window glow are the set's own practicals
+    "interior_warm": {
+        "sun_elevation": 28, "key_az": -50, "sun_strength": 2.2, "sun_color": (1.0, 0.86, 0.68),
+        "sun_angle": 6.0, "sky_strength": 0.15, "sky_elevation": 20, "fill": 45, "fill_color": (1.0, 0.9, 0.78),
+        "rim": 160, "rim_color": (1.0, 0.84, 0.62), "practicals": 0.8, "exposure": 0.2,
+        "mist": (0.6, 0.5, 0.4, 0.0),
+    },
 }
 
 

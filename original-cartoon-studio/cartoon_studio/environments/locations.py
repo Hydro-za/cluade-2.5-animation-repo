@@ -171,7 +171,7 @@ def _awning(fa, coll, a, b, mats):
     return out
 
 
-def _interior(fa, coll, x0, x1, lit):
+def _interior(fa, coll, x0, x1, lit, loaves=True):
     """Bakery interior visible through the glass: floor, walls, counter, shelves with bread."""
     out = []
     room = G.MeshBuilder()
@@ -197,7 +197,7 @@ def _interior(fa, coll, x0, x1, lit):
     ob.matrix_world = fa.mx
     out.append(ob)
     bread = [M.paint("CS_Bread", "#b9773f", rough=0.6, var=0.15), M.paint("CS_BreadDark", "#8f5428", rough=0.6, var=0.15)]
-    loaves = G.MeshBuilder()
+    loaves_mb = G.MeshBuilder()
     import random
     rng = random.Random(4)
     for z in (1.14, 1.59, 2.04):
@@ -205,12 +205,13 @@ def _interior(fa, coll, x0, x1, lit):
         while x < x1 - 0.6:
             w = rng.uniform(0.18, 0.3)
             v, f = G.box_geo(x, x + w, d - 0.35, d - 0.12, z, z + rng.uniform(0.08, 0.13))
-            loaves.add(v, f, None, rng.randrange(2))
+            loaves_mb.add(v, f, None, rng.randrange(2))
             x += w + rng.uniform(0.03, 0.08)
-    lv = loaves.object("bakery_loaves", bread, coll)
-    G.subsurf(lv, 2, 3)
-    lv.matrix_world = fa.mx
-    out.append(lv)
+    if loaves:  # the office re-dress keeps bare shelves (they read as ledger ledges)
+        lv = loaves_mb.object("bakery_loaves", bread, coll)
+        G.subsurf(lv, 2, 3)
+        lv.matrix_world = fa.mx
+        out.append(lv)
     glow = M.emissive("CS_Pendant", "#ffd7a0", 2.0 + 4.0 * lit)
     for k in range(3):
         px = x0 + (x1 - x0) * (k + 0.5) / 3
@@ -229,19 +230,21 @@ def _interior(fa, coll, x0, x1, lit):
     return out
 
 
-def _sign_text(fa, coll, text, x0, x1, mat):
+def _sign_text(fa, coll, text, x0, x1, mat, window_text="FRESH BREAD DAILY"):
     t = D.text_obj("shop_sign", text, coll, 0.34, mat, 0.025, loc=(0, 0, 0))
     t.data.space_character = 1.05
     bpy.context.view_layer.update()
     width = t.dimensions.x or 1
     s = min(1.0, (x1 - x0 - 1.0) / width)
     t.matrix_world = fa.mx @ Matrix.Translation(((x0 + x1) / 2, -0.125, 3.35)) @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Diagonal((s, s, 1, 1))
-    window = D.text_obj("shop_window_text", "FRESH BREAD DAILY", coll, 0.13, mat, 0.0, loc=(0, 0, 0))
+    window = D.text_obj("shop_window_text", window_text, coll, 0.13, mat, 0.0, loc=(0, 0, 0))
     window.matrix_world = fa.mx @ Matrix.Translation((x0 + (x1 - x0) * 0.25, 0.045, 1.9)) @ Matrix.Rotation(math.radians(90), 4, "X")
     return [t, window]
 
 
-def street_corner(coll, lighting="golden_hour_exterior"):
+def street_corner(coll, lighting="golden_hour_exterior", dressing=None):
+    dressing = dressing or {}
+    shop = dressing.get("shop_sign", "BRIGHTWELL BAKERY")
     practical = {"golden_hour_exterior": 0.6, "overcast_day_exterior": 0.25, "night_street": 1.0}[lighting]
     built = []
     slabs = M.slabs("CS_Sidewalk", "concrete", size=0.9)
@@ -281,7 +284,7 @@ def street_corner(coll, lighting="golden_hour_exterior"):
     brick = M.brick("CS_Brick", "brick")
     mats_a = K.facade_materials(brick, trim="cream", frame="white")
     A = K.Facade("bldgA_main", coll, (-16.0, SIDEWALK_W, 0), 0, 12.6, 3, floor_h=3.1, ground_h=4.2, seed=1)
-    spans = _shopfront(A, 0.2, 9.2, 6.6, "BRIGHTWELL BAKERY", practical)
+    spans = _shopfront(A, 0.2, 9.2, 6.6, shop, practical)
     A.wall_with_openings(0, 4.2, [(0.2, 9.2, 0, 4.2), (9.9, 11.2, 0.9, 2.9), (11.3, 12.4, 0, 2.7)])
     A.window(9.9, 11.2, 0.9, 2.9, {"curtains": True})
     A.box("trim", 11.4, 12.3, 0.1, 0.15, 0.0, 2.6)                          # residential door
@@ -293,8 +296,8 @@ def street_corner(coll, lighting="golden_hour_exterior"):
     A.downpipe(12.45)
     built += A.finish(mats_a)
     built += _awning(A, coll, 0.5, 8.9, mats_a)
-    built += _interior(A, coll, 0.25, 9.15, practical)
-    built += _sign_text(A, coll, "BRIGHTWELL BAKERY", 0.5, 8.9, mats_a["letters"][0])
+    built += _interior(A, coll, 0.25, 9.15, practical, loaves="shop_sign" not in dressing)
+    built += _sign_text(A, coll, shop, 0.5, 8.9, mats_a["letters"][0], dressing.get("window_text", "FRESH BREAD DAILY"))
     lamp_m = M.emissive("CS_Sconce", "#ffd9a0", 2 + 25 * practical)
     for sx in (5.85, 7.35):
         sco = G.cylinder("sconce", 0.06, 0.18, mat=lamp_m, collection=coll, sides=12)
@@ -353,7 +356,7 @@ def street_corner(coll, lighting="golden_hour_exterior"):
     built.append(D.street_lamp(coll, (-12.4, 0.55, 0), 0, lit=practical if lighting == "night_street" else 0.0))
     built.append(D.street_lamp(coll, (e0 + 0.55, 10.0, 0), 90, lit=practical if lighting == "night_street" else 0.0))
     built.append(D.street_lamp(coll, (-26.0, 0.55, 0), 0, lit=practical if lighting == "night_street" else 0.0))
-    built.append(D.street_sign(coll, (-0.75, 0.75, 0)))
+    built.append(D.street_sign(coll, (-0.75, 0.75, 0), names=tuple(dressing.get("street_names", ("MAPLE AVE", "HARBOR ST")))))
     built.append(D.hydrant(coll, (-2.1, 0.5, 0)))
     built.append(D.bin_(coll, (-5.0, 0.55, 0)))
     built.append(D.bench(coll, (-12.6, 2.75, 0), 0))
@@ -375,4 +378,10 @@ def street_corner(coll, lighting="golden_hour_exterior"):
     return {"objects": built, "marks": marks, "props": prop_spots}
 
 
-BUILDERS = {"street_corner": street_corner}
+from . import interiors  # noqa: E402
+
+BUILDERS = {
+    "street_corner": street_corner,
+    "ponzi_office": lambda coll, lighting, dressing=None: interiors.office(coll, lighting, dressing, "ponzi_office"),
+    "newsroom": lambda coll, lighting, dressing=None: interiors.office(coll, lighting, dressing, "newsroom"),
+}
