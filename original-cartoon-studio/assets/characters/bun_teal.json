@@ -1,0 +1,9 @@
+{
+  "description": "Light skin, dark-auburn hair in a bun, teal collared shirt, sand trousers, brown shoes, glasses.",
+  "skin": "#e8b99a",
+  "hair": {"style": "bun", "color": "#5a2e1e", "tie": "mustard"},
+  "top": {"style": "collared", "color": "teal"},
+  "bottom": {"style": "trousers", "color": "sand"},
+  "shoes": {"color": "#6a4630", "sole": "#3a2c24", "toe": "#5c3c29", "lace": "#2a201a"},
+  "accessories": ["glasses"]
+}

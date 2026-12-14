@@ -1,0 +1,423 @@
+"""Character performance (bpy): evaluate a pose per frame from layered, procedural acting
+and bake it to keyframes.
+
+Layers, bottom to top:
+  1. stance + idle life (breathing, slow weight shift, hand drift) - always on, never frozen
+  2. actions from the manifest's performance beats, each with anticipation -> action ->
+     settle, crossfaded over BLEND frames
+  3. look-at: eyes lead, head follows ~4 frames later, then neck/chest share the turn
+  4. face: expression crossfades, seeded blinks (plus a blink on big head turns), speech
+     visemes layered over the expression
+
+Poses are authored in CHARACTER SPACE (the character faces -Y; +X is its left):
+  rotations are (pitch, roll, yaw) in degrees: pitch + = lean/nod forward, roll + = tilt
+  to its left, yaw + = turn to its left; hand/foot targets are positions in metres.
+They are converted to each bone's local frame at bake time, so authoring never depends on
+bone roll.
+"""
+import math
+import random
+
+from mathutils import Euler, Matrix, Vector
+
+from ..characters import expressions as E
+
+FPS = 30
+BLEND = 7  # frames of crossfade between actions
+
+# hanging-arm stance (wrist targets in character space)
+HAND_REST = {"L": Vector((0.235, -0.02, 0.885)), "R": Vector((-0.235, -0.02, 0.885))}
+HAND_REST_ROT = {"L": (0.0, 35.0, 0.0), "R": (0.0, -35.0, 0.0)}  # roll A-pose hand to hang
+SPINE = ("pelvis", "spine", "chest", "neck", "head")
+FINGER_NAMES = ("index", "middle", "ring", "pinky", "thumb")
+
+
+def _ss(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def _env(t, a, b):
+    """0 before a, eased up to 1 at b."""
+    return _ss((t - a) / max(1e-6, b - a))
+
+
+def _overshoot(t, a, b, amt=None):
+    """0 -> 1 between a and b as an underdamped spring step: ~12% overshoot, then settles
+    (follow-through). Starts at 0 with zero velocity."""
+    if t <= a:
+        return 0.0
+    u = 2.2 * (t - a) / max(1e-6, b - a)
+    if u >= 4.0:
+        return 1.0
+    z, w = 0.55, 2.6
+    wd = w * math.sqrt(1 - z * z)
+    return 1 - math.exp(-z * w * u) * (math.cos(wd * u) + z * w / wd * math.sin(wd * u))
+
+
+def _copy(p):
+    return {k: (v.copy() if isinstance(v, Vector) else v) for k, v in p.items()}
+
+
+def base_pose():
+    return {
+        "pelvis_off": Vector((0, 0, 0)), "pelvis_rot": Vector((0, 0, 0)),
+        "spine_rot": Vector((0, 0, 0)), "chest_rot": Vector((0, 0, 0)),
+        "neck_rot": Vector((0, 0, 0)), "head_rot": Vector((0, 0, 0)),
+        "shrug": 0.0,
+        "hand_L": HAND_REST["L"].copy(), "hand_R": HAND_REST["R"].copy(),
+        "hand_rot_L": Vector(HAND_REST_ROT["L"]), "hand_rot_R": Vector(HAND_REST_ROT["R"]),
+        "pole_L": Vector((0.40, 0.45, 1.15)), "pole_R": Vector((-0.40, 0.45, 1.15)),
+        "curl_L": 0.25, "curl_R": 0.25, "point_L": 0.0, "point_R": 0.0,
+        "foot_L": Vector((0, 0, 0)), "foot_R": Vector((0, 0, 0)),
+    }
+
+
+def blend_pose(a, b, w):
+    if w <= 0:
+        return a
+    out = {}
+    for k, v in a.items():
+        bv = b.get(k, v)
+        out[k] = v.lerp(bv, w) if isinstance(v, Vector) else v + (bv - v) * w
+    return out
+
+
+# ------------------------------------------------------------------ actions
+def _target_dir(ctx, target):
+    """Unit vector (character space) from the chest towards a target, flattened mostly."""
+    if target is None:
+        return Vector((0, -1, 0))
+    d = ctx["to_local"](target) - Vector((0, 0, 1.4))
+    return d.normalized() if d.length > 1e-4 else Vector((0, -1, 0))
+
+
+def act_idle(t, dur, p, ctx):
+    return p
+
+
+def act_notice(t, dur, p, ctx):
+    """Something catches their eye: tiny freeze, brows up, head snaps (look-at does the turn)."""
+    a = _env(t, 0.0, 0.12) - _env(t, 0.12, 0.3)  # anticipation dip
+    p["head_rot"] += Vector((4 * a, 0, 0))
+    p["pelvis_off"] += Vector((0, 0.01 * _env(t, 0.1, 0.4), -0.008 * a))
+    p["chest_rot"] += Vector((-3 * _env(t, 0.15, 0.45), 0, 0))
+    return p
+
+
+def act_react_surprise(t, dur, p, ctx):
+    """Anticipation dip, recoil back with hands coming up, then settle to a held pose."""
+    dip = _env(t, 0.0, 0.1) * (1 - _env(t, 0.1, 0.22))
+    hit = _overshoot(t, 0.1, 0.4, 0.18)
+    settle = 1 - 0.15 * _env(t, 0.6, 1.2)
+    k = hit * settle
+    p["pelvis_off"] += Vector((0, 0.05 * k, -0.025 * dip + 0.01 * k))
+    p["spine_rot"] += Vector((-5 * k + 3 * dip, 0, 0))
+    p["chest_rot"] += Vector((-9 * k + 4 * dip, 0, 0))
+    p["head_rot"] += Vector((-6 * k + 6 * dip, 0, 0))
+    p["shrug"] += 0.6 * k
+    for s, sx in (("L", 1), ("R", -1)):
+        up = Vector((0.25 * sx, -0.22, 1.27))
+        p[f"hand_{s}"] = p[f"hand_{s}"].lerp(up, k)
+        p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-60, 20 * sx, -30 * sx)), k)
+        p[f"curl_{s}"] = p[f"curl_{s}"] * (1 - k) + 0.05 * k
+    return p
+
+
+def act_point(t, dur, p, ctx, side="R"):
+    """Raise the arm and point at the target; chest turns a little towards it."""
+    d = _target_dir(ctx, ctx.get("target"))
+    sx = 1 if side == "L" else -1
+    k = _overshoot(t, 0.08, 0.45, 0.1)
+    shoulder = Vector((0.18 * sx, 0.0, 1.40))
+    aim = shoulder + Vector((d.x, d.y, max(-0.2, min(0.35, d.z)))).normalized() * 0.5
+    p[f"hand_{side}"] = p[f"hand_{side}"].lerp(aim, k)
+    yaw = math.degrees(math.atan2(d.x, -d.y))
+    p[f"hand_rot_{side}"] = p[f"hand_rot_{side}"].lerp(Vector((-75, 0, yaw + 90 * sx)), k)
+    p[f"point_{side}"] = k
+    p["chest_rot"] += Vector((0, 0, 0.25 * yaw * k))
+    p["spine_rot"] += Vector((-2 * k, 0, 0.1 * yaw * k))
+    return p
+
+
+def act_shrug(t, dur, p, ctx):
+    k = _overshoot(t, 0.05, 0.35, 0.15) * (1 - _env(t, max(0.6, dur - 0.4), dur))
+    p["shrug"] += 1.0 * k
+    p["head_rot"] += Vector((0, 8 * k, 0))
+    for s, sx in (("L", 1), ("R", -1)):
+        p[f"hand_{s}"] = p[f"hand_{s}"].lerp(Vector((0.34 * sx, -0.16, 1.0)), k)
+        p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-80, 0, 70 * sx)), k)
+        p[f"curl_{s}"] = p[f"curl_{s}"] * (1 - k) + 0.1 * k
+    return p
+
+
+def act_wave(t, dur, p, ctx, side="R"):
+    sx = 1 if side == "L" else -1
+    k = _overshoot(t, 0.05, 0.35, 0.1) * (1 - _env(t, max(0.5, dur - 0.35), dur))
+    osc = math.sin(2 * math.pi * 2.4 * t) * _env(t, 0.3, 0.45)
+    pos = Vector((0.36 * sx + 0.07 * osc, -0.06, 1.66))
+    p[f"hand_{side}"] = p[f"hand_{side}"].lerp(pos, k)
+    p[f"hand_rot_{side}"] = p[f"hand_rot_{side}"].lerp(Vector((0, -150 * sx + 18 * osc, 0)), k)
+    p[f"curl_{side}"] = p[f"curl_{side}"] * (1 - k)
+    p[f"pole_{side}"] = p[f"pole_{side}"].lerp(Vector((0.6 * sx, 0.3, 1.0)), k)
+    p["chest_rot"] += Vector((0, -3 * sx * k, 0))
+    return p
+
+
+def act_think(t, dur, p, ctx, side="R"):
+    sx = 1 if side == "L" else -1
+    k = _overshoot(t, 0.1, 0.5, 0.08)
+    p[f"hand_{side}"] = p[f"hand_{side}"].lerp(Vector((0.03 * sx, -0.2, 1.49)), k)
+    p[f"pole_{side}"] = p[f"pole_{side}"].lerp(Vector((0.35 * sx, -0.2, 0.9)), k)  # elbow down/forward
+    p[f"hand_rot_{side}"] = p[f"hand_rot_{side}"].lerp(Vector((-100, 0, 60 * sx)), k)
+    p[f"curl_{side}"] = p[f"curl_{side}"] * (1 - k) + 0.75 * k
+    other = "L" if side == "R" else "R"
+    p[f"hand_{other}"] = p[f"hand_{other}"].lerp(Vector((-0.1 * sx, -0.17, 1.12)), k)
+    p[f"hand_rot_{other}"] = p[f"hand_rot_{other}"].lerp(Vector((-80, 0, -80 * sx)), k)
+    p["head_rot"] += Vector((-4 * k, 7 * k * sx, 0))
+    p["pelvis_off"] += Vector((0.02 * sx * k, 0, 0))
+    return p
+
+
+def act_hands_on_hips(t, dur, p, ctx):
+    k = _overshoot(t, 0.05, 0.4, 0.1)
+    for s, sx in (("L", 1), ("R", -1)):
+        p[f"hand_{s}"] = p[f"hand_{s}"].lerp(Vector((0.205 * sx, 0.0, 1.0)), k)
+        p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((0, 100 * sx, -20 * sx)), k)
+        p[f"pole_{s}"] = p[f"pole_{s}"].lerp(Vector((0.8 * sx, 0.1, 1.1)), k)
+        p[f"curl_{s}"] = p[f"curl_{s}"] * (1 - k) + 0.5 * k
+    p["chest_rot"] += Vector((-3 * k, 0, 0))
+    return p
+
+
+ACTIONS = {"idle": act_idle, "notice": act_notice, "react_surprise": act_react_surprise,
+           "point": act_point, "shrug": act_shrug, "wave": act_wave, "think": act_think,
+           "hands_on_hips": act_hands_on_hips}
+
+
+# ------------------------------------------------------------------ performer
+class Performer:
+    def __init__(self, rig, char_id, beats, speech, n_frames, to_local, resolve_target, seed=0):
+        """beats: [{'frame', 'action'?, 'expression'?, 'look_at'?}] (shot-relative)
+        to_local(world Vector) -> character-space Vector; resolve_target(name) -> world Vector"""
+        self.rig, self.id, self.n = rig, char_id, n_frames
+        self.to_local, self.resolve = to_local, resolve_target
+        self.rng = random.Random(seed)
+        self.actions = self._track(beats, "action", "idle")
+        self.exprs = self._track(beats, "expression", "neutral")
+        self.looks = self._track(beats, "look_at", None)
+        self.speech = sorted((s["start"], s["end"]) for s in speech)
+        self.blinks = self._blinks()
+        self.syll = self._syllables()
+        self.phase = self.rng.uniform(0, 6.28)
+
+    @staticmethod
+    def _track(beats, key, default):
+        tr = [(0, default)]
+        for b in sorted(beats, key=lambda b: b["frame"]):
+            if key in b:
+                if b["frame"] == 0:
+                    tr[0] = (0, b[key])
+                else:
+                    tr.append((b["frame"], b[key]))
+        return tr
+
+    def _blinks(self):
+        out, f = [], self.rng.randint(8, 30)
+        while f < self.n:
+            out.append(f)
+            f += self.rng.randint(55, 130)
+        for i, (fr, tgt) in enumerate(self.looks[1:]):  # blink on gaze shifts
+            out.append(fr + 1)
+        return sorted(out)
+
+    def _syllables(self):
+        """Per speech range: (frame, viseme dict) keys every 3-5 frames, mouth shut at 'word gaps'."""
+        keys = []
+        shapes = [{"mouth_open": 0.75}, {"mouth_wide": 0.7, "mouth_open": 0.2}, {"mouth_narrow": 0.7, "mouth_open": 0.15},
+                  {"mouth_open": 0.45, "mouth_wide": 0.2}, {"mouth_o": 0.6, "mouth_open": 0.1}, {}]
+        for a, b in self.speech:
+            f = a
+            since_gap = 0
+            while f < b:
+                if since_gap > self.rng.randint(7, 12):
+                    keys.append((f, {}))
+                    since_gap = 0
+                    f += 3
+                    continue
+                sh = dict(self.rng.choice(shapes[:-1]))
+                amp = self.rng.uniform(0.6, 1.0)
+                keys.append((f, {k: v * amp for k, v in sh.items()}))
+                step = self.rng.randint(3, 5)
+                f += step
+                since_gap += step
+            keys.append((b, {}))
+        return keys
+
+    def _active(self, track, f):
+        cur = track[0]
+        prev = None
+        for item in track:
+            if item[0] <= f:
+                prev, cur = cur, item
+        return cur, prev
+
+    def pose(self, f):
+        t = f / FPS
+        p = base_pose()
+        # 1. idle life
+        br = math.sin(2 * math.pi * 0.23 * t + self.phase)
+        sway = math.sin(2 * math.pi * 0.11 * t + self.phase * 0.7)
+        p["chest_rot"] += Vector((1.2 * br, 0, 0))
+        p["shrug"] += 0.06 * (br + 1)
+        p["pelvis_off"] += Vector((0.012 * sway, 0, -0.004))
+        p["pelvis_rot"] += Vector((0, -1.5 * sway, 0))
+        p["spine_rot"] += Vector((0, 1.0 * sway, 0))
+        p["head_rot"] += Vector((0.8 * math.sin(2 * math.pi * 0.17 * t + 1.3), 0.9 * sway, 0))
+        for s, sx in (("L", 1), ("R", -1)):
+            p[f"hand_{s}"] += Vector((0.004 * br, 0.006 * sway, 0.003 * br))
+        # 2. actions (crossfade from the previous one)
+        (fa, act), prev = self._active(self.actions, f)
+        tgt_name = self._active(self.looks, f)[0][1]
+        ctx = {"to_local": self.to_local, "target": self.resolve(tgt_name) if tgt_name else None}
+        cur = ACTIONS[act](t - fa / FPS, self._dur(self.actions, fa), _copy(p), ctx)
+        w = _ss((f - fa) / BLEND) if prev else 1.0
+        if prev and w < 1:
+            fp, pact = prev
+            old = ACTIONS[pact](t - fp / FPS, self._dur(self.actions, fp), _copy(p), ctx)
+            p = blend_pose(old, cur, w)
+        else:
+            p = cur
+        # 3. look-at (eyes lead by 4 frames)
+        p["look"] = self._look(f)
+        head_look = self._look(f - 4)
+        yaw, pitch = head_look
+        p["head_rot"] += Vector((-pitch * 0.45, 0, yaw * 0.45))
+        p["neck_rot"] += Vector((-pitch * 0.25, 0, yaw * 0.25))
+        p["chest_rot"] += Vector((0, 0, yaw * 0.15))
+        p["pelvis_rot"] += Vector((0, 0, yaw * 0.08))
+        # 4. face
+        # eyes cover what the (delayed) head/neck/chest turn has not yet covered
+        p["face"] = self._face(f, p["look"][0] - 0.93 * yaw, p["look"][1] - 0.7 * pitch)
+        return p
+
+    def _dur(self, track, start):
+        later = [fr for fr, _ in track if fr > start]
+        return ((later[0] if later else self.n) - start) / FPS
+
+    def _look_angles(self, f):
+        (fl, tgt), _ = self._active(self.looks, max(0, f))
+        if tgt is None:
+            return (0.0, 0.0)
+        d = self.to_local(self.resolve(tgt)) - Vector((0, 0.0, 1.70))
+        yaw = math.degrees(math.atan2(d.x, -d.y))
+        pitch = math.degrees(math.atan2(d.z, max(1e-4, math.hypot(d.x, d.y))))
+        return (max(-75, min(75, yaw)), max(-35, min(35, pitch)))
+
+    def _look(self, f):
+        """Smoothed (yaw, pitch) towards the active look target: quick saccade-like ease."""
+        (fl, _), prev = self._active(self.looks, max(0, f))
+        cur = self._look_angles(f)
+        if prev is None:
+            return cur
+        old = self._look_angles(fl - 1)
+        w = _ss((f - fl) / 6.0)
+        return (old[0] + (cur[0] - old[0]) * w, old[1] + (cur[1] - old[1]) * w)
+
+    def _face(self, f, eye_yaw, pitch):
+        (fe, ex), prev = self._active(self.exprs, f)
+        vals = {k: 0.0 for k in ("smile", "frown", "mouth_o", "mouth_open", "mouth_wide", "mouth_narrow",
+                                 "brow_raise_L", "brow_raise_R", "brow_angry", "look_y")}
+        cur = E.EXPRESSIONS[ex]
+        w = _ss((f - fe) / 6.0) if prev else 1.0
+        old = E.EXPRESSIONS[prev[1]] if prev else {}
+        for k in vals:
+            vals[k] = old.get(k, 0.0) * (1 - w) + cur.get(k, 0.0) * w
+        # speech visemes ride on top of the expression (expression mouth eases back while talking)
+        talking = any(a <= f < b for a, b in self.speech)
+        if self.syll:
+            prev_k = None
+            for fr, sh in self.syll:
+                if fr <= f:
+                    prev_k = (fr, sh)
+                else:
+                    nxt = (fr, sh)
+                    break
+            else:
+                nxt = None
+            if prev_k:
+                u = 1.0 if not nxt else _ss((f - prev_k[0]) / max(1, nxt[0] - prev_k[0]))
+                for k in ("mouth_open", "mouth_wide", "mouth_narrow", "mouth_o"):
+                    a = prev_k[1].get(k, 0.0)
+                    b = nxt[1].get(k, 0.0) if nxt else 0.0
+                    v = a + (b - a) * u
+                    if talking or v > 0.01:
+                        vals[k] = vals[k] * 0.35 + v
+        # blinks: 2 frames closing, 1 closed, 3 opening
+        bl = 0.0
+        for b in self.blinks:
+            d = f - b
+            if -2 <= d <= 4:
+                bl = max(bl, {-2: 0.4, -1: 0.85, 0: 1.0, 1: 0.8, 2: 0.45, 3: 0.2, 4: 0.05}[d])
+        vals["blink_L"] = vals["blink_R"] = bl
+        vals["look_x"] = max(-1, min(1, eye_yaw / 22.0))
+        vals["look_y"] = max(-1, min(1, vals["look_y"] + pitch / 25.0))
+        return vals
+
+
+# ------------------------------------------------------------------ bake
+def _rest3(pb):
+    return pb.bone.matrix_local.to_3x3()
+
+
+def _local_rot(pb, pitch, roll, yaw):
+    """Character-space rotation (degrees) -> pose-bone local Euler."""
+    R = Euler((math.radians(pitch), math.radians(roll), math.radians(yaw)), "XYZ").to_matrix()  # Rz@Ry@Rx
+    B = _rest3(pb)
+    return (B.inverted() @ R @ B).to_euler("XYZ")
+
+
+def _local_loc(pb, offset):
+    return _rest3(pb).inverted() @ Vector(offset)
+
+
+def bake(perf, frame_offset=1):
+    rig = perf.rig
+    P = rig.pose.bones
+    rest_wrist = {s: P[f"hand_ik.{s}"].bone.head_local.copy() for s in ("L", "R")}
+    rest_pole = {s: P[f"elbow_pole.{s}"].bone.head_local.copy() for s in ("L", "R")}
+    for f in range(perf.n):
+        p = perf.pose(f)
+        fr = f + frame_offset
+        P["pelvis"].location = _local_loc(P["pelvis"], p["pelvis_off"])
+        P["pelvis"].keyframe_insert("location", frame=fr)
+        for b in ("pelvis", "spine", "chest", "neck", "head"):
+            P[b].rotation_euler = _local_rot(P[b], *p[f"{b}_rot"])
+            P[b].keyframe_insert("rotation_euler", frame=fr)
+        for s, sx in (("L", 1), ("R", -1)):
+            sh = P[f"shoulder.{s}"]
+            sh.rotation_euler = _local_rot(sh, 0, -10 * p["shrug"] * sx, 0)
+            sh.keyframe_insert("rotation_euler", frame=fr)
+            ik = P[f"hand_ik.{s}"]
+            ik.location = _local_loc(ik, p[f"hand_{s}"] - rest_wrist[s])
+            ik.rotation_euler = _local_rot(ik, *p[f"hand_rot_{s}"])
+            ik.keyframe_insert("location", frame=fr)
+            ik.keyframe_insert("rotation_euler", frame=fr)
+            pole = P[f"elbow_pole.{s}"]
+            pole.location = _local_loc(pole, p[f"pole_{s}"] - rest_pole[s])
+            pole.keyframe_insert("location", frame=fr)
+            # fingers: curl about each finger's local X (roll aligned to the palm normal)
+            for fn in FINGER_NAMES:
+                c = p[f"curl_{s}"]
+                if fn == "index":
+                    c = c * (1 - p[f"point_{s}"])
+                elif fn != "thumb":
+                    c = c + (0.95 - c) * p[f"point_{s}"]
+                segs = ("1", "2")
+                for seg, k in zip(segs, (55, 70) if fn != "thumb" else (20, 30)):
+                    pb = P[f"{'thumb' if fn == 'thumb' else 'f_' + fn}_{seg}.{s}"]
+                    pb.rotation_euler = Euler((math.radians(k * (c - 0.25)), 0, 0), "XYZ")
+                    pb.keyframe_insert("rotation_euler", frame=fr)
+        for k, v in p["face"].items():
+            rig[k] = v
+            rig.keyframe_insert(f'["{k}"]', frame=fr)

@@ -1,0 +1,36 @@
+{
+  "project": "example_short",
+  "format": "shorts",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "audio": {
+    "source": "audio/narration.mp3",
+    "timing_source": "measured_audio"
+  },
+  "shots": [
+    {
+      "id": "shot_001",
+      "start_frame": 0,
+      "end_frame": 90,
+      "location": "stylized_realistic_street",
+      "characters": [
+        "hero"
+      ],
+      "props": [
+        "mystery_object"
+      ],
+      "narration_phrase": "The opening narration beat goes here.",
+      "action": "The character notices the object and reacts.",
+      "emotion": "curious_then_surprised",
+      "mouth_activity": "speech",
+      "camera": {
+        "size": "medium_wide",
+        "angle": "slightly_low",
+        "movement": "slow_push_in"
+      },
+      "lighting": "warm_day_exterior",
+      "subtitle": "Opening narration beat."
+    }
+  ]
+}

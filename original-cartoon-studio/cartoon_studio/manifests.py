@@ -1,0 +1,144 @@
+"""Shot manifest: load, validate, query. The manifest is the source of truth for a production.
+
+Frame ranges are half-open: a shot covers start_frame .. end_frame-1, so shot N+1 starts at
+shot N's end_frame and the timeline has no gaps or overlaps. Performance/speech frames are
+relative to the shot's start.
+"""
+import json
+import re
+from pathlib import Path
+
+from . import config
+from .assets import registry
+
+ID = re.compile(r"^[a-z0-9_]+$")
+REQUIRED_SHOT = ("id", "start_frame", "end_frame", "location", "characters", "action",
+                 "emotion", "camera", "lighting")
+
+
+class ManifestError(ValueError):
+    def __init__(self, errors):
+        super().__init__("invalid manifest:\n  - " + "\n  - ".join(errors))
+        self.errors = errors
+
+
+def load(path):
+    path = Path(path)
+    m = json.loads(path.read_text())
+    m["_path"] = str(path.resolve())
+    errors = validate(m, base=path.parent)
+    if errors:
+        raise ManifestError(errors)
+    return m
+
+
+def shot(m, shot_id):
+    for s in m["shots"]:
+        if s["id"] == shot_id:
+            return s
+    raise KeyError(f"no shot {shot_id!r} in {m.get('project')}")
+
+
+def prop_entries(s):
+    """Props as dicts: 'box' -> {'id': 'box'}."""
+    return [p if isinstance(p, dict) else {"id": p} for p in s.get("props", [])]
+
+
+def validate(m, base=None):
+    """Every problem found, as human-readable strings (empty list = valid)."""
+    e = []
+    for k, want in (("width", config.WIDTH), ("height", config.HEIGHT), ("fps", config.FPS)):
+        if m.get(k) != want:
+            e.append(f"{k} must be {want} (locked format), got {m.get(k)!r}")
+    if not ID.match(str(m.get("project", ""))):
+        e.append("project must be a lowercase id (a-z, 0-9, _)")
+    audio = m.get("audio") or {}
+    if audio.get("source") and base is not None and not (Path(base) / audio["source"]).is_file():
+        e.append(f"audio.source not found: {audio['source']}")
+
+    known_chars = registry.characters()
+    cast = m.get("cast", {})
+    for role, variant in cast.items():
+        if variant not in known_chars:
+            e.append(f"cast.{role}: unknown character variant {variant!r} "
+                     f"(have: {', '.join(known_chars) or 'none'})")
+
+    shots = m.get("shots") or []
+    if not shots:
+        e.append("no shots")
+    seen, expect_start = set(), 0
+    for i, s in enumerate(shots):
+        where = f"shots[{i}]"
+        missing = [k for k in REQUIRED_SHOT if k not in s]
+        if missing:
+            e.append(f"{where}: missing {', '.join(missing)}")
+            continue
+        sid = s["id"]
+        where = f"shot {sid}"
+        if not ID.match(str(sid)):
+            e.append(f"{where}: id must be a lowercase id")
+        if sid in seen:
+            e.append(f"{where}: duplicate id")
+        seen.add(sid)
+        a, b = s["start_frame"], s["end_frame"]
+        if not (isinstance(a, int) and isinstance(b, int)) or b <= a:
+            e.append(f"{where}: needs integer start_frame < end_frame, got {a!r}..{b!r}")
+            continue
+        if a != expect_start:
+            e.append(f"{where}: starts at frame {a}, expected {expect_start} (gap or overlap)")
+        expect_start = b
+        n = b - a
+
+        if s["location"] not in registry.LOCATIONS:
+            e.append(f"{where}: unknown location {s['location']!r}")
+        if s["lighting"] not in registry.LIGHTING:
+            e.append(f"{where}: unknown lighting {s['lighting']!r}")
+        chars = s["characters"]
+        for c in chars:
+            if c not in cast:
+                e.append(f"{where}: character {c!r} is not in cast")
+        prop_ids = []
+        for p in prop_entries(s):
+            if p.get("id") not in registry.PROPS:
+                e.append(f"{where}: unknown prop {p.get('id')!r}")
+            prop_ids.append(p.get("id"))
+        cam = s["camera"]
+        if cam.get("size") not in registry.SHOT_SIZES:
+            e.append(f"{where}: camera.size {cam.get('size')!r} not in {list(registry.SHOT_SIZES)}")
+        if cam.get("angle") not in registry.ANGLES:
+            e.append(f"{where}: camera.angle {cam.get('angle')!r} not in {list(registry.ANGLES)}")
+        if cam.get("movement") not in registry.MOVEMENTS:
+            e.append(f"{where}: camera.movement {cam.get('movement')!r} not supported")
+        subj = cam.get("subject")
+        if subj is not None and subj not in chars and subj not in prop_ids:
+            e.append(f"{where}: camera.subject {subj!r} is not a character or prop in this shot")
+        for c, blk in (s.get("blocking") or {}).items():
+            if c not in chars:
+                e.append(f"{where}: blocking for {c!r}, who is not in the shot")
+            if len(blk.get("position", [])) != 2:
+                e.append(f"{where}: blocking.{c}.position needs [x, y]")
+
+        targets = set(chars) | set(prop_ids) | {"camera"}
+        for j, beat in enumerate(s.get("performance", [])):
+            bw = f"{where} performance[{j}]"
+            if beat.get("character") not in chars:
+                e.append(f"{bw}: character {beat.get('character')!r} not in shot")
+            if not (isinstance(beat.get("frame"), int) and 0 <= beat["frame"] < n):
+                e.append(f"{bw}: frame must be an int in 0..{n - 1} (shot-relative)")
+            if "action" in beat and beat["action"] not in registry.ACTIONS:
+                e.append(f"{bw}: unknown action {beat['action']!r}")
+            if "expression" in beat and beat["expression"] not in registry.EXPRESSIONS:
+                e.append(f"{bw}: unknown expression {beat['expression']!r}")
+            la = beat.get("look_at")
+            if la is not None and not (la in targets or (isinstance(la, list) and len(la) == 3)):
+                e.append(f"{bw}: look_at {la!r} is not a character, prop, 'camera' or [x,y,z]")
+        for j, sp in enumerate(s.get("speech", [])):
+            if sp.get("character") not in chars:
+                e.append(f"{where} speech[{j}]: character {sp.get('character')!r} not in shot")
+            if not (0 <= sp.get("start", -1) < sp.get("end", -1) <= n):
+                e.append(f"{where} speech[{j}]: needs 0 <= start < end <= {n}")
+    return e
+
+
+def duration_frames(m):
+    return m["shots"][-1]["end_frame"] if m.get("shots") else 0

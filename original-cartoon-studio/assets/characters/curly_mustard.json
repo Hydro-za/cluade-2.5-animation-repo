@@ -1,0 +1,9 @@
+{
+  "description": "Hero look: warm brown skin, curly black hair, mustard hoodie, dark jeans, white sneakers.",
+  "skin": "#9a6447",
+  "hair": {"style": "curly", "color": "#1c1512"},
+  "top": {"style": "hoodie", "color": "mustard", "trim": "#c48f2c"},
+  "bottom": {"style": "jeans", "color": "#34507a"},
+  "shoes": {"color": "#f1eee6", "sole": "#f7f5ef", "toe": "#e4e0d6", "lace": "#f4f1ea"},
+  "accessories": ["watch"]
+}

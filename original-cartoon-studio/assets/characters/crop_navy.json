@@ -1,0 +1,9 @@
+{
+  "description": "Deep brown skin, short cropped hair, navy t-shirt, khaki shorts, charcoal sneakers.",
+  "skin": "#6b4230",
+  "hair": {"style": "crop", "color": "#141010"},
+  "top": {"style": "tshirt", "color": "navy"},
+  "bottom": {"style": "shorts", "color": "#b49a6e"},
+  "shoes": {"color": "charcoal", "sole": "#ece8de", "toe": "#ece8de"},
+  "accessories": []
+}

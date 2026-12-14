@@ -1,0 +1,6 @@
+# renders, encodes and machine reports are outputs, not sources
+productions/*/renders/
+productions/*/out/
+*.blend1
+preflight.json
+__pycache__/
