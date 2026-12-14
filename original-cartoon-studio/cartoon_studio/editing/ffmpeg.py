@@ -59,7 +59,7 @@ def subtitle_chunks(words, max_words=5):
     return out
 
 
-def write_ass(timing_json, out, font="Inter Display", size=74, band=0.80):
+def write_ass(timing_json, out, font="Inter Display", size=84, band=0.80):
     """Simple burned-in subtitles: white bold, dark outline, centred at `band` of frame height
     (inside the 70-86% subtitle band, clear of faces framed in the upper two thirds)."""
     words = json.loads(Path(timing_json).read_text())["words"]
@@ -82,6 +82,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return out
 
 
+def loudnorm_filter(lufs=-14.0, tp=-1.5):
+    """Narration mix chain: voice compression with makeup, then EBU R128 loudnorm. Raw TTS narration
+    is very peaky (ponzi_001: -26 LUFS with -2.4 dBTP), and loudnorm alone undershoots the target by
+    ~2 LU because it will not break its true-peak ceiling; the compressor closes that gap
+    (measured -14.4 LUFS / -1.4 dBTP on ponzi_001)."""
+    return (f"acompressor=threshold=0.05:ratio=4:attack=3:release=80:makeup=6,"
+            f"loudnorm=I={lufs}:TP={tp}:LRA=11")
+
+
 def assemble(shot_dirs, out, audio=None, crf=18, subs=None, lufs=-14.0):
     """Concatenate shots in order at 30 fps, scale to 1080x1920 (preview renders are upscaled,
     and the QA report says so), burn `subs` (ASS) if given, H.264 yuv420p, AAC narration
@@ -98,7 +107,7 @@ def assemble(shot_dirs, out, audio=None, crf=18, subs=None, lufs=-14.0):
     graph = chains + ";" + "".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0{burn},format=yuv420p[v]"
     if audio:
         cmd += ["-i", str(audio)]
-        graph += f";[{n}:a]loudnorm=I={lufs}:TP=-1.5:LRA=11,aresample=48000[a]"
+        graph += f";[{n}:a]{loudnorm_filter(lufs)},aresample=48000[a]"
     cmd += ["-filter_complex", graph, "-map", "[v]"]
     if audio:
         cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]

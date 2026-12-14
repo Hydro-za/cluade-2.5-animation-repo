@@ -51,6 +51,16 @@ def check(path, expected_frames=None, expect_audio=False, preview=False):
             f"{dur:.3f} s")
     add("audio stream", bool(a) == expect_audio,
         f"{len(a)} audio stream(s), expected {'narration' if expect_audio else 'none (visual prototype)'}")
+    if a:
+        r = subprocess.run([shutil.which("ffmpeg"), "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af",
+                            "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True)
+        lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)[-1])
+        peak = float(re.findall(r"Peak:\s+(-?[\d.inf]+) dBFS", r.stderr)[-1])
+        add("narration loudness -14 LUFS (+/-1)", abs(lufs + 14) <= 1.0, f"{lufs:.1f} LUFS integrated")
+        add("true peak <= -1 dBTP", peak <= -1.0, f"{peak:.1f} dBTP")
+        adur = float(a[0].get("duration", 0) or 0)
+        add("audio length matches picture", abs(adur - float(info["format"]["duration"])) < 0.25,
+            f"audio {adur:.2f} s", critical=False)
     log = _filter_log(path, "blackdetect=d=0.1:pix_th=0.06")
     blacks = re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", log)
     add("no black frames", not blacks, f"black ranges: {blacks}" if blacks else "none")
