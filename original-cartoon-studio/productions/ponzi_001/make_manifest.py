@@ -60,14 +60,15 @@ shot("s03_secret", 189, 291, O, W, ["ponzi"], "Charles Ponzi's secret, he said, 
      speech=[{"character": "ponzi", "start": 38, "end": 98}])
 shot("s04_buy", 291, 360, O, W, [], "Buy one cheap in a country with a weak currency,",
      "Insert: the coupon and the stamp side by side on the blotter.", "idle", "neutral",
-     {"size": "extreme_close_up", "angle": "high", "movement": "slow_push_in", "subject": "coupon", "azimuth": 0},
+     {"size": "close_up", "angle": "top_down", "movement": "slow_push_in", "subject": "coupon", "azimuth": 0,
+      "lateral": 0.05},
      props=["coupon", "stamp"], mouth="none")
 shot("s05_swap", 360, 429, O, W, ["ponzi"], "swap it in America for a stamp worth more.",
      "Ponzi holds up the stamp, delighted with the arithmetic.", "idle", "happy",
      {"size": "medium", "angle": "eye_level", "movement": "locked", "subject": "ponzi", "azimuth": -20},
      blocking={"ponzi": {"position": DESK_BEHIND, "facing": 0}},
      props=["stamp"], holds=[{"character": "ponzi", "prop": "stamp", "hand": "R", "from": 0, "to": 69}],
-     perf=[P("ponzi", 0, action="point", expression="happy", look_at="camera"),
+     perf=[P("ponzi", 0, action="point", expression="happy", look_at="camera", point_at=[1.2, 2.3, 1.15]),
            P("ponzi", 40, action="shrug", expression="happy", look_at="camera")],
      speech=[{"character": "ponzi", "start": 2, "end": 48}])
 shot("s06_barely", 429, 483, O, W, ["ponzi"], "But Ponzi barely bought any.",
@@ -110,7 +111,7 @@ shot("s08_crowds", 563, 703, "street_corner", "golden_hour_exterior", list(queue
              {"character": "inv5", "start": 10, "end": 40}])
 shot("s09_millions", 703, 784, O, W, ["ponzi"], "about fifteen million dollars in eight months.",
      "Cash piles rise across Ponzi's desk; he can't stop grinning.", "idle", "happy",
-     {"size": "medium_wide", "angle": "slightly_low", "movement": "slow_push_in", "subject": "ponzi", "azimuth": -15},
+     {"size": "medium_wide", "angle": "high", "movement": "slow_push_in", "subject": "ponzi", "azimuth": -15},
      blocking={"ponzi": {"position": DESK_BEHIND, "facing": 0}}, dressing={"cash": "grow"},
      perf=[P("ponzi", 0, action="idle", expression="surprised", look_at=[1.3, 3.0, 0.9]),
            P("ponzi", 40, action="hands_on_hips", expression="happy", look_at="camera")], mouth="none")
@@ -118,20 +119,22 @@ shot("s10_digging", 784, 850, "street_corner", "golden_hour_exterior", ["reporte
      "Then the Boston Post started digging.",
      "A reporter across from the Securities Exchange Co., notebook out, squinting.", "think", "skeptical",
      {"size": "medium_close", "angle": "eye_level", "movement": "slow_push_in", "subject": "reporter", "azimuth": 30},
-     blocking={"reporter": {"position": [-5.0, 1.2], "facing": -45}}, dressing=STREET,
+     blocking={"reporter": {"position": [-5.0, 0.8], "facing": -114}}, dressing=STREET,
      props=[{"id": "notebook", "position": [-5.0, 1.0, 0.0]}],
      holds=[{"character": "reporter", "prop": "notebook", "hand": "L", "from": 0, "to": 66}],
-     perf=[P("reporter", 0, action="think", expression="skeptical", look_at=[-11.3, 3.4, 3.3])], mouth="none")
-shot("s11_experts", 850, 948, "newsroom", W, ["expert", "reporter"],
+     perf=[P("reporter", 0, action="think", expression="skeptical", look_at=[-11.3, 3.4, 3.3]),
+           P("reporter", 34, look_at="camera")], mouth="none")
+shot("s11_experts", 850, 948, "newsroom", W, ["expert"],
      "Experts said not enough coupons existed to make his numbers work.",
      "At the chalkboard the expert points: coupons needed towers over coupons that exist.", "point", "determined",
-     {"size": "medium_wide", "angle": "eye_level", "movement": "slow_push_in", "subject": "expert", "azimuth": -30},
-     blocking={"expert": {"position": [-0.55, 4.2], "facing": -20}, "reporter": {"position": [-1.6, 3.0],
-                                                                                 "facing": -150}},
-     perf=[P("expert", 0, action="point", expression="determined", look_at=[0.5, 4.9, 1.7]),
-           P("expert", 48, action="point", expression="skeptical", look_at=[1.4, 4.9, 1.2]),
-           P("expert", 80, action="shrug", expression="skeptical", look_at="camera"),
-           P("reporter", 0, action="idle", expression="curious", look_at="expert")],
+     {"size": "wide", "angle": "eye_level", "movement": "slow_push_in", "subject": "expert", "azimuth": 15,
+      "lateral": 0.75},
+     blocking={"expert": {"position": [-0.1, 4.5], "facing": -15}},
+     perf=[P("expert", 0, action="point", expression="determined", point_at=[0.5, 4.9, 1.7], look_at=[0.5, 4.9, 1.7]),
+           P("expert", 20, look_at="camera"),
+           P("expert", 48, action="point", expression="skeptical", point_at=[1.4, 4.9, 1.2], look_at=[1.4, 4.9, 1.2]),
+           P("expert", 64, look_at="camera"),
+           P("expert", 80, action="shrug", expression="skeptical", look_at="camera")],
      speech=[{"character": "expert", "start": 4, "end": 44}, {"character": "expert", "start": 54, "end": 92}])
 shot("s12_past", 948, 1004, "newsroom", W, ["reporter"], "And the paper found his past:",
      "The reporter holds up the evening edition, stunned.", "idle", "shocked",
@@ -142,7 +145,7 @@ shot("s12_past", 948, 1004, "newsroom", W, ["reporter"], "And the paper found hi
      perf=[P("reporter", 0, action="point", expression="surprised", look_at="camera")], mouth="none")
 shot("s13_forgery", 1004, 1075, O, W, [], "prison in Canada, for forgery.",
      "Insert: the headline (dramatized) on Ponzi's own desk.", "idle", "neutral",
-     {"size": "close_up", "angle": "high", "movement": "push_in", "subject": "newspaper", "azimuth": 0},
+     {"size": "insert", "angle": "top_down", "movement": "slow_push_in", "subject": "newspaper", "azimuth": 0},
      props=["newspaper"], mouth="none")
 esc = {"ponzi": [-9.4, 2.9], "officer_a": [-10.0, 2.75], "officer_b": [-8.8, 2.75]}
 shot("s14_surrender", 1075, 1138, "street_corner", "overcast_day_exterior", list(esc),

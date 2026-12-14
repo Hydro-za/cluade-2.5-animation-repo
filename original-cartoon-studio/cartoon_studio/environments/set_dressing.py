@@ -275,13 +275,15 @@ def story_prop(kind, coll, loc, yaw=0):
     elif kind == "coupon":
         # an invented reply-coupon design (not a reproduction): cream slip, blue border, lettering
         paper = M.paint("CS_CouponPaper", "#ece3c6", rough=0.7)
-        blue = M.paint("CS_CouponInk", "#2d4d7a", rough=0.6)
+        blue = M.paint("CS_CouponInk", "#1b2f5a", rough=0.6)
         parts = [G.box("coupon_paper", (0.11, 0.075, 0.0015), mat=paper, collection=coll),
                  G.box("coupon_border", (0.1, 0.065, 0.0016), mat=blue, collection=coll),
                  G.box("coupon_inner", (0.094, 0.059, 0.0018), mat=paper, collection=coll)]
-        for body, y, size in (("REPLY COUPON", 0.014, 0.0095), ("INTERNATIONAL", -0.002, 0.006),
-                              ("POSTAGE", -0.014, 0.008)):
-            parts.append(text_obj("coupon_text", body, coll, size, blue, 0.0, loc=(0, y, 0.0011), rot=(0, 0, 0)))
+        for body, y, size in (("REPLY COUPON", 0.013, 0.011), ("INTERNATIONAL", -0.003, 0.0072),
+                              ("POSTAGE", -0.016, 0.0095)):
+            t = text_obj("coupon_text", body, coll, size, blue, 0.0002, loc=(0, y, 0.0012), rot=(0, 0, 0))
+            t.data.offset = 0.00025  # a touch of weight so the small lettering reads after denoising
+            parts.append(t)
     elif kind == "stamp":
         red = M.paint("CS_StampRed", "#a3302a", rough=0.6)
         white = M.paint("CS_StampEdge", "#f3eee2", rough=0.7)
@@ -318,4 +320,7 @@ def story_prop(kind, coll, loc, yaw=0):
                  G.box("nb_page", (0.084, 0.134, 0.002), loc=(0, 0, 0.009), mat=page, collection=coll)]
     else:
         raise KeyError(f"unknown prop {kind}")
-    return _group(kind, coll, loc, yaw, parts)
+    root = _group(kind, coll, loc, yaw, parts)
+    # where cameras aim: flat paper props are framed on themselves, standing props a little above
+    root["aim_z"] = 0.0 if kind in ("coupon", "stamp", "newspaper", "notebook", "coins") else 0.12
+    return root

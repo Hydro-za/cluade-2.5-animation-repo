@@ -71,7 +71,10 @@ def main():
     elif a.cmd == "assemble":
         dirs = [R.shot_dir(m, s["id"], a.profile) for s in m["shots"]]
         audio = a.audio or ((Path(m["_path"]).parent / m["audio"]["source"]) if m["audio"].get("source") else None)
-        print(ffmpeg.assemble(dirs, out_mp4(m, a.profile), audio))
+        timing = m["audio"].get("timing_source")
+        tpath = Path(m["_path"]).parent / timing if timing and timing.endswith(".json") else None
+        subs = ffmpeg.write_ass(tpath, out_mp4(m, a.profile).with_suffix(".ass")) if tpath and tpath.exists() else None
+        print(ffmpeg.assemble(dirs, out_mp4(m, a.profile), audio, subs=subs))
     elif a.cmd == "qa":
         mp4 = out_mp4(m, a.profile)
         rep = checks.check(mp4, manifests.duration_frames(m), bool(m["audio"].get("source")),

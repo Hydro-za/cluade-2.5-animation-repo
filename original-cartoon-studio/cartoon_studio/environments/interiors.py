@@ -152,7 +152,7 @@ def _desk(coll, dressing):
     out.append(G.cylinder("inkwell", 0.025, 0.04, loc=(c.x + 0.25, c.y + 0.2, DESK_H + 0.02),
                           mat=M.glass_window("CS_Ink", tint="#1c2340"), collection=coll, sides=12))
     pap = M.paint("CS_Papers", "#f1ead8", rough=0.8)
-    for i, (dx, dy, rz) in enumerate(((0.1, -0.05, 0.1), (-0.15, 0.05, -0.2))):
+    for i, (dx, dy, rz) in enumerate(((0.33, 0.12, 0.1), (-0.3, 0.1, -0.2))):
         p = G.box("papers", (0.21, 0.29, 0.004), loc=(c.x + dx, c.y + dy, DESK_H + 0.006 + 0.004 * i), mat=pap,
                   collection=coll)
         p.rotation_euler.z = rz
@@ -179,7 +179,7 @@ def _cash_piles(coll, mode):
     rng = random.Random(15)
     spots = [(DESK.x + dx, DESK.y + dy) for dx in (-0.45, -0.2, 0.05, 0.3, 0.55) for dy in (-0.22, 0.05)]
     for i, (x, y) in enumerate(spots):
-        h = rng.uniform(0.18, 0.45)
+        h = rng.uniform(0.08, 0.2)
         stack = G.box("cash_pile", (0.16, 0.08, h), mat=note, collection=coll, bevel_w=0.004,
                       loc=(x, y, DESK_H + h / 2))
         stack.rotation_euler.z = rng.uniform(-0.25, 0.25)
@@ -318,7 +318,7 @@ def _newsroom_desks(coll):
     keys = M.paint("CS_TypeKeys", "#e8e2d2", rough=0.5)
     pap = M.paint("CS_Papers", "#f1ead8", rough=0.8)
     out = []
-    for x, y in ((-2.2, 2.6), (2.0, 2.4), (2.2, 4.1)):
+    for x, y in ((-2.4, 4.1), (2.0, 2.4), (2.2, 4.1)):
         out.append(G.box("news_desk", (1.2, 0.7, 0.05), loc=(x, y, 0.76), mat=wood, collection=coll, bevel_w=0.006))
         out.append(G.box("news_desk_base", (1.1, 0.6, 0.72), loc=(x, y, 0.37), mat=wood, collection=coll))
         out.append(G.box("typewriter", (0.36, 0.3, 0.12), loc=(x, y, 0.85), mat=metal, collection=coll, bevel_w=0.02))
@@ -342,7 +342,7 @@ def office(coll, lighting="interior_warm", dressing=None, kind="ponzi_office"):
         built += _filing(coll)
         marks = {"board": Vector((-0.55, 4.2, 0)), "A": Vector((-0.6, 3.2, 0)), "B": Vector((1.0, 2.0, 0)),
                  "C": Vector((-1.5, 1.6, 0)), "far": Vector((2.0, 3.4, 0))}
-        props = {"notebook": Vector((2.0, 2.2, 0.79)), "newspaper": Vector((-2.2, 2.4, 0.79))}
+        props = {"notebook": Vector((2.0, 2.2, 0.79)), "newspaper": Vector((-2.4, 3.9, 0.79))}
         return {"objects": built, "marks": marks, "props": props}
     built = _shell(coll, M.stucco("CS_OfficeWall", "#d9c6a0"), M.wood("CS_Wainscot", "#4a2f20", 0.45), "office")
     built += _pendants(coll, [(-1.6, 2.4), (1.3, 3.0)])
@@ -361,8 +361,8 @@ def office(coll, lighting="interior_warm", dressing=None, kind="ponzi_office"):
         "A": Vector((0.2, 1.6, 0)), "B": Vector((-0.6, 1.4, 0)), "C": Vector((1.0, 1.2, 0)), "far": Vector((2.2, 1.0, 0)),
     }
     props = {
-        "coupon": Vector((DESK.x - 0.12, DESK.y - 0.18, DESK_H + 0.006)),
-        "stamp": Vector((DESK.x + 0.12, DESK.y - 0.18, DESK_H + 0.006)),
+        "coupon": Vector((DESK.x - 0.05, DESK.y - 0.15, DESK_H + 0.006)),
+        "stamp": Vector((DESK.x + 0.07, DESK.y - 0.16, DESK_H + 0.006)),
         "newspaper": Vector((DESK.x, DESK.y - 0.05, DESK_H + 0.006)),
         "cash_stack": Vector((-0.85, 2.0, 0.91)),
         "coins": Vector((-0.85, 1.95, 0.91)),

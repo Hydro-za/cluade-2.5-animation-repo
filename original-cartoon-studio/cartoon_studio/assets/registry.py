@@ -20,7 +20,7 @@ SHOT_SIZES = {  # name -> (default lens mm, vertical frame height in metres arou
     "medium": (40, 1.35), "medium_close": (50, 0.85), "close_up": (65, 0.5),
     "extreme_close_up": (85, 0.28), "insert": (70, 1.0),
 }
-ANGLES = {"eye_level": 0.0, "slightly_low": -8.0, "low": -18.0, "slightly_high": 8.0, "high": 20.0}
+ANGLES = {"eye_level": 0.0, "slightly_low": -8.0, "low": -18.0, "slightly_high": 8.0, "high": 20.0, "top_down": 60.0}
 MOVEMENTS = ("locked", "slow_push_in", "push_in", "pull_out", "pan_left", "pan_right",
              "truck_left", "truck_right", "follow", "reveal_up", "orbit_left", "orbit_right")
 # cartoon_studio/characters/expressions.py

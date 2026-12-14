@@ -289,11 +289,12 @@
    "performance": [],
    "speech": [],
    "camera": {
-    "size": "extreme_close_up",
-    "angle": "high",
+    "size": "close_up",
+    "angle": "top_down",
     "movement": "slow_push_in",
     "subject": "coupon",
-    "azimuth": 0
+    "azimuth": 0,
+    "lateral": 0.05
    },
    "subtitle": "Buy one cheap in a country with a weak currency,"
   },
@@ -329,7 +330,12 @@
      "frame": 0,
      "action": "point",
      "expression": "happy",
-     "look_at": "camera"
+     "look_at": "camera",
+     "point_at": [
+      1.2,
+      2.3,
+      1.15
+     ]
     },
     {
      "character": "ponzi",
@@ -748,7 +754,7 @@
    "speech": [],
    "camera": {
     "size": "medium_wide",
-    "angle": "slightly_low",
+    "angle": "high",
     "movement": "slow_push_in",
     "subject": "ponzi",
     "azimuth": -15
@@ -786,9 +792,9 @@
     "reporter": {
      "position": [
       -5.0,
-      1.2
+      0.8
      ],
-     "facing": -45
+     "facing": -114
     }
    },
    "performance": [
@@ -802,6 +808,11 @@
       3.4,
       3.3
      ]
+    },
+    {
+     "character": "reporter",
+     "frame": 34,
+     "look_at": "camera"
     }
    ],
    "speech": [],
@@ -838,8 +849,7 @@
    "location": "newsroom",
    "lighting": "interior_warm",
    "characters": [
-    "expert",
-    "reporter"
+    "expert"
    ],
    "props": [],
    "narration_phrase": "Experts said not enough coupons existed to make his numbers work.",
@@ -850,17 +860,10 @@
    "blocking": {
     "expert": {
      "position": [
-      -0.55,
-      4.2
+      -0.1,
+      4.5
      ],
-     "facing": -20
-    },
-    "reporter": {
-     "position": [
-      -1.6,
-      3.0
-     ],
-     "facing": -150
+     "facing": -15
     }
    },
    "performance": [
@@ -869,6 +872,11 @@
      "frame": 0,
      "action": "point",
      "expression": "determined",
+     "point_at": [
+      0.5,
+      4.9,
+      1.7
+     ],
      "look_at": [
       0.5,
       4.9,
@@ -877,9 +885,19 @@
     },
     {
      "character": "expert",
+     "frame": 20,
+     "look_at": "camera"
+    },
+    {
+     "character": "expert",
      "frame": 48,
      "action": "point",
      "expression": "skeptical",
+     "point_at": [
+      1.4,
+      4.9,
+      1.2
+     ],
      "look_at": [
       1.4,
       4.9,
@@ -888,17 +906,15 @@
     },
     {
      "character": "expert",
+     "frame": 64,
+     "look_at": "camera"
+    },
+    {
+     "character": "expert",
      "frame": 80,
      "action": "shrug",
      "expression": "skeptical",
      "look_at": "camera"
-    },
-    {
-     "character": "reporter",
-     "frame": 0,
-     "action": "idle",
-     "expression": "curious",
-     "look_at": "expert"
     }
    ],
    "speech": [
@@ -914,11 +930,12 @@
     }
    ],
    "camera": {
-    "size": "medium_wide",
+    "size": "wide",
     "angle": "eye_level",
     "movement": "slow_push_in",
     "subject": "expert",
-    "azimuth": -30
+    "azimuth": 15,
+    "lateral": 0.75
    },
    "subtitle": "Experts said not enough coupons existed to make his numbers work."
   },
@@ -1002,9 +1019,9 @@
    "performance": [],
    "speech": [],
    "camera": {
-    "size": "close_up",
-    "angle": "high",
-    "movement": "push_in",
+    "size": "insert",
+    "angle": "top_down",
+    "movement": "slow_push_in",
     "subject": "newspaper",
     "azimuth": 0
    },

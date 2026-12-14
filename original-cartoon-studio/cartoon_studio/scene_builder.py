@@ -81,7 +81,7 @@ def build(m, shot_id, profile):
             ch = cast[name]
             return ch["rig"].matrix_world @ EYE_LOCAL
         if name in props:
-            return props[name].matrix_world.translation + Vector((0, 0, 0.12))
+            return props[name].matrix_world.translation + Vector((0, 0, props[name].get("aim_z", 0.12)))
         if name == "camera":
             return sc.camera.matrix_world.translation
         raise KeyError(name)
@@ -133,9 +133,10 @@ def build(m, shot_id, profile):
 
 # prop pose in the hand bone's space (bone Y runs wrist -> knuckles, Z is the palm normal-ish)
 GRIP = {"default": ((0.0, 0.07, -0.03), (0, 0, 0)),
-        "coupon": ((0.0, 0.09, -0.02), (90, 0, 0)), "stamp": ((0.0, 0.08, -0.02), (90, 0, 0)),
-        "newspaper": ((0.0, 0.10, -0.03), (90, 0, 0)), "cash_stack": ((0.0, 0.06, -0.05), (0, 0, 90)),
-        "coins": ((0.0, 0.06, -0.03), (0, 0, 0)), "notebook": ((0.0, 0.08, -0.03), (90, 0, 0))}
+        "cash_stack": ((0.0, 0.06, -0.05), (0, 0, 90)), "coins": ((0.0, 0.06, -0.03), (0, 0, 0))}
+# flat printed props are shown, not just carried: held at the fingertips, face turned to the lens
+# (lift above the fingertips m, display scale: small cards are cheated up so they read on a phone)
+CARDS = {"coupon": (0.07, 1.3), "stamp": (0.07, 1.7), "newspaper": (0.16, 0.7), "notebook": (0.08, 1.2)}
 
 
 def _bake_holds(spec, cast, props, n):
@@ -151,7 +152,12 @@ def _bake_holds(spec, cast, props, n):
         a, b = h.get("from", 0), h.get("to", n)
         for f in range(n):
             sc.frame_set(f + 1)
-            if a <= f < b:
+            if a <= f < b and h["prop"] in CARDS:
+                lift, scale = CARDS[h["prop"]]
+                tip = rig.matrix_world @ pb.tail + Vector((0, 0, lift))
+                face = (sc.camera.matrix_world.translation - tip).to_track_quat("Z", "Y")
+                prop.matrix_world = Matrix.LocRotScale(tip, face, Vector((scale,) * 3))
+            elif a <= f < b:
                 m = rig.matrix_world @ pb.matrix
                 loc, q, _ = m.decompose()
                 prop.matrix_world = Matrix.LocRotScale(loc, q, None) @ local
@@ -159,6 +165,7 @@ def _bake_holds(spec, cast, props, n):
                 prop.matrix_world = rest
             prop.keyframe_insert("location", frame=f + 1)
             prop.keyframe_insert("rotation_euler", frame=f + 1)
+            prop.keyframe_insert("scale", frame=f + 1)
     sc.frame_set(1)
 
 
