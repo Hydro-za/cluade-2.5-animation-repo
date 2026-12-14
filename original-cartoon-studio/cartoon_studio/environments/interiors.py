@@ -8,7 +8,7 @@
 Room: x -3.2..3.2, y -0.6..5.0 (back wall at y=5), floor z=0, ceiling 3.4. The front (-y) is
 open for the camera. Everything is sized to the 1.69 m stick cast.
 Dressing flags (shot 'dressing' dict): drawer_open (bool), drawer_coupons (int),
-cash ('none' | 'some' | 'grow'), placard (bool, default True).
+cash ('none' | 'some' | 'grow'), placard (bool, default True), placard_at ([x, y]).
 """
 import math
 import random
@@ -196,13 +196,13 @@ def _cash_piles(coll, mode):
     return out
 
 
-def _placard(coll):
+def _placard(coll, at=(2.7, 3.55)):
     """Easel with the promise, hand-lettered."""
     wood = M.wood("CS_Easel", "#6a4630", 0.5)
     board = M.paint("CS_Placard", "#f1e6c8", rough=0.8)
     ink = M.paint("CS_PlacardInk", "#8c2f2a", rough=0.6)
     navy = M.paint("CS_PlacardNavy", "#22304f", rough=0.6)
-    x, y = 2.55, 3.55
+    x, y = at
     out = [G.box("easel_leg", (0.04, 0.04, 1.75), loc=(x + dx, y + 0.08, 0.87), mat=wood, collection=coll,
                  rot=(math.radians(-6), 0, math.radians(dx * 20))) for dx in (-0.32, 0.32)]
     out.append(G.box("easel_back", (0.04, 0.04, 1.6), loc=(x, y + 0.35, 0.8), mat=wood, collection=coll,
@@ -223,25 +223,23 @@ def _counter(coll):
     brass = M.metal("CS_Brass", "#c9a54a", rough=0.3)
     out = []
     x0, x1, y = -3.15, -0.3, 2.0
-    out.append(G.box("counter", (x1 - x0, 0.6, 1.0), loc=((x0 + x1) / 2, y, 0.5), mat=wood, collection=coll,
+    out.append(G.box("counter", (x1 - x0, 0.6, 0.86), loc=((x0 + x1) / 2, y, 0.43), mat=wood, collection=coll,
                      bevel_w=0.01))
-    out.append(G.box("counter_top", (x1 - x0 + 0.06, 0.7, 0.05), loc=((x0 + x1) / 2, y, 1.025), mat=top,
+    out.append(G.box("counter_top", (x1 - x0 + 0.06, 0.7, 0.05), loc=((x0 + x1) / 2, y, 0.885), mat=top,
                      collection=coll, bevel_w=0.008))
     for xp in [x0 + 0.2 + 0.6 * i for i in range(5)]:
-        out.append(G.box("counter_panel", (0.45, 0.02, 0.6), loc=(xp + 0.2, y - 0.31, 0.5), mat=wood, collection=coll,
+        out.append(G.box("counter_panel", (0.45, 0.02, 0.5), loc=(xp + 0.2, y - 0.31, 0.43), mat=wood, collection=coll,
                          bevel_w=0.008))
     # brass teller grille with an opening at the window
-    gx0, gx1 = -1.95, -1.25
-    out.append(G.box("grille_rail", (x1 - x0, 0.03, 0.03), loc=((x0 + x1) / 2, y + 0.1, 1.62), mat=brass,
+    gx0, gx1 = -1.25, -0.45
+    out.append(G.box("grille_rail", (x1 - x0, 0.03, 0.03), loc=((x0 + x1) / 2, y + 0.1, 1.45), mat=brass,
                      collection=coll))
     xg = x0 + 0.05
     while xg < x1:
         if not (gx0 < xg < gx1):
-            out.append(G.cylinder("grille_bar", 0.008, 0.57, loc=(xg, y + 0.1, 1.335), mat=brass, collection=coll,
+            out.append(G.cylinder("grille_bar", 0.008, 0.56, loc=(xg, y + 0.1, 1.17), mat=brass, collection=coll,
                                   sides=8))
         xg += 0.09
-    out.append(G.box("teller_arch", (gx1 - gx0, 0.03, 0.03), loc=((gx0 + gx1) / 2, y + 0.1, 1.42), mat=brass,
-                     collection=coll))
     return out
 
 
@@ -352,22 +350,22 @@ def office(coll, lighting="interior_warm", dressing=None, kind="ponzi_office"):
     built += _desk(coll, dressing)
     built += _cash_piles(coll, dressing.get("cash"))
     if dressing.get("placard", True):
-        built += _placard(coll)
+        built += _placard(coll, dressing.get("placard_at", (2.7, 3.55)))
     built += _filing(coll)
     built += _wall_dressing(coll, "SECURITIES EXCHANGE CO.", gold)
     marks = {
         "desk_behind": Vector((DESK.x, DESK.y + 0.62, 0)),     # Ponzi's spot behind the desk
         "desk_front": Vector((DESK.x - 0.1, DESK.y - 0.85, 0)),
-        "counter_behind": Vector((-1.6, 2.55, 0)),
-        "counter_front": Vector((-1.6, 1.3, 0)),
+        "counter_behind": Vector((-0.85, 2.55, 0)),
+        "counter_front": Vector((-0.85, 1.3, 0)),
         "A": Vector((0.2, 1.6, 0)), "B": Vector((-0.6, 1.4, 0)), "C": Vector((1.0, 1.2, 0)), "far": Vector((2.2, 1.0, 0)),
     }
     props = {
         "coupon": Vector((DESK.x - 0.12, DESK.y - 0.18, DESK_H + 0.006)),
         "stamp": Vector((DESK.x + 0.12, DESK.y - 0.18, DESK_H + 0.006)),
         "newspaper": Vector((DESK.x, DESK.y - 0.05, DESK_H + 0.006)),
-        "cash_stack": Vector((-1.6, 2.0, 1.05)),
-        "coins": Vector((-1.6, 1.95, 1.05)),
+        "cash_stack": Vector((-0.85, 2.0, 0.91)),
+        "coins": Vector((-0.85, 1.95, 0.91)),
         "notebook": Vector((DESK.x + 0.3, DESK.y, DESK_H + 0.006)),
     }
     if dressing.get("drawer_open"):

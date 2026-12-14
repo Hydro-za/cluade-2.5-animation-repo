@@ -8,6 +8,10 @@ Layers, bottom to top:
   3. look-at: eyes lead, head follows ~4 frames later, then neck/chest share the turn
   4. face: expression crossfades, seeded blinks (plus a blink on big head turns), speech
      visemes layered over the expression
+Root motion: a beat {'frame', 'walk_to': [x, y], 'speed'?, 'facing'?} walks the rig there
+(world metres, ~1.1 m/s). The foot cycle is driven by distance travelled, so planted feet
+never slide; pelvis bob, counter arm swing and a slight lean ride on top.
+Holds ({'hand', 'from', 'to'}) curl that hand round a prop; scene_builder moves the prop.
 
 Poses are authored in CHARACTER SPACE (the character faces -Y; +X is its left):
   rotations are (pitch, roll, yaw) in degrees: pitch + = lean/nod forward, roll + = tilt
@@ -33,6 +37,8 @@ HAND_REST = {"L": Vector((0.215, -0.02, SH.z - 0.42)), "R": Vector((-0.215, -0.0
 HAND_REST_ROT = {"L": (0.0, 35.0, 0.0), "R": (0.0, -35.0, 0.0)}  # roll A-pose hand to hang
 SPINE = ("pelvis", "spine", "chest", "neck", "head")
 FINGER_NAMES = ("index", "middle", "ring", "pinky", "thumb")
+STEP = 0.42        # one step, character space (m)
+WALK_SPEED = 1.1   # m/s, world
 
 
 def _ss(x):
@@ -56,6 +62,11 @@ def _overshoot(t, a, b, amt=None):
     z, w = 0.55, 2.6
     wd = w * math.sqrt(1 - z * z)
     return 1 - math.exp(-z * w * u) * (math.cos(wd * u) + z * w / wd * math.sin(wd * u))
+
+
+def _lerp_angle(a, b, w):
+    d = (b - a + math.pi) % (2 * math.pi) - math.pi
+    return a + d * w
 
 
 def _copy(p):
@@ -127,9 +138,11 @@ def act_react_surprise(t, dur, p, ctx):
     return p
 
 
-def act_point(t, dur, p, ctx, side="R"):
-    """Raise the arm and point at the target; chest turns a little towards it."""
+def act_point(t, dur, p, ctx, side=None):
+    """Raise the arm and point at the target; chest turns a little towards it. Uses the arm on
+    the target's side unless a hand is holding a prop (then that hand presents it)."""
     d = _target_dir(ctx, ctx.get("target"))
+    side = side or ctx.get("held") or ("L" if d.x > 0.05 else "R")
     sx = 1 if side == "L" else -1
     k = _overshoot(t, 0.08, 0.45, 0.1)
     shoulder = Vector((SH.x * sx, 0.0, SH.z))
@@ -200,19 +213,88 @@ ACTIONS = {"idle": act_idle, "notice": act_notice, "react_surprise": act_react_s
 
 # ------------------------------------------------------------------ performer
 class Performer:
-    def __init__(self, rig, char_id, beats, speech, n_frames, to_local, resolve_target, seed=0):
-        """beats: [{'frame', 'action'?, 'expression'?, 'look_at'?}] (shot-relative)
-        to_local(world Vector) -> character-space Vector; resolve_target(name) -> world Vector"""
+    def __init__(self, rig, char_id, beats, speech, n_frames, to_local, resolve_target, seed=0, holds=()):
+        """beats: [{'frame', 'action'?, 'expression'?, 'look_at'?, 'walk_to'?}] (shot-relative)
+        to_local(world Vector) -> character-space Vector (unused once the rig walks: the root
+        transform is then known per frame); resolve_target(name) -> world Vector"""
         self.rig, self.id, self.n = rig, char_id, n_frames
-        self.to_local, self.resolve = to_local, resolve_target
+        self.resolve = resolve_target
+        self.holds = [(h.get("hand", "R"), h.get("from", 0), h.get("to", n_frames)) for h in holds]
+        self.base_pos, self.base_yaw = rig.location.copy(), rig.rotation_euler.z
+        self.scale = rig.scale.copy()
+        self.segs = self._segments(beats)
+        self._f = 0
+        self.to_local = lambda w: self.matrix(self._f).inverted() @ Vector(w)
         self.rng = random.Random(seed)
         self.actions = self._track(beats, "action", "idle")
         self.exprs = self._track(beats, "expression", "neutral")
         self.looks = self._track(beats, "look_at", None)
+        self.points = self._track(beats, "point_at", None)  # optional: aim gestures apart from the gaze
         self.speech = sorted((s["start"], s["end"]) for s in speech)
         self.blinks = self._blinks()
         self.syll = self._syllables()
         self.phase = self.rng.uniform(0, 6.28)
+
+    def _segments(self, beats):
+        segs, pos, yaw = [], self.base_pos.copy(), self.base_yaw
+        for b in sorted(beats, key=lambda b: b["frame"]):
+            if "walk_to" not in b:
+                continue
+            p1 = Vector((b["walk_to"][0], b["walk_to"][1], pos.z))
+            d = p1 - pos
+            if d.length < 1e-3:
+                continue
+            f1 = b["frame"] + max(2.0, d.length / b.get("speed", WALK_SPEED) * FPS)
+            head = math.atan2(d.x, -d.y)  # facing 0 looks down -Y
+            end = math.radians(b["facing"]) if "facing" in b else head
+            segs.append({"f0": b["frame"], "f1": f1, "p0": pos.copy(), "p1": p1, "yaw0": yaw, "head": head,
+                         "end": end, "len": d.length})
+            pos, yaw = p1, end
+        return segs
+
+    def root(self, f):
+        """(world position, yaw rad, distance walked m, walk weight 0..1) at shot frame f."""
+        pos, yaw, dist, w = self.base_pos.copy(), self.base_yaw, 0.0, 0.0
+        for s in self.segs:
+            if f < s["f0"]:
+                break
+            if f >= s["f1"]:
+                pos, dist = s["p1"].copy(), dist + s["len"]
+                yaw = _lerp_angle(s["head"], s["end"], _ss((f - s["f1"]) / 10.0))
+                continue
+            u = (f - s["f0"]) / (s["f1"] - s["f0"])
+            e = 0.7 * u + 0.3 * _ss(u)
+            pos, dist = s["p0"].lerp(s["p1"], e), dist + s["len"] * e
+            yaw = _lerp_angle(s["yaw0"], s["head"], _ss((f - s["f0"]) / 8.0))
+            w = min(_ss((f - s["f0"]) / 6.0), _ss((s["f1"] - f) / 6.0))
+            break
+        return pos, yaw, dist, w
+
+    def matrix(self, f):
+        pos, yaw, _, _ = self.root(f)
+        return Matrix.LocRotScale(pos, Euler((0, 0, yaw)), self.scale)
+
+    def _walk(self, f, p):
+        _, _, dist, w = self.root(f)
+        if w <= 0:
+            return p
+        u = (dist / self.scale.x / (2 * STEP)) % 1.0
+        for s, ph in (("L", 0.0), ("R", 0.5)):
+            v = (u + ph) % 1.0
+            if v < 0.5:   # stance: the foot stays put in the world while the body passes over it
+                y, z = -STEP / 2 + STEP * v / 0.5, 0.0
+            else:         # swing: lift and reach forward
+                q = (v - 0.5) / 0.5
+                y, z = STEP / 2 - STEP * _ss(q), 0.07 * math.sin(math.pi * q)
+            p[f"foot_{s}"] = p[f"foot_{s}"] + Vector((0, y * w, z * w))
+        c = math.cos(2 * math.pi * u)
+        p["pelvis_off"] += Vector((0, 0, -0.022 * w * (0.5 + 0.5 * math.cos(4 * math.pi * u))))
+        p["pelvis_rot"] += Vector((0, 0, 6 * w * c))
+        p["chest_rot"] += Vector((4 * w, 0, -5 * w * c))
+        p["head_rot"] += Vector((-2 * w, 0, 2 * w * c))
+        for s, sx in (("L", 1), ("R", -1)):
+            p[f"hand_{s}"] += Vector((0, 0.11 * w * c * sx, 0.02 * w * max(0.0, -c * sx)))
+        return p
 
     @staticmethod
     def _track(beats, key, default):
@@ -267,6 +349,7 @@ class Performer:
 
     def pose(self, f):
         t = f / FPS
+        self._f = f
         p = base_pose()
         # 1. idle life
         br = math.sin(2 * math.pi * 0.23 * t + self.phase)
@@ -281,8 +364,10 @@ class Performer:
             p[f"hand_{s}"] += Vector((0.004 * br, 0.006 * sway, 0.003 * br))
         # 2. actions (crossfade from the previous one)
         (fa, act), prev = self._active(self.actions, f)
-        tgt_name = self._active(self.looks, f)[0][1]
-        ctx = {"to_local": self.to_local, "target": self.resolve(tgt_name) if tgt_name else None}
+        tgt_name = self._active(self.points, f)[0][1] or self._active(self.looks, f)[0][1]
+        held = [sd for sd, a, b in self.holds if a <= f < b]
+        ctx = {"to_local": self.to_local, "target": self.resolve(tgt_name) if tgt_name else None,
+               "held": held[0] if held else None}
         cur = ACTIONS[act](t - fa / FPS, self._dur(self.actions, fa), _copy(p), ctx)
         w = _ss((f - fa) / BLEND) if prev else 1.0
         if prev and w < 1:
@@ -291,6 +376,11 @@ class Performer:
             p = blend_pose(old, cur, w)
         else:
             p = cur
+        p = self._walk(f, p)
+        for side, a, b in self.holds:
+            if a <= f < b:
+                p[f"curl_{side}"] = 0.8
+                p[f"point_{side}"] = 0.0
         # 3. look-at (eyes lead by 4 frames)
         p["look"] = self._look(f)
         head_look = self._look(f - 4)
@@ -312,7 +402,7 @@ class Performer:
         (fl, tgt), _ = self._active(self.looks, max(0, f))
         if tgt is None:
             return (0.0, 0.0)
-        d = self.to_local(self.resolve(tgt)) - Vector((0, 0.0, BM.HEAD_C.z))
+        d = self.matrix(max(0, f)).inverted() @ self.resolve(tgt) - Vector((0, 0.0, BM.HEAD_C.z))
         yaw = math.degrees(math.atan2(d.x, -d.y))
         pitch = math.degrees(math.atan2(d.z, max(1e-4, math.hypot(d.x, d.y))))
         return (max(-75, min(75, yaw)), max(-35, min(35, pitch)))
@@ -392,6 +482,15 @@ def bake(perf, frame_offset=1):
     for f in range(perf.n):
         p = perf.pose(f)
         fr = f + frame_offset
+        if perf.segs:
+            pos, yaw, _, _ = perf.root(f)
+            rig.location, rig.rotation_euler.z = pos, yaw
+            rig.keyframe_insert("location", frame=fr)
+            rig.keyframe_insert("rotation_euler", index=2, frame=fr)
+            for s in ("L", "R"):
+                ft = P[f"foot_ik.{s}"]
+                ft.location = _local_loc(ft, p[f"foot_{s}"])
+                ft.keyframe_insert("location", frame=fr)
         P["pelvis"].location = _local_loc(P["pelvis"], p["pelvis_off"])
         P["pelvis"].keyframe_insert("location", frame=fr)
         for b in ("pelvis", "spine", "chest", "neck", "head"):

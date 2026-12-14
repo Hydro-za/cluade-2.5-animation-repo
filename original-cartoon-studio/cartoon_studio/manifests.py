@@ -130,8 +130,26 @@ def validate(m, base=None):
             if "expression" in beat and beat["expression"] not in registry.EXPRESSIONS:
                 e.append(f"{bw}: unknown expression {beat['expression']!r}")
             la = beat.get("look_at")
-            if la is not None and not (la in targets or (isinstance(la, list) and len(la) == 3)):
+            if la is not None and not ((isinstance(la, list) and len(la) == 3) or (isinstance(la, str) and la in targets)):
                 e.append(f"{bw}: look_at {la!r} is not a character, prop, 'camera' or [x,y,z]")
+            pa = beat.get("point_at")
+            if pa is not None and not ((isinstance(pa, list) and len(pa) == 3) or (isinstance(pa, str) and pa in targets)):
+                e.append(f"{bw}: point_at {pa!r} is not a character, prop, 'camera' or [x,y,z]")
+            wt = beat.get("walk_to")
+            if wt is not None and not (isinstance(wt, list) and len(wt) == 2):
+                e.append(f"{bw}: walk_to needs [x, y] (world metres)")
+        for j, h in enumerate(s.get("holds", [])):
+            hw = f"{where} holds[{j}]"
+            if h.get("character") not in chars:
+                e.append(f"{hw}: character {h.get('character')!r} not in shot")
+            if h.get("prop") not in prop_ids:
+                e.append(f"{hw}: prop {h.get('prop')!r} is not placed in this shot")
+            if h.get("hand", "R") not in ("L", "R"):
+                e.append(f"{hw}: hand must be 'L' or 'R'")
+            if not (0 <= h.get("from", 0) < h.get("to", n) <= n):
+                e.append(f"{hw}: needs 0 <= from < to <= {n}")
+        if not isinstance(s.get("dressing", {}), dict):
+            e.append(f"{where}: dressing must be an object")
         for j, sp in enumerate(s.get("speech", [])):
             if sp.get("character") not in chars:
                 e.append(f"{where} speech[{j}]: character {sp.get('character')!r} not in shot")

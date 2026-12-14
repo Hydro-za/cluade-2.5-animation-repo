@@ -1,0 +1,1341 @@
+{
+ "project": "ponzi_001",
+ "format": "shorts",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "title": "The Ponzi scheme, explained",
+ "audio": {
+  "source": "audio/narration.wav",
+  "timing_source": "timing.json"
+ },
+ "cast": {
+  "ponzi": "ponzi",
+  "officer_a": "officer_a",
+  "officer_b": "officer_b",
+  "reporter": "reporter",
+  "expert": "expert",
+  "auditor": "auditor",
+  "inv1": "inv_cloche",
+  "inv2": "inv_flatcap",
+  "inv3": "inv_fedora",
+  "inv4": "inv_boater",
+  "inv5": "inv_lady",
+  "inv6": "inv_worker"
+ },
+ "shots": [
+  {
+   "id": "s01_promise",
+   "start_frame": 0,
+   "end_frame": 123,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi"
+   ],
+   "props": [],
+   "narration_phrase": "In 1920, one man promised fifty percent profit in forty-five days.",
+   "story_beat": "Hook: Ponzi beside his easel, selling the impossible promise.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      2.0,
+      2.3
+     ],
+     "facing": -10
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "ponzi",
+     "frame": 45,
+     "action": "point",
+     "point_at": [
+      2.65,
+      2.35,
+      1.45
+     ],
+     "look_at": [
+      2.65,
+      2.35,
+      1.45
+     ]
+    },
+    {
+     "character": "ponzi",
+     "frame": 66,
+     "look_at": "camera"
+    },
+    {
+     "character": "ponzi",
+     "frame": 92,
+     "action": "hands_on_hips",
+     "expression": "happy",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [
+    {
+     "character": "ponzi",
+     "start": 8,
+     "end": 40
+    },
+    {
+     "character": "ponzi",
+     "start": 60,
+     "end": 105
+    }
+   ],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_low",
+    "movement": "slow_push_in",
+    "subject": "ponzi",
+    "azimuth": 20,
+    "lateral": 0.32
+   },
+   "subtitle": "In 1920, one man promised fifty percent profit in forty-five days.",
+   "dressing": {
+    "placard_at": [
+     2.65,
+     2.4
+    ]
+   }
+  },
+  {
+   "id": "s02_paid",
+   "start_frame": 123,
+   "end_frame": 189,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi",
+    "inv1"
+   ],
+   "props": [
+    {
+     "id": "cash_stack",
+     "position": [
+      -0.85,
+      2.0,
+      0.91
+     ]
+    }
+   ],
+   "narration_phrase": "And for months, he actually paid it.",
+   "story_beat": "Ponzi hands a stack of cash across the counter; the investor lights up.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      -0.85,
+      2.55
+     ],
+     "facing": 40
+    },
+    "inv1": {
+     "position": [
+      -0.12,
+      2.1
+     ],
+     "facing": -100
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "point",
+     "expression": "happy",
+     "look_at": "inv1"
+    },
+    {
+     "character": "inv1",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "cash_stack"
+    },
+    {
+     "character": "inv1",
+     "frame": 18,
+     "action": "react_surprise",
+     "expression": "happy",
+     "look_at": "ponzi"
+    }
+   ],
+   "speech": [
+    {
+     "character": "ponzi",
+     "start": 4,
+     "end": 30
+    }
+   ],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "ponzi",
+    "azimuth": -40,
+    "lateral": 0.36
+   },
+   "subtitle": "And for months, he actually paid it.",
+   "holds": [
+    {
+     "character": "ponzi",
+     "prop": "cash_stack",
+     "hand": "R",
+     "from": 0,
+     "to": 66
+    }
+   ]
+  },
+  {
+   "id": "s03_secret",
+   "start_frame": 189,
+   "end_frame": 291,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi"
+   ],
+   "props": [
+    "coupon"
+   ],
+   "narration_phrase": "Charles Ponzi's secret, he said, was a postal reply coupon.",
+   "story_beat": "Ponzi leans in and shows the coupon like a magic trick.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      1.3,
+      3.62
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "think",
+     "expression": "skeptical",
+     "look_at": "camera"
+    },
+    {
+     "character": "ponzi",
+     "frame": 50,
+     "action": "point",
+     "expression": "happy",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [
+    {
+     "character": "ponzi",
+     "start": 38,
+     "end": 98
+    }
+   ],
+   "camera": {
+    "size": "medium_close",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "ponzi",
+    "azimuth": 15
+   },
+   "subtitle": "Charles Ponzi's secret, he said, was a postal reply coupon.",
+   "holds": [
+    {
+     "character": "ponzi",
+     "prop": "coupon",
+     "hand": "R",
+     "from": 0,
+     "to": 102
+    }
+   ]
+  },
+  {
+   "id": "s04_buy",
+   "start_frame": 291,
+   "end_frame": 360,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [],
+   "props": [
+    "coupon",
+    "stamp"
+   ],
+   "narration_phrase": "Buy one cheap in a country with a weak currency,",
+   "story_beat": "Insert: the coupon and the stamp side by side on the blotter.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "extreme_close_up",
+    "angle": "high",
+    "movement": "slow_push_in",
+    "subject": "coupon",
+    "azimuth": 0
+   },
+   "subtitle": "Buy one cheap in a country with a weak currency,"
+  },
+  {
+   "id": "s05_swap",
+   "start_frame": 360,
+   "end_frame": 429,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi"
+   ],
+   "props": [
+    "stamp"
+   ],
+   "narration_phrase": "swap it in America for a stamp worth more.",
+   "story_beat": "Ponzi holds up the stamp, delighted with the arithmetic.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      1.3,
+      3.62
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "point",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "ponzi",
+     "frame": 40,
+     "action": "shrug",
+     "expression": "happy",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [
+    {
+     "character": "ponzi",
+     "start": 2,
+     "end": 48
+    }
+   ],
+   "camera": {
+    "size": "medium",
+    "angle": "eye_level",
+    "movement": "locked",
+    "subject": "ponzi",
+    "azimuth": -20
+   },
+   "subtitle": "swap it in America for a stamp worth more.",
+   "holds": [
+    {
+     "character": "ponzi",
+     "prop": "stamp",
+     "hand": "R",
+     "from": 0,
+     "to": 69
+    }
+   ]
+  },
+  {
+   "id": "s06_barely",
+   "start_frame": 429,
+   "end_frame": 483,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi"
+   ],
+   "props": [],
+   "narration_phrase": "But Ponzi barely bought any.",
+   "story_beat": "High angle: the drawer is almost empty. Ponzi glances at it, then at us.",
+   "action": "idle",
+   "emotion": "worried",
+   "mouth_activity": "none",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      1.3,
+      3.62
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "idle",
+     "expression": "worried",
+     "look_at": [
+      1.3,
+      2.4,
+      0.65
+     ]
+    },
+    {
+     "character": "ponzi",
+     "frame": 28,
+     "action": "shrug",
+     "expression": "worried",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "high",
+    "movement": "push_in",
+    "subject": "ponzi",
+    "azimuth": 10
+   },
+   "subtitle": "But Ponzi barely bought any.",
+   "dressing": {
+    "drawer_open": true,
+    "drawer_coupons": 3
+   }
+  },
+  {
+   "id": "s07_robbing",
+   "start_frame": 483,
+   "end_frame": 563,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi",
+    "inv2",
+    "inv1"
+   ],
+   "props": [
+    {
+     "id": "cash_stack",
+     "position": [
+      0.3,
+      1.8,
+      0.0
+     ]
+    }
+   ],
+   "narration_phrase": "He paid his early investors with money from the new ones.",
+   "story_beat": "Ponzi takes cash from the new investor's side and passes it to the early one.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      0.3,
+      2.0
+     ],
+     "facing": 0
+    },
+    "inv2": {
+     "position": [
+      -0.6,
+      1.85
+     ],
+     "facing": 75
+    },
+    "inv1": {
+     "position": [
+      1.2,
+      1.85
+     ],
+     "facing": -75
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "inv2"
+    },
+    {
+     "character": "ponzi",
+     "frame": 30,
+     "action": "point",
+     "expression": "happy",
+     "look_at": "inv1"
+    },
+    {
+     "character": "inv2",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "ponzi"
+    },
+    {
+     "character": "inv2",
+     "frame": 34,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "inv1"
+    },
+    {
+     "character": "inv1",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "ponzi"
+    },
+    {
+     "character": "inv1",
+     "frame": 36,
+     "action": "react_surprise",
+     "expression": "happy",
+     "look_at": "ponzi"
+    }
+   ],
+   "speech": [
+    {
+     "character": "ponzi",
+     "start": 4,
+     "end": 26
+    }
+   ],
+   "camera": {
+    "size": "wide",
+    "angle": "slightly_high",
+    "movement": "slow_push_in",
+    "subject": "ponzi",
+    "azimuth": 0
+   },
+   "subtitle": "He paid his early investors with money from the new ones.",
+   "holds": [
+    {
+     "character": "ponzi",
+     "prop": "cash_stack",
+     "hand": "R",
+     "from": 0,
+     "to": 80
+    }
+   ]
+  },
+  {
+   "id": "s08_crowds",
+   "start_frame": 563,
+   "end_frame": 703,
+   "location": "street_corner",
+   "lighting": "golden_hour_exterior",
+   "characters": [
+    "inv1",
+    "inv3",
+    "inv5",
+    "inv4",
+    "inv2",
+    "inv6"
+   ],
+   "props": [],
+   "narration_phrase": "Word spread. By summer, crowds lined Boston's School Street to hand him their savings:",
+   "story_beat": "A queue of hopefuls along School Street; one more hurries to join the end.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "inv1": {
+     "position": [
+      -8.6,
+      1.9
+     ],
+     "facing": -80
+    },
+    "inv3": {
+     "position": [
+      -7.8,
+      1.85
+     ],
+     "facing": -80
+    },
+    "inv5": {
+     "position": [
+      -7.0,
+      1.8
+     ],
+     "facing": -80
+    },
+    "inv4": {
+     "position": [
+      -6.2,
+      1.8
+     ],
+     "facing": -80
+    },
+    "inv2": {
+     "position": [
+      -5.4,
+      1.75
+     ],
+     "facing": -80
+    },
+    "inv6": {
+     "position": [
+      -2.2,
+      1.0
+     ],
+     "facing": -80
+    }
+   },
+   "performance": [
+    {
+     "character": "inv6",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "inv2",
+     "walk_to": [
+      -4.6,
+      1.7
+     ],
+     "facing": -80
+    },
+    {
+     "character": "inv1",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      -9.4,
+      3.4,
+      1.6
+     ]
+    },
+    {
+     "character": "inv3",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "inv1"
+    },
+    {
+     "character": "inv5",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "inv5",
+     "frame": 60,
+     "action": "wave",
+     "look_at": "camera"
+    },
+    {
+     "character": "inv4",
+     "frame": 0,
+     "action": "think",
+     "expression": "curious",
+     "look_at": [
+      -9.4,
+      3.4,
+      1.6
+     ]
+    },
+    {
+     "character": "inv2",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "inv4"
+    }
+   ],
+   "speech": [
+    {
+     "character": "inv3",
+     "start": 20,
+     "end": 60
+    },
+    {
+     "character": "inv1",
+     "start": 70,
+     "end": 110
+    },
+    {
+     "character": "inv5",
+     "start": 10,
+     "end": 40
+    }
+   ],
+   "camera": {
+    "size": "wide",
+    "angle": "eye_level",
+    "movement": "truck_right",
+    "subject": "inv5",
+    "azimuth": 35
+   },
+   "subtitle": "Word spread. By summer, crowds lined Boston's School Street to hand him their savings:",
+   "dressing": {
+    "shop_sign": "SECURITIES EXCHANGE CO.",
+    "window_text": "50% IN 45 DAYS",
+    "street_names": [
+     "SCHOOL ST",
+     "WASHINGTON ST"
+    ]
+   }
+  },
+  {
+   "id": "s09_millions",
+   "start_frame": 703,
+   "end_frame": 784,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi"
+   ],
+   "props": [],
+   "narration_phrase": "about fifteen million dollars in eight months.",
+   "story_beat": "Cash piles rise across Ponzi's desk; he can't stop grinning.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "none",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      1.3,
+      3.62
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "idle",
+     "expression": "surprised",
+     "look_at": [
+      1.3,
+      3.0,
+      0.9
+     ]
+    },
+    {
+     "character": "ponzi",
+     "frame": 40,
+     "action": "hands_on_hips",
+     "expression": "happy",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_low",
+    "movement": "slow_push_in",
+    "subject": "ponzi",
+    "azimuth": -15
+   },
+   "subtitle": "about fifteen million dollars in eight months.",
+   "dressing": {
+    "cash": "grow"
+   }
+  },
+  {
+   "id": "s10_digging",
+   "start_frame": 784,
+   "end_frame": 850,
+   "location": "street_corner",
+   "lighting": "golden_hour_exterior",
+   "characters": [
+    "reporter"
+   ],
+   "props": [
+    {
+     "id": "notebook",
+     "position": [
+      -5.0,
+      1.0,
+      0.0
+     ]
+    }
+   ],
+   "narration_phrase": "Then the Boston Post started digging.",
+   "story_beat": "A reporter across from the Securities Exchange Co., notebook out, squinting.",
+   "action": "think",
+   "emotion": "skeptical",
+   "mouth_activity": "none",
+   "blocking": {
+    "reporter": {
+     "position": [
+      -5.0,
+      1.2
+     ],
+     "facing": -45
+    }
+   },
+   "performance": [
+    {
+     "character": "reporter",
+     "frame": 0,
+     "action": "think",
+     "expression": "skeptical",
+     "look_at": [
+      -11.3,
+      3.4,
+      3.3
+     ]
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium_close",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "reporter",
+    "azimuth": 30
+   },
+   "subtitle": "Then the Boston Post started digging.",
+   "holds": [
+    {
+     "character": "reporter",
+     "prop": "notebook",
+     "hand": "L",
+     "from": 0,
+     "to": 66
+    }
+   ],
+   "dressing": {
+    "shop_sign": "SECURITIES EXCHANGE CO.",
+    "window_text": "50% IN 45 DAYS",
+    "street_names": [
+     "SCHOOL ST",
+     "WASHINGTON ST"
+    ]
+   }
+  },
+  {
+   "id": "s11_experts",
+   "start_frame": 850,
+   "end_frame": 948,
+   "location": "newsroom",
+   "lighting": "interior_warm",
+   "characters": [
+    "expert",
+    "reporter"
+   ],
+   "props": [],
+   "narration_phrase": "Experts said not enough coupons existed to make his numbers work.",
+   "story_beat": "At the chalkboard the expert points: coupons needed towers over coupons that exist.",
+   "action": "point",
+   "emotion": "determined",
+   "mouth_activity": "speech",
+   "blocking": {
+    "expert": {
+     "position": [
+      -0.55,
+      4.2
+     ],
+     "facing": -20
+    },
+    "reporter": {
+     "position": [
+      -1.6,
+      3.0
+     ],
+     "facing": -150
+    }
+   },
+   "performance": [
+    {
+     "character": "expert",
+     "frame": 0,
+     "action": "point",
+     "expression": "determined",
+     "look_at": [
+      0.5,
+      4.9,
+      1.7
+     ]
+    },
+    {
+     "character": "expert",
+     "frame": 48,
+     "action": "point",
+     "expression": "skeptical",
+     "look_at": [
+      1.4,
+      4.9,
+      1.2
+     ]
+    },
+    {
+     "character": "expert",
+     "frame": 80,
+     "action": "shrug",
+     "expression": "skeptical",
+     "look_at": "camera"
+    },
+    {
+     "character": "reporter",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "expert"
+    }
+   ],
+   "speech": [
+    {
+     "character": "expert",
+     "start": 4,
+     "end": 44
+    },
+    {
+     "character": "expert",
+     "start": 54,
+     "end": 92
+    }
+   ],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "expert",
+    "azimuth": -30
+   },
+   "subtitle": "Experts said not enough coupons existed to make his numbers work."
+  },
+  {
+   "id": "s12_past",
+   "start_frame": 948,
+   "end_frame": 1004,
+   "location": "newsroom",
+   "lighting": "interior_warm",
+   "characters": [
+    "reporter"
+   ],
+   "props": [
+    {
+     "id": "newspaper",
+     "position": [
+      0.3,
+      2.8,
+      0.0
+     ]
+    }
+   ],
+   "narration_phrase": "And the paper found his past:",
+   "story_beat": "The reporter holds up the evening edition, stunned.",
+   "action": "idle",
+   "emotion": "shocked",
+   "mouth_activity": "none",
+   "blocking": {
+    "reporter": {
+     "position": [
+      0.3,
+      3.0
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "reporter",
+     "frame": 0,
+     "action": "point",
+     "expression": "surprised",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "eye_level",
+    "movement": "push_in",
+    "subject": "reporter",
+    "azimuth": 20
+   },
+   "subtitle": "And the paper found his past:",
+   "holds": [
+    {
+     "character": "reporter",
+     "prop": "newspaper",
+     "hand": "R",
+     "from": 0,
+     "to": 56
+    }
+   ]
+  },
+  {
+   "id": "s13_forgery",
+   "start_frame": 1004,
+   "end_frame": 1075,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [],
+   "props": [
+    "newspaper"
+   ],
+   "narration_phrase": "prison in Canada, for forgery.",
+   "story_beat": "Insert: the headline (dramatized) on Ponzi's own desk.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "close_up",
+    "angle": "high",
+    "movement": "push_in",
+    "subject": "newspaper",
+    "azimuth": 0
+   },
+   "subtitle": "prison in Canada, for forgery."
+  },
+  {
+   "id": "s14_surrender",
+   "start_frame": 1075,
+   "end_frame": 1138,
+   "location": "street_corner",
+   "lighting": "overcast_day_exterior",
+   "characters": [
+    "ponzi",
+    "officer_a",
+    "officer_b"
+   ],
+   "props": [],
+   "narration_phrase": "On August twelfth, Ponzi surrendered.",
+   "story_beat": "Ponzi strolls out between two officers, still waving like a celebrity.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "none",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      -9.4,
+      2.9
+     ],
+     "facing": 0
+    },
+    "officer_a": {
+     "position": [
+      -10.0,
+      2.75
+     ],
+     "facing": 0
+    },
+    "officer_b": {
+     "position": [
+      -8.8,
+      2.75
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera",
+     "walk_to": [
+      -9.4,
+      0.9
+     ],
+     "speed": 0.9
+    },
+    {
+     "character": "ponzi",
+     "frame": 20,
+     "action": "wave",
+     "look_at": "camera"
+    },
+    {
+     "character": "officer_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "determined",
+     "look_at": "ponzi",
+     "walk_to": [
+      -10.0,
+      0.75
+     ],
+     "speed": 0.9
+    },
+    {
+     "character": "officer_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "angry",
+     "look_at": "ponzi",
+     "walk_to": [
+      -8.8,
+      0.75
+     ],
+     "speed": 0.9
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "wide",
+    "angle": "eye_level",
+    "movement": "follow",
+    "subject": "ponzi",
+    "azimuth": 10
+   },
+   "subtitle": "On August twelfth, Ponzi surrendered.",
+   "dressing": {
+    "shop_sign": "SECURITIES EXCHANGE CO.",
+    "window_text": "50% IN 45 DAYS",
+    "street_names": [
+     "SCHOOL ST",
+     "WASHINGTON ST"
+    ]
+   }
+  },
+  {
+   "id": "s15_auditors",
+   "start_frame": 1138,
+   "end_frame": 1225,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "auditor"
+   ],
+   "props": [
+    "coupon"
+   ],
+   "narration_phrase": "Auditors found sixty-one dollars' worth of coupons.",
+   "story_beat": "The auditor holds up the few coupons left in the drawer.",
+   "action": "idle",
+   "emotion": "skeptical",
+   "mouth_activity": "speech",
+   "blocking": {
+    "auditor": {
+     "position": [
+      1.3,
+      3.62
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "auditor",
+     "frame": 0,
+     "action": "idle",
+     "expression": "skeptical",
+     "look_at": [
+      1.3,
+      2.4,
+      0.65
+     ]
+    },
+    {
+     "character": "auditor",
+     "frame": 22,
+     "action": "point",
+     "expression": "skeptical",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [
+    {
+     "character": "auditor",
+     "start": 40,
+     "end": 80
+    }
+   ],
+   "camera": {
+    "size": "medium_close",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "auditor",
+    "azimuth": 15
+   },
+   "subtitle": "Auditors found sixty-one dollars' worth of coupons.",
+   "holds": [
+    {
+     "character": "auditor",
+     "prop": "coupon",
+     "hand": "R",
+     "from": 0,
+     "to": 87
+    }
+   ],
+   "dressing": {
+    "drawer_open": true,
+    "drawer_coupons": 2
+   }
+  },
+  {
+   "id": "s16_cents",
+   "start_frame": 1225,
+   "end_frame": 1298,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "inv5",
+    "auditor"
+   ],
+   "props": [
+    {
+     "id": "coins",
+     "position": [
+      -0.85,
+      1.95,
+      0.91
+     ]
+    }
+   ],
+   "narration_phrase": "Investors got back less than thirty cents on the dollar.",
+   "story_beat": "An investor stares at the few coins in her palm.",
+   "action": "idle",
+   "emotion": "sad",
+   "mouth_activity": "none",
+   "blocking": {
+    "inv5": {
+     "position": [
+      -0.75,
+      1.25
+     ],
+     "facing": 0
+    },
+    "auditor": {
+     "position": [
+      -1.55,
+      2.55
+     ],
+     "facing": 20
+    }
+   },
+   "performance": [
+    {
+     "character": "inv5",
+     "frame": 0,
+     "action": "shrug",
+     "expression": "sad",
+     "look_at": [
+      -0.8,
+      0.9,
+      1.0
+     ]
+    },
+    {
+     "character": "inv5",
+     "frame": 44,
+     "action": "idle",
+     "expression": "sad",
+     "look_at": "camera"
+    },
+    {
+     "character": "auditor",
+     "frame": 0,
+     "action": "idle",
+     "expression": "worried",
+     "look_at": "inv5"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "slightly_high",
+    "movement": "slow_push_in",
+    "subject": "inv5",
+    "azimuth": 20
+   },
+   "subtitle": "Investors got back less than thirty cents on the dollar.",
+   "holds": [
+    {
+     "character": "inv5",
+     "prop": "coins",
+     "hand": "R",
+     "from": 0,
+     "to": 73
+    }
+   ]
+  },
+  {
+   "id": "s17_name",
+   "start_frame": 1298,
+   "end_frame": 1383,
+   "location": "ponzi_office",
+   "lighting": "interior_warm",
+   "characters": [
+    "ponzi"
+   ],
+   "props": [],
+   "narration_phrase": "His trick still carries his name. The Ponzi scheme.",
+   "story_beat": "Back at the easel, Ponzi tips his hat to us as we pull away.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "ponzi": {
+     "position": [
+      2.0,
+      2.3
+     ],
+     "facing": -10
+    }
+   },
+   "performance": [
+    {
+     "character": "ponzi",
+     "frame": 0,
+     "action": "hands_on_hips",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "ponzi",
+     "frame": 50,
+     "action": "wave",
+     "expression": "happy",
+     "look_at": "camera"
+    }
+   ],
+   "speech": [
+    {
+     "character": "ponzi",
+     "start": 52,
+     "end": 80
+    }
+   ],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "eye_level",
+    "movement": "pull_out",
+    "subject": "ponzi",
+    "azimuth": 20,
+    "lateral": 0.32
+   },
+   "subtitle": "His trick still carries his name. The Ponzi scheme.",
+   "dressing": {
+    "placard_at": [
+     2.65,
+     2.4
+    ]
+   }
+  }
+ ]
+}

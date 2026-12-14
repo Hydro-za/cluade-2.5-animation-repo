@@ -55,7 +55,7 @@ def frame_params(size, lens=None):
 def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=None, centred=False):
     """Create and animate the shot camera.
 
-    spec: manifest camera dict (size, angle, movement, optional lens, azimuth, height_offset)
+    spec: manifest camera dict (size, angle, movement, optional lens, azimuth, lateral, height_offset)
     subject_eye: world position of the subject's eyes (or a prop centre for inserts)
     follow: optional callable frame -> Vector, the subject's eye position per frame
     centred: frame the subject at mid-height (props) instead of on the eye line (characters)
@@ -79,7 +79,7 @@ def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=No
     cd.dof.focus_object = focus
     cd.dof.aperture_fstop = spec.get("fstop", F_STOP[spec["size"]])
 
-    step = 1 if spec["movement"] == "follow" else max(1, n_frames - 1)
+    step = 1 if (spec["movement"] == "follow" or follow) else max(1, n_frames - 1)
     keys = sorted(set(list(range(0, n_frames, step)) + [n_frames - 1]))
     for fr in keys:
         t = ease(fr / max(1, n_frames - 1))
@@ -88,7 +88,8 @@ def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=No
         yaw = az + math.radians(y0 + (y1 - y0) * t)
         # facing direction vector of the subject = where the camera sits
         out = Vector((math.sin(yaw), -math.cos(yaw), 0))
-        lat = Vector((math.cos(yaw), math.sin(yaw), 0)) * (l0 + (l1 - l0) * t)
+        # 'lateral' (m, camera-right) centres a two-shot instead of the subject alone
+        lat = Vector((math.cos(yaw), math.sin(yaw), 0)) * (l0 + (l1 - l0) * t + spec.get("lateral", 0.0))
         # aim point: eyes on the upper third -> aim below the eyes by (0.5 - EYE_LINE) of frame height
         frame_h = h * d / dist
         aim = eye - Vector((0, 0, (0.0 if centred else 0.5 - EYE_LINE) * frame_h)) + lat

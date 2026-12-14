@@ -7,7 +7,7 @@ import math
 import zlib
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 from . import config, geometry as G, manifests
 from .assets import registry
@@ -86,21 +86,8 @@ def build(m, shot_id, profile):
             return sc.camera.matrix_world.translation
         raise KeyError(name)
 
-    # camera on the subject
-    cam_spec = spec["camera"]
-    subj = cam_spec.get("subject") or spec["characters"][0]
-    if subj in cast:
-        eye, facing = world_of(subj), cast[subj]["facing"]
-    else:
-        eye, facing = world_of(subj), 0.0
-    cam = CAM.build("CAM_" + shot_id, G.collection("CAMERA"), cam_spec, eye, facing, n,
-                    centred=subj not in cast)
-
-    # lights designed around the camera and subject
-    sc.frame_set(1)
-    L.setup(spec["lighting"], cam.matrix_world.translation, eye, G.collection("LIGHTS"))
-
-    # performance
+    # performance (built before the camera so it can follow a walking subject; baked after)
+    perfs = {}
     for cid, ch in cast.items():
         rig = ch["rig"]
         inv = rig.matrix_world.inverted()
@@ -109,9 +96,30 @@ def build(m, shot_id, profile):
             beats.insert(0, {"frame": 0, "action": spec["action"], "expression": spec["emotion"]
                              if spec["emotion"] in registry.EXPRESSIONS else "neutral"})
         speech = [s for s in spec.get("speech", []) if s.get("character") == cid]
+        holds = [h for h in spec.get("holds", []) if h["character"] == cid]
         perf = PF.Performer(rig, cid, beats, speech, n, lambda w, inv=inv: inv @ Vector(w), world_of,
-                            seed=zlib.crc32(cid.encode()))
+                            seed=zlib.crc32(cid.encode()), holds=holds)
+        perfs[cid] = perf
+    # camera on the subject
+    cam_spec = spec["camera"]
+    subj = cam_spec.get("subject") or spec["characters"][0]
+    if subj in cast:
+        eye, facing = world_of(subj), cast[subj]["facing"]
+    else:
+        eye, facing = world_of(subj), 0.0
+    follow = None
+    if subj in perfs and perfs[subj].segs:
+        follow = lambda fr, pf=perfs[subj]: pf.matrix(fr) @ EYE_LOCAL  # noqa: E731
+    cam = CAM.build("CAM_" + shot_id, G.collection("CAMERA"), cam_spec, eye, facing, n,
+                    centred=subj not in cast, follow=follow)
+
+    # lights designed around the camera and subject
+    sc.frame_set(1)
+    L.setup(spec["lighting"], cam.matrix_world.translation, eye, G.collection("LIGHTS"))
+
+    for perf in perfs.values():
         PF.bake(perf)
+    _bake_holds(spec, cast, props, n)
 
     # framing check at start / middle / end: only the camera subject must hold the safe area
     pts = {f"{subj}.{'face' if subj in cast else 'centre'}": (lambda: world_of(subj))}
@@ -121,6 +129,37 @@ def build(m, shot_id, profile):
     sc.frame_set(1)
     apply_profile(sc, profile)
     return report
+
+
+# prop pose in the hand bone's space (bone Y runs wrist -> knuckles, Z is the palm normal-ish)
+GRIP = {"default": ((0.0, 0.07, -0.03), (0, 0, 0)),
+        "coupon": ((0.0, 0.09, -0.02), (90, 0, 0)), "stamp": ((0.0, 0.08, -0.02), (90, 0, 0)),
+        "newspaper": ((0.0, 0.10, -0.03), (90, 0, 0)), "cash_stack": ((0.0, 0.06, -0.05), (0, 0, 90)),
+        "coins": ((0.0, 0.06, -0.03), (0, 0, 0)), "notebook": ((0.0, 0.08, -0.03), (90, 0, 0))}
+
+
+def _bake_holds(spec, cast, props, n):
+    """Key each held prop's world transform onto its hand every frame of the hold (unscaled by
+    the character's height); outside the hold it stays where the set put it."""
+    sc = bpy.context.scene
+    for h in spec.get("holds", []):
+        prop, rig = props[h["prop"]], cast[h["character"]]["rig"]
+        pb = rig.pose.bones[f"hand.{h.get('hand', 'R')}"]
+        off, rot = GRIP.get(h["prop"], GRIP["default"])
+        local = Matrix.Translation(off) @ Euler([math.radians(r) for r in rot]).to_matrix().to_4x4()
+        rest = prop.matrix_world.copy()
+        a, b = h.get("from", 0), h.get("to", n)
+        for f in range(n):
+            sc.frame_set(f + 1)
+            if a <= f < b:
+                m = rig.matrix_world @ pb.matrix
+                loc, q, _ = m.decompose()
+                prop.matrix_world = Matrix.LocRotScale(loc, q, None) @ local
+            else:
+                prop.matrix_world = rest
+            prop.keyframe_insert("location", frame=f + 1)
+            prop.keyframe_insert("rotation_euler", frame=f + 1)
+    sc.frame_set(1)
 
 
 def apply_profile(sc, prof):

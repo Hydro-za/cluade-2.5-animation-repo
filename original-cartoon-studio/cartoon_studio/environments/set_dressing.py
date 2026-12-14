@@ -295,9 +295,9 @@ def story_prop(kind, coll, loc, yaw=0):
                  G.box("cash_band", (0.03, 0.072, 0.052), loc=(0, 0, 0.025), mat=band, collection=coll)]
     elif kind == "coins":
         silver = M.metal("CS_Coin", "#b8b3a8", rough=0.3)
-        parts = [G.cylinder("coin", 0.012, 0.002, loc=(dx, dy, 0.001 + 0.002 * i), mat=silver, sides=16,
-                            collection=coll)
-                 for i, (dx, dy) in enumerate(((0, 0), (0.002, 0.001), (0.03, 0.01)))]
+        parts = [G.cylinder("coin", 0.019, 0.004, loc=(dx, dy, 0.002 + 0.004 * i), mat=silver, sides=20,
+                            bevel_w=0.001, collection=coll)
+                 for i, (dx, dy) in enumerate(((0, 0), (0.004, 0.002), (-0.003, 0.003), (0.035, 0.012)))]
     elif kind == "newspaper":
         paper = M.paint("CS_Newsprint", "#e6dfcc", rough=0.85, var=0.05)
         ink = M.paint("CS_NewsInk", "#1d1a1c", rough=0.7)
