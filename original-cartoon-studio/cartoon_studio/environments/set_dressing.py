@@ -252,6 +252,10 @@ def story_prop(kind, coll, loc, yaw=0):
                  G.box("box_tape", (0.43, 0.06, 0.305), loc=(0, 0, 0.152), mat=tape, collection=coll),
                  G.box("box_label", (0.12, 0.002, 0.08), loc=(0.08, -0.161, 0.15),
                        mat=M.paint("CS_Label", "white", rough=0.5), collection=coll)]
+        # no address, just a hand-stamped question mark: the box's whole story in one glyph
+        q = text_obj("box_stamp", "?", coll, 0.2, M.paint("CS_StampInk", "#7a1f1f", rough=0.7),
+                     extrude=0.0006, loc=(-0.09, -0.1608, 0.15))
+        parts.append(q)
     elif kind == "smartphone":
         body = M.paint("CS_PhoneBody", "#1b1c1f", rough=0.25, coat=0.8)
         scr = M.emissive("CS_PhoneScreen", "#9fd0ff", 2.0)

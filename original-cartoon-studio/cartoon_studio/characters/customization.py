@@ -457,7 +457,7 @@ def build_character(char_id, data, coll_parent=None):
     head, mouth = E.build_head(char_id, rig, skin, brow, coll)
     top, cov_t, top_x = build_top(char_id, data.get("top", {}), rig, coll)
     bottom, cov_b, bot_x = build_bottom(char_id, data.get("bottom", {}), rig, coll,
-                                        tucked=data.get("top", {}).get("style") == "collared")
+                                        tucked=data.get("top", {}).get("tucked", False))
     shoes = build_shoes(char_id, data.get("shoes", {}), rig, coll)
     hair_obs = build_hair(char_id, hair, rig, coll)
     acc = build_accessories(char_id, data.get("accessories", []), rig, coll)

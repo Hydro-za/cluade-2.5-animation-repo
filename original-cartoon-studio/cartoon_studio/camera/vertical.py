@@ -52,12 +52,13 @@ def frame_params(size, lens=None):
     return lens, h, dist
 
 
-def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=None):
+def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=None, centred=False):
     """Create and animate the shot camera.
 
     spec: manifest camera dict (size, angle, movement, optional lens, azimuth, height_offset)
     subject_eye: world position of the subject's eyes (or a prop centre for inserts)
     follow: optional callable frame -> Vector, the subject's eye position per frame
+    centred: frame the subject at mid-height (props) instead of on the eye line (characters)
     """
     cd = bpy.data.cameras.new(name)
     cd.sensor_fit, cd.sensor_height = "VERTICAL", SENSOR_H
@@ -90,7 +91,7 @@ def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=No
         lat = Vector((math.cos(yaw), math.sin(yaw), 0)) * (l0 + (l1 - l0) * t)
         # aim point: eyes on the upper third -> aim below the eyes by (0.5 - EYE_LINE) of frame height
         frame_h = h * d / dist
-        aim = eye - Vector((0, 0, (0.5 - EYE_LINE) * frame_h)) + lat
+        aim = eye - Vector((0, 0, (0.0 if centred else 0.5 - EYE_LINE) * frame_h)) + lat
         aim += Vector((math.cos(yaw), math.sin(yaw), 0)) * (pan[0] + (pan[1] - pan[0]) * t) * frame_h * 0.4
         pos = aim + out * d * math.cos(pitch) + Vector((0, 0, d * math.sin(pitch) + r0 + (r1 - r0) * t))
         pos.z = max(0.25, pos.z)

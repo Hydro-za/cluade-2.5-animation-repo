@@ -93,7 +93,8 @@ def build(m, shot_id, profile):
         eye, facing = world_of(subj), cast[subj]["facing"]
     else:
         eye, facing = world_of(subj), 0.0
-    cam = CAM.build("CAM_" + shot_id, G.collection("CAMERA"), cam_spec, eye, facing, n)
+    cam = CAM.build("CAM_" + shot_id, G.collection("CAMERA"), cam_spec, eye, facing, n,
+                    centred=subj not in cast)
 
     # lights designed around the camera and subject
     sc.frame_set(1)
@@ -112,8 +113,8 @@ def build(m, shot_id, profile):
                             seed=zlib.crc32(cid.encode()))
         PF.bake(perf)
 
-    # framing check at start / middle / end
-    pts = {f"{c}.face": (lambda c=c: world_of(c)) for c in cast}
+    # framing check at start / middle / end: only the camera subject must hold the safe area
+    pts = {f"{subj}.{'face' if subj in cast else 'centre'}": (lambda: world_of(subj))}
     for fr in (1, max(1, n // 2), n):
         sc.frame_set(fr)
         report["warnings"] += CAM.check_framing(cam, {k: f() for k, f in pts.items()}, fr)
