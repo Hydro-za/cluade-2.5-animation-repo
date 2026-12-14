@@ -1,6 +1,6 @@
 # ponzi_001: "The Ponzi scheme, explained"  (DRAFT: awaiting approval)
 
-Length: ~147 words ≈ 55-60 s at a brisk documentary pace. The final timing comes from the
+Length: 143 words (rule: under 145) ≈ 50-55 s at a brisk documentary pace. The final timing comes from the
 ElevenLabs MP3. Facts and sources: SOURCES.md.
 
 ## Hook options (pick one; A is in the script)
@@ -12,11 +12,11 @@ ElevenLabs MP3. Facts and sources: SOURCES.md.
 
 In 1920, one man promised fifty percent profit in forty-five days. And for months, he actually paid it.
 
-Charles Ponzi said his secret was a postal reply coupon. Buy one cheap in a country with a weak currency, swap it in America for a stamp worth more.
+Charles Ponzi's secret, he said, was a postal reply coupon. Buy one cheap in a country with a weak currency, swap it in America for a stamp worth more.
 
-But Ponzi barely bought any. He paid his early investors with money from the new ones. Word spread. By summer, crowds lined School Street in Boston to hand him their savings: about fifteen million dollars in eight months.
+But Ponzi barely bought any. He paid his early investors with money from the new ones. Word spread. By summer, crowds lined Boston's School Street to hand him their savings: about fifteen million dollars in eight months.
 
-Then the Boston Post started digging. Experts said there weren't enough coupons in the world to make his numbers work. And the paper found his past: prison in Canada, for forgery.
+Then the Boston Post started digging. Experts said not enough coupons existed to make his numbers work. And the paper found his past: prison in Canada, for forgery.
 
 On August twelfth, Ponzi surrendered. Auditors found sixty-one dollars' worth of coupons. Investors got back less than thirty cents on the dollar.
 
@@ -31,7 +31,7 @@ His trick still carries his name. The Ponzi scheme.
 |---|-----------|---------|-----------------|--------------------------|---------|
 | 1 | "In 1920 ... forty-five days." | Hook | Ponzi at his desk slaps a big sign "50% IN 45 DAYS"; push in | Ponzi; office; sign | confident grin |
 | 2 | "And for months, he actually paid it." | Payoff of hook | Investor receives a stack of cash at the counter, jaw drops | Ponzi, investor; office counter; cash stack | shocked, happy |
-| 3 | "Charles Ponzi said ... postal reply coupon." | Introduce the gimmick | Insert: Ponzi holds a coupon up to camera like a magician | Ponzi; coupon prop | sly |
+| 3 | "Charles Ponzi's secret ... postal reply coupon." | Introduce the gimmick | Insert: Ponzi holds a coupon up to camera like a magician | Ponzi; coupon prop | sly |
 | 4 | "Buy one cheap ... worth more." | Explain arbitrage | Coupon slides across a map from Europe to America, turns into a bigger stamp | coupon, stamp, simple map card | (graphic beat) |
 | 5 | "But Ponzi barely bought any." | Turn | Ponzi opens a drawer: nearly empty; shifty eyes | Ponzi; desk drawer | guilty |
 | 6 | "He paid his early investors ... new ones." | The mechanism | Cash from a new investor passes behind Ponzi's back straight to an earlier one | Ponzi, 2 investors | sneaky / oblivious |

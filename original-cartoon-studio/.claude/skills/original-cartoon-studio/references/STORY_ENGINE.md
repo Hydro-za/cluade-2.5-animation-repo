@@ -75,6 +75,8 @@ The chosen hook must be truthful, specific, easy to understand when heard once, 
 
 ## 4. Story structure for 45–60 seconds
 
+**Hard limit (owner rule):** the narration script must be UNDER 145 words. Count only the spoken words; cut, never pad.
+
 Use a flexible structure:
 1. Hook (first 1–2 seconds).
 2. Essential setup.
