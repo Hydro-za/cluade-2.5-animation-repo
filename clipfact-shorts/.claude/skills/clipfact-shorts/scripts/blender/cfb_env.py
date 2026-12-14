@@ -283,6 +283,130 @@ def street_prop(kind, rng):
     return out
 
 
+CAR_COLOURS = ["#9e2b27", "#2f5378", "#d8d3c7", "#3d5f4a", "#b8922e", "#585d64", "#7c2c42", "#ece9e2", "#20262e"]
+# x, z_bottom, z_belt, z_roof, half width: a compact hatchback, nose at +x
+CAR_SECTIONS = [(-2.02, 0.40, 0.80, 0.84, 0.74), (-1.96, 0.30, 0.90, 1.00, 0.83), (-1.80, 0.26, 0.94, 1.24, 0.87),
+                (-1.45, 0.26, 0.95, 1.43, 0.88), (-1.00, 0.26, 0.95, 1.48, 0.88), (-0.45, 0.26, 0.94, 1.50, 0.88),
+                (0.05, 0.26, 0.93, 1.49, 0.88), (0.50, 0.26, 0.92, 1.42, 0.88), (0.85, 0.26, 0.90, 1.16, 0.88),
+                (1.15, 0.26, 0.86, 0.92, 0.88), (1.50, 0.26, 0.82, 0.86, 0.87), (1.80, 0.28, 0.77, 0.80, 0.85),
+                (1.95, 0.33, 0.71, 0.73, 0.80), (2.02, 0.42, 0.62, 0.63, 0.70)]
+
+
+def mat_carpaint(name, color, metallic=0.25):
+    """Clear-coated car paint: sharp sky reflections on top of a satin base. This is what stops cars reading as plastic toys."""
+    m, n, l = C.new_mat(name)
+    if n is None:
+        return m
+    b = n.new("ShaderNodeBsdfPrincipled")
+    b.inputs["Base Color"].default_value = C.hexrgb(color)
+    b.inputs["Metallic"].default_value, b.inputs["Roughness"].default_value = metallic, 0.38
+    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 1.0, 0.04
+    return C._finish(m, b.outputs[0], n, l)
+
+
+def mat_lens(name, color, glow):
+    """Lamp lens: glossy coated plastic that glows, so it catches reflections instead of reading as a flat sticker."""
+    m, n, l = C.new_mat(name)
+    if n is None:
+        return m
+    b = n.new("ShaderNodeBsdfPrincipled")
+    c = C.hexrgb(color)
+    b.inputs["Base Color"].default_value = (c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, 1)
+    b.inputs["Roughness"].default_value, b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.2, 1.0, 0.02
+    b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = c, glow
+    return C._finish(m, b.outputs[0], n, l)
+
+
+def car_parts(r):
+    """Car body as one loft of rounded cross-sections (subdivided), glass as faces of the same surface, wheel arches
+    cut with booleans and lined dark; tyres with sidewalls, alloy rims, lights, bumpers, mirrors. Local coords."""
+    import bmesh
+    out = []
+    P = lambda *a, **k: out.append(C.prim(*a, **k)) or out[-1]
+    B = lambda *a, **k: out.append(C.box(*a, **k)) or out[-1]
+    col = r.choice(CAR_COLOURS)
+    paint = mat_carpaint("CF_CarPaint" + col, col, metallic=r.choice([0.0, 0.3, 0.5]))
+    roof_c = r.choice(["#ece9e2", "#20262e"]) if r.random() < 0.3 else col
+    roofp = mat_carpaint("CF_CarPaint" + roof_c, roof_c) if roof_c != col else paint
+    glass = C.mat_glass("CF_CarGlass", "#3c4c5a")
+    trim = M("CF_CarTrim", "#1e2024", var=0.04, rough=0.55)
+    chrome = mat_carpaint("CF_Chrome", "#cfd3da", metallic=1.0)
+    # --- body loft: 18-point loop per section (bottom centre, +y side up over the roof, -y side back down)
+    bm = bmesh.new()
+    loops = []
+    for sx, zb, zbelt, zroof, w in CAR_SECTIONS:
+        gh = max(0.0, zroof - zbelt)
+        cab = min(1.0, max(0.0, (gh - 0.06) / 0.3))
+        wr = w * 0.9 * (1 - cab) + 0.69 * cab                  # glasshouse tucks in (tumblehome) where there is a cabin
+        half = [(0.0, zb), (0.8 * w, zb), (w, zb + 0.14), (w, (zb + zbelt) / 2 + 0.05), (0.98 * w, zbelt - 0.07), (0.93 * w, zbelt),
+                (wr + 0.03 * (1 - cab), zbelt + 0.12 * gh + 0.01), (wr * 0.93, zbelt + 0.86 * gh), (wr * 0.55, zroof), (0.0, zroof + 0.015)]
+        ring = half + [(-py, pz) for py, pz in half[-2:0:-1]]
+        loops.append([bm.verts.new((sx, py, pz)) for py, pz in ring])
+    N = len(loops[0])
+    def kind(xm, j):                                      # material per face: 0 paint, 1 glass, 2 roof
+        seg = min(j, N - 1 - j)                           # mirrored segment index 0..8
+        if seg == 6 and -1.42 < xm < 0.5 and not (-0.5 < xm < -0.32):
+            return 1                                      # side windows, B-pillar left as paint
+        if seg >= 7 and (0.5 < xm < 1.12 or -1.88 < xm < -1.47):
+            return 1                                      # windscreen, rear window
+        if seg >= 7 and -1.47 <= xm <= 0.5:
+            return 2
+        return 0
+    for i in range(len(loops) - 1):
+        xm = (CAR_SECTIONS[i][0] + CAR_SECTIONS[i + 1][0]) / 2
+        for j in range(N):
+            f = bm.faces.new((loops[i][j], loops[i][(j + 1) % N], loops[i + 1][(j + 1) % N], loops[i + 1][j]))
+            f.material_index, f.smooth = kind(xm, j), True
+    for lp in (loops[0], loops[-1]):
+        f = bm.faces.new(lp); f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    try:                                                   # keep the shoulder and sill lines crisp under subdivision
+        cr = bm.edges.layers.float.new("crease_edge")
+        for i in range(len(loops) - 1):
+            for j in (5, N - 5, 2, N - 2):
+                e = bm.edges.get((loops[i][j], loops[i + 1][j]))
+                if e:
+                    e[cr] = 0.55
+    except Exception:
+        pass
+    me = bpy.data.meshes.new("car_body"); bm.to_mesh(me); bm.free()
+    for mt in (paint, glass, roofp):
+        me.materials.append(mt)
+    body = C.link(bpy.data.objects.new("car_body", me), "PROPS")
+    sub = body.modifiers.new("smooth", "SUBSURF"); sub.levels, sub.render_levels = 1, 2
+    out.append(body)
+    WZ, WR = 0.34, 0.33
+    liner = M("CF_ArchLiner", "#121315", var=0.05, rough=0.9)
+    for wx in (-1.28, 1.3):
+        cut = C.prim("cyl", "car_arch_cut", (wx, 0, WZ), (WR + 0.08, WR + 0.08, 1.2), None, rot=(math.pi / 2, 0, 0), vertices=32, ink=False)
+        cut.hide_render, cut.display_type = True, "WIRE"
+        bo = body.modifiers.new("arch", "BOOLEAN"); bo.operation, bo.object = "DIFFERENCE", cut
+        out.append(cut)
+        P("cyl", "car_arch_liner", (wx, 0, WZ), (WR + 0.07, WR + 0.07, 0.83), liner, rot=(math.pi / 2, 0, 0), vertices=32, ink=False)
+        for sy in (-1, 1):
+            wy = sy * 0.74
+            P("torus", "car_tyre", (wx, wy, WZ), (1, 1, 1.45), M("CF_Tyre", "#232428", var=0.05, rough=0.85), rot=(math.pi / 2, 0, 0),
+              major_radius=WR - 0.085, minor_radius=0.085, major_segments=36, minor_segments=12)
+            P("cyl", "car_rim", (wx, wy + sy * 0.035, WZ), (WR - 0.115, WR - 0.115, 0.05), chrome, rot=(math.pi / 2, 0, 0), vertices=28, ink=False)
+            P("cyl", "car_rim_dish", (wx, wy + sy * 0.05, WZ), (WR - 0.15, WR - 0.15, 0.04), M("CF_RimDark", "#3a3d44", rough=0.4), rot=(math.pi / 2, 0, 0), vertices=24, ink=False)
+            for k in range(5):
+                B("car_spoke", (0.045, 0.03, WR - 0.13), (wx, wy + sy * 0.075, WZ), chrome, rot=(0, k * 2 * math.pi / 5 + 0.3, 0), ink=False)
+            P("cyl", "car_hub", (wx, wy + sy * 0.09, WZ), (0.045, 0.045, 0.02), chrome, rot=(math.pi / 2, 0, 0), vertices=12, ink=False)
+    for sy in (-1, 1):
+        P("sphere", "car_headlight", (1.93, sy * 0.57, 0.63), (0.06, 0.14, 0.055), mat_lens("CF_Headlight", "#f4f6ff", 0.8), segments=16, ring_count=8, ink=False)
+        P("sphere", "car_taillight", (-1.995, sy * 0.6, 0.74), (0.03, 0.12, 0.05), mat_lens("CF_Taillight", "#c42420", 0.7), segments=16, ring_count=8, ink=False)
+        P("sphere", "car_mirror", (0.62, sy * 0.95, 1.0), (0.09, 0.08, 0.06), paint, segments=16, ring_count=8, ink=False)
+        P("sphere", "car_mirror_arm", (0.66, sy * 0.88, 0.97), (0.05, 0.05, 0.025), trim, segments=10, ring_count=6, ink=False)
+        for hx in (0.2, -0.78):                           # door handles
+            P("sphere", "car_handle", (hx, sy * 0.885, 0.86), (0.08, 0.02, 0.018), chrome, segments=12, ring_count=6, ink=False)
+        B("car_sideskirt", (2.2, 0.04, 0.07), (-0.0, sy * 0.86, 0.24), trim, bevel=0.015, ink=False)
+    for bx, bz in ((2.0, 0.3), (-2.0, 0.34)):
+        B("car_bumper", (0.18, 1.62, 0.16), (bx, 0, bz), trim, bevel=0.06, ink=False)
+        B("car_plate", (0.02, 0.44, 0.11), (bx + (0.095 if bx > 0 else -0.095), 0, bz + 0.03), M("CF_Plate", "#f1ede2", rough=0.4), ink=False)
+    B("car_grille", (0.06, 0.82, 0.12), (2.0, 0, 0.48), trim, bevel=0.03, ink=False)
+    return out
+
+
 def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
     x, y, z = loc
     out = []
@@ -475,81 +599,13 @@ def prop(kind, loc, rot_z=0.0, rng=None, scale=1.0, night=False):
         for sx in (-1, 1):
             B("post", (0.22, 0.22, 2.6), (x + sx * 1.35, y, 0), tw, rot=(0, math.radians(sx * -3), 0))
         B("header", (3.1, 0.26, 0.26), (x, y, 2.55), tw)
-    elif kind == "car":                                # town car: extruded side profile with wheel arches; x = forward
+    elif kind == "car":                                # town car: lofted, subdivided body, cut wheel arches, clear-coat paint; x = forward
         r = rng or C.seeded(int(abs(x * 13 + y * 7)) + 1)
         root = C.link(bpy.data.objects.new("car", None), "PROPS")
         root.location, root.rotation_euler = (x, y, z), (0, 0, rot_z)
-        col = r.choice(["#d8463a", "#3d71c4", "#f2c14e", "#5fb35a", "#f1ece0", "#e07a5f", "#6b4a6e"])
-        paint = M("CF_CarPaint" + col, col, var=0.05, rough=0.3)
-        tyre, chrome = M("CF_Tyre", "#2c2a33", var=0.05, rough=0.8), M("CF_Chrome", "#c9ccd4", rough=0.25)
-        trim, rim = M("CF_CarTrim", "#2a2830", var=0.04, rough=0.6), M("CF_Rim", "#9a9ca6", rough=0.35)
-        glass = C.mat_glass("CF_CarGlass", "#5f7f96")
-        W, WR, WZ, AR = 0.89, 0.34, 0.34, 0.44                  # half width, wheel radius, wheel centre z, arch radius
-        th = math.asin((WZ - 0.22) / AR)
-        prof = [(-2.05, 0.22)]
-        for cx in (-1.3, 1.3):                                     # sill line with a wheel arch cut over each wheel
-            prof += [(cx + AR * math.cos(a_), WZ + AR * math.sin(a_))
-                     for a_ in [math.pi + th - (math.pi + 2 * th) * i / 10 for i in range(11)]]
-        prof += [(2.05, 0.22), (2.12, 0.45), (2.04, 0.74), (1.4, 0.84), (0.75, 0.92), (-0.1, 1.42), (-1.2, 1.40),
-                 (-1.85, 0.98), (-2.08, 0.9), (-2.12, 0.45)]
-        n = len(prof)
-        v = [(px, -W, pz) for px, pz in prof] + [(px, W, pz) for px, pz in prof]
-        f = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-        body = C.mesh_object("car_body", v, f)
-        body.data.materials.append(paint)
-        import bmesh
-        bm = bmesh.new(); bm.from_mesh(body.data)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        bm.to_mesh(body.data); bm.free()
-        bv = body.modifiers.new("bevel", "BEVEL")
-        bv.width, bv.segments, bv.limit_method, bv.angle_limit = 0.06, 3, "ANGLE", math.radians(25)
-        C.add_ink(body)
-        out.append(body)
-        for sy in (-1, 1):                                          # side glass split by a B-pillar
-            yy = sy * (W + 0.004)
-            for pts in ([(0.58, 0.97), (-0.12, 1.35), (-0.36, 1.35), (-0.36, 0.97)],
-                        [(-0.5, 0.97), (-0.5, 1.35), (-1.17, 1.34), (-1.72, 0.99)]):
-                gv = [(px, yy, pz) for px, pz in pts]
-                g = C.mesh_object("car_sideglass", gv, [tuple(range(4)) if sy < 0 else tuple(range(3, -1, -1))])
-                g.data.materials.append(glass)
-                out.append(g)
-            for dx in (0.55, -0.43):                               # door seams + handles
-                B("car_seam", (0.012, 0.01, 0.62), (dx, yy, 0.3), trim, ink=False)
-            for dx in (0.3, -0.75):
-                B("car_handle", (0.16, 0.03, 0.035), (dx, sy * (W + 0.012), 0.86), chrome, ink=False)
-            B("car_mirror", (0.1, 0.16, 0.1), (0.62, sy * (W + 0.08), 0.98), paint, bevel=0.02, ink=False)
-            B("car_sill", (2.0, 0.03, 0.06), (0.0, sy * (W + 0.006), 0.24), trim, ink=False)
-        for (x0, z0), (x1, z1), wy in (((0.75, 0.92), (-0.1, 1.42), 0.76), ((-1.2, 1.40), (-1.85, 0.98), 0.72)):
-            dx_, dz_ = x1 - x0, z1 - z0
-            L = math.hypot(dx_, dz_)
-            nx, nz = (-dz_ / L, dx_ / L) if dx_ < 0 else (dz_ / L, -dx_ / L)   # outward normal of the slope
-            if nz < 0:
-                nx, nz = -nx, -nz
-            ends = [(x0 + dx_ * t + nx * 0.012, z0 + dz_ * t + nz * 0.012) for t in (0.08, 0.92)]
-            gv = [(ends[0][0], -wy, ends[0][1]), (ends[0][0], wy, ends[0][1]), (ends[1][0], wy, ends[1][1]), (ends[1][0], -wy, ends[1][1])]
-            g = C.mesh_object("car_screen", gv, [(0, 1, 2, 3)])
-            g.data.materials.append(glass)
-            out.append(g)
-        B("car_grille", (0.04, 1.0, 0.16), (2.1, 0, 0.47), trim, ink=False)
-        for bx in (-2.12, 2.12):
-            B("car_bumper", (0.1, 1.84, 0.18), (bx, 0, 0.26), trim, bevel=0.03, ink=False)
-            B("car_plate", (0.02, 0.42, 0.11), (bx + (0.06 if bx > 0 else -0.06), 0, 0.3), M("CF_Plate", "#f3efe2", rough=0.4), ink=False)
-        B("car_under", (3.9, 1.6, 0.1), (0, 0, 0.14), trim, ink=False)
-        for sy in (-0.62, 0.62):
-            P("sphere", "headlight", (2.06, sy, 0.62), (0.05, 0.16, 0.08), C.mat_emit("CF_Headlight", "#fff6d8", 4.0), ink=False)
-            B("taillight", (0.05, 0.32, 0.11), (-2.08, sy, 0.66), C.mat_emit("CF_Taillight", "#e8322e", 3.0), ink=False)
-        for wx in (-1.3, 1.3):
-            for wy in (-0.8, 0.8):
-                sgn = 1 if wy > 0 else -1
-                P("torus", "car_tyre", (wx, wy, WZ), (1, 1, 1.6), tyre, rot=(math.pi / 2, 0, 0),
-                  major_radius=WR - 0.07, minor_radius=0.07)
-                P("cyl", "car_rim", (wx, wy + sgn * 0.02, WZ), (WR - 0.1, WR - 0.1, 0.06), rim, rot=(math.pi / 2, 0, 0), vertices=20, ink=False)
-                P("cyl", "car_hub", (wx, wy + sgn * 0.085, WZ), (0.06, 0.06, 0.02), chrome, rot=(math.pi / 2, 0, 0), vertices=12, ink=False)
-                for k in range(5):                                   # spokes
-                    B("car_spoke", (0.03, 0.02, WR - 0.12), (wx, wy + sgn * 0.08, WZ), trim,
-                      rot=(0, k * 2 * math.pi / 5, 0), ink=False)
-        for o in out:
+        for o in car_parts(r):
             o.parent = root
+            out.append(o)
         out.append(root)
     elif kind == "propcar":                            # wind-powered downwind cart: 3 wheels, big rotor on a pylon; x = forward
         s = scale
