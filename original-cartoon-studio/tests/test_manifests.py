@@ -49,3 +49,29 @@ class TestManifest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDirection(unittest.TestCase):
+    def test_word_cue_lands_on_spoken_word(self):
+        m = json.loads((ROOT / "productions" / "ponzi_001" / "manifest.json").read_text())
+        s = m["shots"][8]  # s09_millions: "about fifteen million dollars..."
+        s["performance"].append({"character": "ponzi", "word": "million", "accent": True})
+        self.assertEqual(manifests.resolve_word_cues(m, ROOT / "productions" / "ponzi_001"), [])
+        self.assertTrue(0 < s["performance"][-1]["frame"] < s["end_frame"] - s["start_frame"])
+        s["performance"].append({"character": "ponzi", "word": "banana"})
+        e = manifests.resolve_word_cues(m, ROOT / "productions" / "ponzi_001")
+        self.assertTrue(any("banana" in x for x in e), e)
+
+    def test_bad_transition_and_repeat_warning(self):
+        e = errs(lambda m: m["shots"][1].update(transition_in="star_wipe"))
+        self.assertTrue(any("transition_in" in x for x in e), e)
+        m = copy.deepcopy(GOOD)
+        m["shots"][1].update(location=m["shots"][0]["location"], camera=dict(m["shots"][0]["camera"]))
+        self.assertTrue(any("vary the setup" in x for x in manifests.warnings(m)))
+
+    def test_transitions_keep_length(self):
+        from cartoon_studio.editing import ffmpeg as F
+        g = F.transition_graph(["a", "b", "c"], [30, 30, 30], ["cut", "dissolve", "fade_black"])
+        self.assertIn("tpad=stop=8", g)
+        self.assertIn("offset=1.0000", g)  # incoming shot starts exactly on its own frame (30)
+        self.assertIn("color=black", g)

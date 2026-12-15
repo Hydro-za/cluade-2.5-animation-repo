@@ -14,7 +14,7 @@ from .assets import registry
 from .animation import performance as PF
 from .camera import vertical as CAM
 from .characters import base_model as B, customization as C
-from .environments import lighting as L, locations, set_dressing as D
+from .environments import lighting as L, locations, materials as M, set_dressing as D
 
 EYE_LOCAL = Vector((0.0, -0.20, 1.485))  # eyes in character space (front of the head)
 
@@ -74,20 +74,24 @@ def build(m, shot_id, profile):
 
     bpy.context.view_layer.update()
 
-    def world_of(name):
+    perfs, cam_track = {}, []
+
+    def world_of(name, f=0):
+        """World point of a look / point / camera target at shot frame f (walkers are tracked)."""
         if isinstance(name, (list, tuple)):
             return Vector(name)
+        if name in perfs and perfs[name].segs:
+            return perfs[name].matrix(f) @ EYE_LOCAL
         if name in cast:
             ch = cast[name]
             return ch["rig"].matrix_world @ EYE_LOCAL
         if name in props:
             return props[name].matrix_world.translation + Vector((0, 0, props[name].get("aim_z", 0.12)))
         if name == "camera":
-            return sc.camera.matrix_world.translation
+            return cam_track[min(f, len(cam_track) - 1)] if cam_track else sc.camera.matrix_world.translation
         raise KeyError(name)
 
     # performance (built before the camera so it can follow a walking subject; baked after)
-    perfs = {}
     for cid, ch in cast.items():
         rig = ch["rig"]
         inv = rig.matrix_world.inverted()
@@ -112,10 +116,23 @@ def build(m, shot_id, profile):
         follow = lambda fr, pf=perfs[subj]: pf.matrix(fr) @ EYE_LOCAL  # noqa: E731
     cam = CAM.build("CAM_" + shot_id, G.collection("CAMERA"), cam_spec, eye, facing, n,
                     centred=subj not in cast, follow=follow)
+    from bpy_extras import anim_utils
+    fcs = anim_utils.action_get_channelbag_for_slot(cam.animation_data.action, cam.animation_data.action_slot).fcurves
+    loc_fc = [fcs.find("location", index=i) for i in range(3)]
+    cam_track += [Vector([c.evaluate(f + 1) for c in loc_fc]) for f in range(n)]  # eyes follow a moving lens
 
     # lights designed around the camera and subject
     sc.frame_set(1)
     L.setup(spec["lighting"], cam.matrix_world.translation, eye, G.collection("LIGHTS"))
+
+    # depth layers and life around the action
+    interior = spec["location"] in INTERIORS
+    _foreground(cam_spec, cam, eye, interior)
+    for i, ex in enumerate(spec.get("extras", [])):
+        perfs[f"extra{i}"] = _extra(i, ex, variants, cast_coll, world_of, n)
+    if interior:
+        _dust(eye, cam.matrix_world.translation)
+    _haze(sc, spec, cam.matrix_world.translation, eye, interior)
 
     for perf in perfs.values():
         PF.bake(perf)
@@ -167,6 +184,93 @@ def _bake_holds(spec, cast, props, n):
             prop.keyframe_insert("rotation_euler", frame=f + 1)
             prop.keyframe_insert("scale", frame=f + 1)
     sc.frame_set(1)
+
+
+INTERIORS = ("ponzi_office", "newsroom")
+FOREGROUND = {"tall_plant": D.tall_plant, "street_lamp": D.street_lamp, "tree": D.tree, "hydrant": D.hydrant,
+              "bench": D.bench}
+FG_HALF_W = {"tall_plant": 0.32, "street_lamp": 0.12, "tree": 1.0, "hydrant": 0.15, "bench": 0.8}  # m
+HAZE = {"interior_warm": ((1.0, 0.86, 0.68), 0.10), "golden_hour_exterior": ((1.0, 0.84, 0.62), 0.22),
+        "overcast_day_exterior": ((0.82, 0.86, 0.92), 0.25), "night_street": ((0.10, 0.12, 0.2), 0.3)}
+
+
+def _foreground(cam_spec, cam, eye, interior):
+    """camera.foreground: a prop near the lens at one frame edge (defocused by the shot's DOF): the
+    foreground layer of foreground / midground / background, and parallax when the camera moves."""
+    kind = cam_spec.get("foreground")
+    if not kind:
+        return
+    kind = {"auto": "tall_plant" if interior else "street_lamp"}.get(kind, kind)
+    sc = bpy.context.scene
+    sc.frame_set((sc.frame_start + sc.frame_end) // 2)  # mid-move: parallax swings both ways
+    c = cam.matrix_world.translation.copy()
+    sc.frame_set(1)
+    fwd = Vector((eye.x - c.x, eye.y - c.y, 0))
+    dist = fwd.length
+    fwd.normalize()
+    right = Vector((fwd.y, -fwd.x, 0))
+    depth = max(0.6, 0.45 * dist)
+    half_w = depth * (CAM.SENSOR_H * config.WIDTH / config.HEIGHT) / 2 / cam.data.lens
+    side = cam_spec.get("foreground_side", 1)
+    # centre just outside the frame edge: only a quarter of the object's width cuts into frame
+    pos = c + fwd * depth + right * side * (half_w + 0.75 * FG_HALF_W[kind])
+    FOREGROUND[kind](G.collection("FOREGROUND"), (pos.x, pos.y, 0.0), 0)
+
+
+def _extra(i, ex, variants, coll, world_of, n):
+    """Background extra crossing the set: {'variant', 'from': [x, y], 'to': [x, y], 'frame'?, 'speed'?}."""
+    ch = C.build_character(f"extra{i}", variants[ex["variant"]], coll)
+    rig = ch["rig"]
+    a, b = Vector((*ex["from"], 0.0)), Vector((*ex["to"], 0.0))
+    rig.location = a
+    rig.rotation_euler.z = math.atan2(b.x - a.x, -(b.y - a.y))
+    bpy.context.view_layer.update()
+    inv = rig.matrix_world.inverted()
+    beats = [{"frame": 0, "action": "idle", "expression": ex.get("expression", "neutral")},
+             {"frame": ex.get("frame", 0), "walk_to": list(ex["to"]), "speed": ex.get("speed", 1.1)}]
+    return PF.Performer(rig, f"extra{i}", beats, [], n, lambda w, inv=inv: inv @ Vector(w), world_of,
+                        seed=97 + i)
+
+
+def _dust(eye, cam_pos):
+    """Dust motes drifting in the light between lens and subject (interiors)."""
+    coll = G.collection("DUST")
+    mat = M.emissive("CS_Dust", "#fff1d6", 0.6)
+    rng = __import__("random").Random(7)
+    for k in range(36):
+        u = rng.uniform(0.15, 0.9)
+        p = cam_pos.lerp(eye, u) + Vector((rng.uniform(-1, 1), rng.uniform(-0.5, 0.5), rng.uniform(-0.6, 0.9))) * (0.4 + u)
+        mote = G.sphere("dust", rng.uniform(0.003, 0.006), loc=p, mat=mat, collection=coll, segs=6, rings=4)
+        G.sway(mote, rng.uniform(0.03, 0.08), rng.uniform(5, 9), axis=2, phase=k, path="location")
+        G.sway(mote, rng.uniform(0.03, 0.06), rng.uniform(6, 11), axis=0, phase=k * 1.7, path="location")
+
+
+def _haze(sc, spec, cam_pos, eye, interior):
+    """Atmospheric depth: the mist pass blends distance into the lighting's haze colour (shot 'haze'
+    overrides strength; 0 turns it off). Starts just behind the subject so faces stay clean."""
+    col, k = HAZE.get(spec["lighting"], ((0.8, 0.8, 0.8), 0.15))
+    k = spec.get("haze", k)
+    if k <= 0:
+        return
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("World")
+    sc.view_layers[0].use_pass_mist = True
+    ms = sc.world.mist_settings
+    ms.start, ms.depth, ms.falloff = (cam_pos - eye).length + 0.5, 6.0 if interior else 30.0, "LINEAR"
+    ng = bpy.data.node_groups.new("CS_Haze", "CompositorNodeTree")
+    sc.compositing_node_group = ng
+    N, Ln = ng.nodes, ng.links
+    rl, out = N.new("CompositorNodeRLayers"), N.new("NodeGroupOutput")
+    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    mul = N.new("ShaderNodeMath")
+    mul.operation, mul.inputs[1].default_value = "MULTIPLY", k
+    mix = N.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    Ln.new(rl.outputs["Mist"], mul.inputs[0])
+    Ln.new(mul.outputs[0], mix.inputs["Factor"])
+    Ln.new(rl.outputs["Image"], mix.inputs[6])
+    mix.inputs[7].default_value = (*col, 1.0)
+    Ln.new(mix.outputs[2], out.inputs[0])
 
 
 def apply_profile(sc, prof):

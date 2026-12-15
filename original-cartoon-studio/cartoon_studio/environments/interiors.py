@@ -77,7 +77,15 @@ def _pendants(coll, xs, lit=1.0):
         bulb = G.sphere("pendant_bulb", 0.06, loc=(x, y, H - 0.84), mat=glow, collection=coll, segs=12, rings=6)
         cord = G.cylinder("pendant_cord", 0.006, 0.7, loc=(x, y, H - 0.33), mat=M.paint("CS_Cord", "#222"),
                           collection=coll, sides=6)
-        out += [shade, bulb, cord]
+        pivot = bpy.data.objects.new("pendant_pivot", None)
+        coll.objects.link(pivot)
+        pivot.location = (x, y, H)
+        for ob in (shade, bulb, cord):  # children keep their place: pivot has no rotation yet
+            ob.parent = pivot
+            ob.location -= pivot.location
+        G.sway(pivot, 1.6, 3.4 + 0.5 * x, axis=0, phase=x)
+        G.sway(pivot, 1.0, 4.1 + 0.3 * y, axis=1, phase=y)
+        out += [shade, bulb, cord, pivot]
     ld = bpy.data.lights.new("office_ceiling_bounce", "AREA")
     ld.shape, ld.size, ld.size_y = "RECTANGLE", 5.0, 4.0
     ld.energy, ld.color = 260 * lit, (1.0, 0.86, 0.68)

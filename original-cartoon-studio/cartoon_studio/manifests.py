@@ -26,10 +26,39 @@ def load(path):
     path = Path(path)
     m = json.loads(path.read_text())
     m["_path"] = str(path.resolve())
-    errors = validate(m, base=path.parent)
+    errors = resolve_word_cues(m, path.parent) + validate(m, base=path.parent)
     if errors:
         raise ManifestError(errors)
     return m
+
+
+def _norm(w):
+    return re.sub(r"[^a-z0-9%$]", "", w.lower())
+
+
+def resolve_word_cues(m, base):
+    """Beats may say {'word': 'fifteen'} (or 'fifteen#2' for its 2nd use inside the shot, and
+    'offset': frames) instead of 'frame': the beat lands on that word of the narration, read from
+    audio.timing_source, so acting stays locked to the voiceover. Returns errors."""
+    src = (m.get("audio") or {}).get("timing_source")
+    cued = [(s, b) for s in m.get("shots", []) for b in s.get("performance", []) if "word" in b]
+    if not cued:
+        return []
+    if not src or not (Path(base) / src).is_file():
+        return ["performance beats use 'word' cues but audio.timing_source is missing"]
+    words = json.loads((Path(base) / src).read_text())["words"]
+    e = []
+    for s, b in cued:
+        w, _, nth = str(b["word"]).partition("#")
+        hits = [x for x in words if _norm(x["w"]) == _norm(w)
+                and s["start_frame"] <= round(x["s"] * config.FPS) < s["end_frame"]]
+        k = int(nth or 1)
+        if len(hits) < k:
+            e.append(f"shot {s['id']}: word cue {b['word']!r} is not spoken during this shot")
+            continue
+        b["frame"] = max(0, min(s["end_frame"] - s["start_frame"] - 1,
+                                round(hits[k - 1]["s"] * config.FPS) - s["start_frame"] + b.get("offset", 0)))
+    return e
 
 
 def shot(m, shot_id):
@@ -118,7 +147,7 @@ def validate(m, base=None):
             if len(blk.get("position", [])) != 2:
                 e.append(f"{where}: blocking.{c}.position needs [x, y]")
 
-        targets = set(chars) | set(prop_ids) | {"camera"}
+        targets = set(chars) | set(prop_ids) | {"camera"} | {f"extra{j}" for j in range(len(s.get("extras", [])))}
         for j, beat in enumerate(s.get("performance", [])):
             bw = f"{where} performance[{j}]"
             if beat.get("character") not in chars:
@@ -148,6 +177,16 @@ def validate(m, base=None):
                 e.append(f"{hw}: hand must be 'L' or 'R'")
             if not (0 <= h.get("from", 0) < h.get("to", n) <= n):
                 e.append(f"{hw}: needs 0 <= from < to <= {n}")
+        if s.get("transition_in", "cut") not in TRANSITIONS:
+            e.append(f"{where}: transition_in {s.get('transition_in')!r} not in {list(TRANSITIONS)}")
+        for j, ex in enumerate(s.get("extras", [])):
+            if ex.get("variant") not in known_chars:
+                e.append(f"{where} extras[{j}]: unknown character variant {ex.get('variant')!r}")
+            if not (len(ex.get("from", [])) == 2 and len(ex.get("to", [])) == 2):
+                e.append(f"{where} extras[{j}]: needs from [x, y] and to [x, y]")
+        fg = cam.get("foreground")
+        if fg is not None and fg not in FOREGROUNDS:
+            e.append(f"{where}: camera.foreground {fg!r} not in {list(FOREGROUNDS)}")
         if not isinstance(s.get("dressing", {}), dict):
             e.append(f"{where}: dressing must be an object")
         for j, sp in enumerate(s.get("speech", [])):
@@ -156,6 +195,42 @@ def validate(m, base=None):
             if not (0 <= sp.get("start", -1) < sp.get("end", -1) <= n):
                 e.append(f"{where} speech[{j}]: needs 0 <= start < end <= {n}")
     return e
+
+
+TRANSITIONS = ("cut", "dissolve", "whip", "fade_black", "flash")  # editing/ffmpeg.py
+FOREGROUNDS = ("auto", "tall_plant", "street_lamp", "tree", "hydrant", "bench")  # scene_builder.py
+MAX_STILL = 60  # frames a character may go without a new beat (the life layer only fills in)
+
+
+def warnings(m):
+    """Direction notes (not errors): repeated camera setups or poses between neighbouring shots,
+    and characters left without a story beat for too long."""
+    w, prev = [], None
+    for s in m.get("shots", []):
+        c = s["camera"]
+        setup = (s["location"], c.get("size"), c.get("angle"), c.get("movement"))
+        if prev:
+            pc = prev["camera"]
+            if setup == (prev["location"], pc.get("size"), pc.get("angle"), pc.get("movement")):
+                w.append(f"shot {s['id']}: same location, size, angle and move as {prev['id']}: vary the setup")
+            elif (c.get("size"), c.get("angle")) == (pc.get("size"), pc.get("angle")) and \
+                    abs(c.get("azimuth", 25) - pc.get("azimuth", 25)) < 12 and s["location"] == prev["location"]:
+                w.append(f"shot {s['id']}: camera angle nearly repeats {prev['id']}")
+            for ch in set(s["characters"]) & set(prev["characters"]):
+                acts = lambda sh: [b.get("action") for b in sh.get("performance", [])  # noqa: E731
+                                   if b.get("character") == ch and "action" in b]
+                if acts(s) and acts(s) == acts(prev):
+                    w.append(f"shot {s['id']}: {ch} repeats the same actions as in {prev['id']}")
+        n = s["end_frame"] - s["start_frame"]
+        for ch in s["characters"]:
+            fr = sorted({0, n} | {b["frame"] for b in s.get("performance", []) if b.get("character") == ch
+                                  and isinstance(b.get("frame"), int)})
+            gap = max(b - a for a, b in zip(fr, fr[1:]))
+            if gap > MAX_STILL:
+                w.append(f"shot {s['id']}: {ch} has no new beat for {gap / config.FPS:.1f} s: add an action, "
+                         f"look or accent on the narration")
+        prev = s
+    return w
 
 
 def duration_frames(m):

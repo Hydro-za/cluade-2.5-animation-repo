@@ -41,6 +41,15 @@
 - [ ] Camera movement supports the action.
 - [ ] Shot changes align with narration beats.
 
+## Direction (owner rules, see SKILL.md)
+
+- [ ] `studio.py validate` shows no WARN lines, or each one is a deliberate choice.
+- [ ] Every shot has foreground / midground / background, and something meaningful moving every second.
+- [ ] Story beats land on their narration words; big moments get a dramatic device.
+- [ ] Characters touch the props they use; no clipping into furniture or each other.
+- [ ] Transitions are chosen for meaning, and no camera setup or action repeats in neighbouring shots.
+- [ ] Animatic (`--profile animatic`) reviewed for motion before the preview render.
+
 ## Delivery
 - [ ] Narration is the supplied ElevenLabs audio.
 - [ ] Simple subtitles are accurate and readable.

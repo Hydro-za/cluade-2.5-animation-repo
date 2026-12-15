@@ -61,6 +61,8 @@ def main():
     if a.cmd == "validate":
         print(f"OK: {m['project']}: {len(m['shots'])} shots, {manifests.duration_frames(m)} frames "
               f"({manifests.duration_frames(m) / config.FPS:.2f} s)")
+        for w in manifests.warnings(m):
+            print("WARN", w)
     elif a.cmd == "stills":
         for s in shots:
             for f in R.stills(m, s, a.profile, [int(x) for x in a.frames.split(",")]):
@@ -74,7 +76,9 @@ def main():
         timing = m["audio"].get("timing_source")
         tpath = Path(m["_path"]).parent / timing if timing and timing.endswith(".json") else None
         subs = ffmpeg.write_ass(tpath, out_mp4(m, a.profile).with_suffix(".ass")) if tpath and tpath.exists() else None
-        print(ffmpeg.assemble(dirs, out_mp4(m, a.profile), audio, subs=subs))
+        print(ffmpeg.assemble(dirs, out_mp4(m, a.profile), audio, subs=subs,
+                              transitions=[s.get("transition_in", "cut") for s in m["shots"]],
+                              lengths=[s["end_frame"] - s["start_frame"] for s in m["shots"]]))
     elif a.cmd == "qa":
         mp4 = out_mp4(m, a.profile)
         rep = checks.check(mp4, manifests.duration_frames(m), bool(m["audio"].get("source")),

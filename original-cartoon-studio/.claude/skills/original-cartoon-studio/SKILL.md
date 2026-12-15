@@ -74,6 +74,23 @@ Never skip these gates for a new style or major production:
 - Gate F: animation preview.
 - Gate G: final MP4 QA.
 
+## Direction rules (owner, every production)
+
+Each rule names the manifest tool that delivers it; `studio.py validate` prints a WARN for the ones it can check.
+
+1. Continuous, natural movement: the performance life layer (breathing, fidgets, weight shifts, talking beat gestures) is always on; give each character a new beat at least every 2 s (`WARN ... no new beat`).
+2. Expressive faces and bodies: expressions, eye darts, blinks, eyes-lead-head look-ats, gestures (`point`, `shrug`, `wave`, `think`, `reach`, `react_surprise`, `hands_on_hips`) and body language in every shot.
+3. Physical interaction: characters `reach` for props and pick them up (`holds` starting at contact), present held cards, sit and stand behind real furniture; nobody clips into the set.
+4. Cinematic camera: dolly (`push_in`, `push_in_fast`, `pull_out`, `dolly_zoom`), tracking (`truck_*`, `follow`), `arc_*`, `crane_up/down`, close-ups and `punch_in` on hits; `handheld` only for tension.
+5. Composition in layers: foreground (`camera.foreground`), midground action, background set; faces on the upper third, clear of the subtitle band.
+6. Living world: swinging lamps, swaying trees, dust in interiors, and background `extras` crossing exteriors.
+7. Cinematic light: motivated key/fill/rim, real shadows and reflections, atmospheric `haze` for depth.
+8. Meaningful transitions: `transition_in` = `cut` (default) / `dissolve` (time passes) / `whip` (energy, place change) / `fade_black` (chapter, consequence) / `flash` (shock, reveal). All keep the narration sync.
+9. Sync to the narration: put story beats on spoken words (`"word": "million"`, `"accent": true`), not guessed frames.
+10. Never visually inactive while narration runs: something meaningful moves in every second of every shot.
+11. No repeats: vary size, angle, azimuth and move between neighbouring shots, and vary actions (`WARN ... repeats`).
+12. Make the big moments land: the hook, the turn and the payoff each get a dramatic device (punch-in, dolly zoom, reaction, flash, low angle).
+
 ## Technical implementation
 
 Use Blender as the 3D foundation. Build a modular Python production framework around it. Do not attempt to build a new general-purpose renderer in the first release. See `references/ARCHITECTURE.md`.

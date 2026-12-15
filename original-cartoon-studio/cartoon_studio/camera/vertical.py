@@ -36,7 +36,14 @@ MOVES = {  # movement -> (distance scale start, end, yaw deg start, end, lateral
     "orbit_right": (1, 1, 14, -14, 0, 0, 0, 0),
     "reveal_up": (1.05, 1.0, 0, 0, 0, 0, -0.6, 0),
     "follow": (1, 1, 0, 0, 0, 0, 0, 0),
+    "push_in_fast": (1.45, 1.0, 0, 0, 0, 0, 0, 0),      # eased over the first 40% of the shot
+    "arc_left": (1.08, 1.0, -30, 8, 0, 0, 0, 0),
+    "arc_right": (1.08, 1.0, 30, -8, 0, 0, 0, 0),
+    "crane_up": (1.08, 1.0, 0, 0, 0, 0, -0.55, 0.45),
+    "crane_down": (1.0, 1.08, 0, 0, 0, 0, 0.7, -0.1),
+    "dolly_zoom": (1.8, 1.0, 0, 0, 0, 0, 0, 0),          # lens tracks distance: subject size holds
 }
+FAST = ("push_in_fast",)
 
 
 def ease(t):
@@ -79,25 +86,40 @@ def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=No
     cd.dof.focus_object = focus
     cd.dof.aperture_fstop = spec.get("fstop", F_STOP[spec["size"]])
 
-    step = 1 if (spec["movement"] == "follow" or follow) else max(1, n_frames - 1)
+    mv = spec["movement"]
+    punch = spec.get("punch_in")     # frame of a story hit: quick 20% push that holds
+    shake = spec.get("handheld", 0.0)  # degrees of handheld drift (0 = tripod)
+    per_frame = mv in ("follow", "dolly_zoom") or follow or punch is not None or shake
+    step = 1 if per_frame else max(1, n_frames - 1)
     keys = sorted(set(list(range(0, n_frames, step)) + [n_frames - 1]))
     for fr in keys:
-        t = ease(fr / max(1, n_frames - 1))
+        u = fr / max(1, n_frames - 1)
+        t = ease(min(1.0, u / 0.4)) if mv in FAST else ease(u)
         eye = Vector(follow(fr)) if follow else Vector(subject_eye)
-        d = dist * (start_d + (end_d - start_d) * t)
+        k = start_d + (end_d - start_d) * t
+        if punch is not None:
+            k *= 1 - 0.2 * ease((fr - punch) / 5.0)
+        d = dist * k
+        if mv == "dolly_zoom":
+            cd.lens = lens * k  # frame height at the subject stays constant
+            cd.keyframe_insert("lens", frame=fr + 1)
         yaw = az + math.radians(y0 + (y1 - y0) * t)
         # facing direction vector of the subject = where the camera sits
         out = Vector((math.sin(yaw), -math.cos(yaw), 0))
         # 'lateral' (m, camera-right) centres a two-shot instead of the subject alone
         lat = Vector((math.cos(yaw), math.sin(yaw), 0)) * (l0 + (l1 - l0) * t + spec.get("lateral", 0.0))
         # aim point: eyes on the upper third -> aim below the eyes by (0.5 - EYE_LINE) of frame height
-        frame_h = h * d / dist
+        frame_h = h if mv == "dolly_zoom" else h * d / dist
         aim = eye - Vector((0, 0, (0.0 if centred else 0.5 - EYE_LINE) * frame_h)) + lat
         aim += Vector((math.cos(yaw), math.sin(yaw), 0)) * (pan[0] + (pan[1] - pan[0]) * t) * frame_h * 0.4
         pos = aim + out * d * math.cos(pitch) + Vector((0, 0, d * math.sin(pitch) + r0 + (r1 - r0) * t))
         pos.z = max(0.25, pos.z)
         cam.location = pos
         cam.rotation_euler = (aim - pos).to_track_quat("-Z", "Y").to_euler()
+        if shake:
+            ph = fr / 30.0
+            cam.rotation_euler.x += math.radians(shake * (0.6 * math.sin(2.1 * ph) + 0.4 * math.sin(5.3 * ph + 1)))
+            cam.rotation_euler.z += math.radians(shake * (0.5 * math.sin(1.7 * ph + 2) + 0.3 * math.sin(4.1 * ph)))
         focus.location = eye
         for ob, paths in ((cam, ("location", "rotation_euler")), (focus, ("location",))):
             for p in paths:

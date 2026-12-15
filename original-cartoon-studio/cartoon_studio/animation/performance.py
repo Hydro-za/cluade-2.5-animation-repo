@@ -28,7 +28,7 @@ from ..characters import base_model as BM
 from ..characters import expressions as E
 
 FPS = 30
-BLEND = 7  # frames of crossfade between actions
+BLEND = 5  # frames of crossfade between actions (snappy, the pose filter smooths the rest)
 
 # hanging-arm stance (wrist targets in character space)
 # pose targets are in character space, built from the master skeleton landmarks
@@ -38,6 +38,8 @@ HAND_REST_ROT = {"L": (0.0, 35.0, 0.0), "R": (0.0, -35.0, 0.0)}  # roll A-pose h
 SPINE = ("pelvis", "spine", "chest", "neck", "head")
 FINGER_NAMES = ("index", "middle", "ring", "pinky", "thumb")
 STEP = 0.42        # one step, character space (m)
+ARM_REACH = (HAND_REST["L"] - Vector((SH.x, 0.0, SH.z))).length  # shoulder -> wrist, arm straight
+SMOOTH = 0.55      # per-frame follow factor of the upper-body pose filter (1 = raw)
 WALK_SPEED = 1.1   # m/s, world
 
 
@@ -206,7 +208,26 @@ def act_hands_on_hips(t, dur, p, ctx):
     return p
 
 
-ACTIONS = {"idle": act_idle, "notice": act_notice, "react_surprise": act_react_surprise,
+def act_reach(t, dur, p, ctx, side=None):
+    """Reach out and touch / take the target (a prop or point): lean in, hand opens on the way,
+    closes on contact, and stays there (a hold that starts at contact carries the prop away)."""
+    tgt = ctx.get("target")
+    d = _target_dir(ctx, tgt)
+    side = side or ctx.get("held") or ("L" if d.x > 0.05 else "R")
+    sx = 1 if side == "L" else -1
+    k = _overshoot(t, 0.05, 0.5, 0.06)
+    shoulder = Vector((SH.x * sx, 0.0, SH.z))
+    goal = ctx["to_local"](tgt) if tgt is not None else shoulder + Vector((0, -0.4, -0.1))
+    p[f"hand_{side}"] = p[f"hand_{side}"].lerp(goal, k)
+    p[f"hand_rot_{side}"] = p[f"hand_rot_{side}"].lerp(Vector((-60, 0, 40 * sx)), k)
+    p[f"curl_{side}"] = 0.05 + 0.7 * _env(t, 0.45, 0.6)  # open on the way, close on contact
+    lean = max(0.0, min(1.0, ((goal - shoulder).length - 0.8 * ARM_REACH) / (0.5 * ARM_REACH)))
+    p["spine_rot"] += Vector((10 * lean * k, 0, 0))
+    p["chest_rot"] += Vector((8 * lean * k, 0, 0.2 * math.degrees(math.atan2(d.x, -d.y)) * k))
+    return p
+
+
+ACTIONS = {"idle": act_idle, "reach": act_reach, "notice": act_notice, "react_surprise": act_react_surprise,
            "point": act_point, "shrug": act_shrug, "wave": act_wave, "think": act_think,
            "hands_on_hips": act_hands_on_hips}
 
@@ -231,7 +252,10 @@ class Performer:
         self.looks = self._track(beats, "look_at", None)
         self.points = self._track(beats, "point_at", None)  # optional: aim gestures apart from the gaze
         self.speech = sorted((s["start"], s["end"]) for s in speech)
+        self.accents = sorted(b["frame"] for b in beats if b.get("accent"))
         self.blinks = self._blinks()
+        self.fidgets = self._fidgets(beats)
+        self.saccades = self._saccades()
         self.syll = self._syllables()
         self.phase = self.rng.uniform(0, 6.28)
 
@@ -316,6 +340,64 @@ class Performer:
             out.append(fr + 1)
         return sorted(out)
 
+    def _fidgets(self, beats):
+        """Small unscripted moves (weight shift, head tilt, shoulder roll) wherever no beat lands
+        for a while, so nobody freezes between story beats: (frame, kind, sign)."""
+        busy = sorted(b["frame"] for b in beats)
+        out, f = [], self.rng.randint(20, 40)
+        while f < self.n - 10:
+            if all(abs(f - b) > 18 for b in busy):
+                out.append((f, self.rng.choice(("shift", "tilt", "roll", "nod")), self.rng.choice((-1, 1))))
+            f += self.rng.randint(38, 70)
+        return out
+
+    def _saccades(self):
+        """Tiny eye darts every 0.4-1.2 s (eyes are never perfectly still): (frame, dx, dy)."""
+        out, f = [], self.rng.randint(5, 20)
+        while f < self.n:
+            out.append((f, self.rng.uniform(-0.14, 0.14), self.rng.uniform(-0.08, 0.08)))
+            f += self.rng.randint(12, 36)
+        return out
+
+    def _life(self, f, p):
+        """Continuous secondary acting on top of the actions: fidgets, talking beat gestures that
+        follow the syllables, and accent hits on narration-cued beats."""
+        for f0, kind, sg in self.fidgets:
+            k = _env(f, f0, f0 + 10) * (1 - _env(f, f0 + 26, f0 + 40))
+            if k <= 0:
+                continue
+            if kind == "shift":
+                p["pelvis_off"] += Vector((0.025 * sg * k, 0, -0.006 * k))
+                p["pelvis_rot"] += Vector((0, -3 * sg * k, 0))
+                p["spine_rot"] += Vector((0, 2 * sg * k, 0))
+            elif kind == "tilt":
+                p["head_rot"] += Vector((0, 7 * sg * k, 2 * sg * k))
+            elif kind == "roll":
+                p["shrug"] += 0.35 * k
+                p["chest_rot"] += Vector((-2 * k, 0, 3 * sg * k))
+            else:
+                p["head_rot"] += Vector((5 * k, 0, 0))
+        talk = max([_env(f, a, a + 6) * (1 - _env(f, b - 4, b + 6)) for a, b in self.speech] or [0.0])
+        if talk > 0:
+            busy = {s for s in ("L", "R") if p[f"point_{s}"] > 0.05}
+            side = "L" if "R" in busy or "R" in [h[0] for h in self.holds] else "R"
+            sx = 1 if side == "L" else -1
+            beat = math.sin(2 * math.pi * 1.7 * f / FPS + self.phase)
+            if side not in busy:
+                p[f"hand_{side}"] += Vector((-0.03 * sx, -0.10, 0.12 + 0.035 * beat)) * talk
+                p[f"hand_rot_{side}"] += Vector((-35, 0, 25 * sx)) * talk
+                p[f"curl_{side}"] = p[f"curl_{side}"] * (1 - 0.6 * talk)
+            p["head_rot"] += Vector((2.5 * beat * talk, 0, 1.5 * math.sin(2 * math.pi * 0.6 * f / FPS) * talk))
+        for a in self.accents:
+            hit = _overshoot(f / FPS, a / FPS, a / FPS + 0.25) * (1 - _env(f, a + 10, a + 22))
+            if hit <= 0:
+                continue
+            p["head_rot"] += Vector((7 * hit, 0, 0))
+            p["chest_rot"] += Vector((4 * hit, 0, 0))
+            p["pelvis_off"] += Vector((0, 0, -0.012 * hit))
+            p["accent"] = max(p.get("accent", 0.0), hit)
+        return p
+
     def _syllables(self):
         """Per speech range: (frame, viseme dict) keys every 3-5 frames, mouth shut at 'word gaps'."""
         keys = []
@@ -366,7 +448,7 @@ class Performer:
         (fa, act), prev = self._active(self.actions, f)
         tgt_name = self._active(self.points, f)[0][1] or self._active(self.looks, f)[0][1]
         held = [sd for sd, a, b in self.holds if a <= f < b]
-        ctx = {"to_local": self.to_local, "target": self.resolve(tgt_name) if tgt_name else None,
+        ctx = {"to_local": self.to_local, "target": self.resolve(tgt_name, f) if tgt_name else None,
                "held": held[0] if held else None}
         cur = ACTIONS[act](t - fa / FPS, self._dur(self.actions, fa), _copy(p), ctx)
         w = _ss((f - fa) / BLEND) if prev else 1.0
@@ -377,6 +459,7 @@ class Performer:
         else:
             p = cur
         p = self._walk(f, p)
+        p = self._life(f, p)
         for side, a, b in self.holds:
             if a <= f < b:
                 p[f"curl_{side}"] = 0.8
@@ -402,7 +485,7 @@ class Performer:
         (fl, tgt), _ = self._active(self.looks, max(0, f))
         if tgt is None:
             return (0.0, 0.0)
-        d = self.matrix(max(0, f)).inverted() @ self.resolve(tgt) - Vector((0, 0.0, BM.HEAD_C.z))
+        d = self.matrix(max(0, f)).inverted() @ self.resolve(tgt, max(0, f)) - Vector((0, 0.0, BM.HEAD_C.z))
         yaw = math.degrees(math.atan2(d.x, -d.y))
         pitch = math.degrees(math.atan2(d.z, max(1e-4, math.hypot(d.x, d.y))))
         return (max(-75, min(75, yaw)), max(-35, min(35, pitch)))
@@ -416,6 +499,9 @@ class Performer:
         old = self._look_angles(fl - 1)
         w = _ss((f - fl) / 6.0)
         return (old[0] + (cur[0] - old[0]) * w, old[1] + (cur[1] - old[1]) * w)
+
+    def _accent_face(self, f):
+        return max([_env(f, a - 2, a + 2) * (1 - _env(f, a + 12, a + 24)) for a in self.accents] or [0.0])
 
     def _face(self, f, eye_yaw, pitch):
         (fe, ex), prev = self._active(self.exprs, f)
@@ -453,8 +539,16 @@ class Performer:
             if -2 <= d <= 4:
                 bl = max(bl, {-2: 0.4, -1: 0.85, 0: 1.0, 1: 0.8, 2: 0.45, 3: 0.2, 4: 0.05}[d])
         vals["blink_L"] = vals["blink_R"] = bl
-        vals["look_x"] = max(-1, min(1, eye_yaw / 22.0))
-        vals["look_y"] = max(-1, min(1, vals["look_y"] + pitch / 25.0))
+        dx = dy = 0.0
+        for fs, sx_, sy_ in self.saccades:  # 2-frame dart, then hold
+            if fs <= f:
+                u = _ss((f - fs) / 2.0)
+                dx, dy = dx + (sx_ - dx) * u, dy + (sy_ - dy) * u
+        acc = self._accent_face(f)
+        for k in ("brow_raise_L", "brow_raise_R"):
+            vals[k] += 0.6 * acc
+        vals["look_x"] = max(-1, min(1, eye_yaw / 22.0 + dx))
+        vals["look_y"] = max(-1, min(1, vals["look_y"] + pitch / 25.0 + dy))
         return vals
 
 
@@ -474,13 +568,43 @@ def _local_loc(pb, offset):
     return _rest3(pb).inverted() @ Vector(offset)
 
 
+def _soft_reach(p):
+    """Soft IK: wrist targets near full extension ease in asymptotically instead of locking the
+    elbow straight (that lock is what reads as a snap / pop)."""
+    for s, sx in (("L", 1), ("R", -1)):
+        sh = Vector((SH.x * sx, 0.0, SH.z))
+        v = p[f"hand_{s}"] - sh
+        d, soft = v.length, 0.88 * ARM_REACH
+        if d > soft:
+            span = ARM_REACH * 0.995 - soft
+            p[f"hand_{s}"] = sh + v.normalized() * (soft + span * (1 - math.exp(-(d - soft) / span)))
+    return p
+
+
+SMOOTHED = ("hand_L", "hand_R", "hand_rot_L", "hand_rot_R", "pole_L", "pole_R", "head_rot", "neck_rot",
+            "chest_rot", "spine_rot", "curl_L", "curl_R", "point_L", "point_R", "shrug")
+
+
+def _smooth(prev, p):
+    """One-pole filter on the upper body: removes crossfade kinks and gives hands a touch of drag
+    (follow-through). Feet and pelvis stay raw so planted feet never slide."""
+    if prev is None:
+        return p
+    for k in SMOOTHED:
+        a, b = prev[k], p[k]
+        p[k] = a.lerp(b, SMOOTH) if isinstance(b, Vector) else a + (b - a) * SMOOTH
+    return p
+
+
 def bake(perf, frame_offset=1):
     rig = perf.rig
     P = rig.pose.bones
     rest_wrist = {s: P[f"hand_ik.{s}"].bone.head_local.copy() for s in ("L", "R")}
     rest_pole = {s: P[f"elbow_pole.{s}"].bone.head_local.copy() for s in ("L", "R")}
+    prev = None
     for f in range(perf.n):
-        p = perf.pose(f)
+        p = _soft_reach(perf.pose(f))
+        prev = p = _smooth(prev, p)
         fr = f + frame_offset
         if perf.segs:
             pos, yaw, _, _ = perf.root(f)

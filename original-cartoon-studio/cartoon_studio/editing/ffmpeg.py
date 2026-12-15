@@ -92,9 +92,43 @@ def loudnorm_filter(lufs=-14.0, tp=-1.5):
             f"loudnorm=I={lufs}:TP={tp}:LRA=11")
 
 
-def assemble(shot_dirs, out, audio=None, crf=18, subs=None, lufs=-14.0):
-    """Concatenate shots in order at 30 fps, scale to 1080x1920 (preview renders are upscaled,
-    and the QA report says so), burn `subs` (ASS) if given, H.264 yuv420p, AAC narration
+TRANSITIONS = {  # name -> frames; every one keeps the total length, so picture stays on the narration
+    "cut": 0, "dissolve": 8, "whip": 6, "fade_black": 6, "flash": 4}
+
+
+def transition_graph(labels, lengths, transitions):
+    """Filter chain joining scaled shot streams [labels] into [vcat]. transitions[i] is the
+    transition INTO shot i (cut / dissolve / whip / fade_black / flash). dissolve and whip overlap
+    the incoming shot on a held last frame of the outgoing one, so shot i still starts on its
+    exact frame; fades dip each side to black/white over their own frames."""
+    fps, parts = config.FPS, []
+    lab = list(labels)
+    for i in range(1, len(lab)):  # dips first: they touch only each shot's own frames
+        t = transitions[i] or "cut"
+        if t in ("fade_black", "flash"):
+            k, col = TRANSITIONS[t], "black" if t == "fade_black" else "white"
+            d = k / fps
+            parts.append(f"[{lab[i - 1]}]fade=t=out:st={(lengths[i - 1] - k) / fps:.4f}:d={d:.4f}:color={col}[o{i}]")
+            parts.append(f"[{lab[i]}]fade=t=in:st=0:d={d:.4f}:color={col}[n{i}]")
+            lab[i - 1], lab[i] = f"o{i}", f"n{i}"
+    cur, cur_len = lab[0], lengths[0]
+    for i in range(1, len(lab)):
+        t = transitions[i] or "cut"
+        if t in ("dissolve", "whip"):
+            k = TRANSITIONS[t]
+            parts.append(f"[{cur}]tpad=stop={k}:stop_mode=clone[p{i}]")
+            parts.append(f"[p{i}][{lab[i]}]xfade=transition={'fade' if t == 'dissolve' else 'hblur'}:"
+                         f"duration={k / fps:.4f}:offset={cur_len / fps:.4f}[x{i}]")
+        else:
+            parts.append(f"[{cur}][{lab[i]}]concat=n=2:v=1:a=0[x{i}]")
+        cur, cur_len = f"x{i}", cur_len + lengths[i]
+    parts.append(f"[{cur}]null[vcat]")
+    return ";".join(parts)
+
+
+def assemble(shot_dirs, out, audio=None, crf=18, subs=None, lufs=-14.0, transitions=None, lengths=None):
+    """Join shots in order at 30 fps with their transitions, scale to 1080x1920 (preview renders are
+    upscaled, and the QA report says so), burn `subs` (ASS) if given, H.264 yuv420p, AAC narration
     loudness-normalised to `lufs` if given."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -102,10 +136,13 @@ def assemble(shot_dirs, out, audio=None, crf=18, subs=None, lufs=-14.0):
     for d in shot_dirs:
         cmd += ["-framerate", str(config.FPS), "-start_number", "1", "-i", str(Path(d) / "%04d.png")]
     n = len(shot_dirs)
-    scale = f"scale={config.WIDTH}:{config.HEIGHT}:flags=lanczos,setsar=1"
+    lengths = lengths or [len(list(Path(d).glob("[0-9][0-9][0-9][0-9].png"))) for d in shot_dirs]
+    transitions = transitions or ["cut"] * n
+    scale = f"scale={config.WIDTH}:{config.HEIGHT}:flags=lanczos,setsar=1,fps={config.FPS},settb=1/{config.FPS}"
     chains = ";".join(f"[{i}:v]{scale}[v{i}]" for i in range(n))
     burn = f",subtitles={subs}" if subs else ""
-    graph = chains + ";" + "".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0{burn},format=yuv420p[v]"
+    graph = (chains + ";" + transition_graph([f"v{i}" for i in range(n)], lengths, transitions)
+             + f";[vcat]null{burn},format=yuv420p[v]")
     if audio:
         cmd += ["-i", str(audio)]
         graph += f";[{n}:a]{loudnorm_filter(lufs)},aresample=48000[a]"

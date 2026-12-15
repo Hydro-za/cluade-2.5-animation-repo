@@ -317,3 +317,19 @@ def outline(ob, thickness, mat):
     m.use_flip_normals, m.use_even_offset = True, False
     m.material_offset = m.material_offset_rim = n
     return m
+
+
+def sway(ob, deg=2.0, period=3.0, axis=0, phase=0.0, path="rotation_euler"):
+    """Endless gentle oscillation on one channel (a SIN generator modifier, so it needs no keys
+    and covers any frame range): hanging lamps, foliage, signs."""
+    from bpy_extras import anim_utils
+    ob.keyframe_insert(path, index=axis, frame=1)
+    ad = ob.animation_data
+    fc = anim_utils.action_get_channelbag_for_slot(ad.action, ad.action_slot).fcurves.find(path, index=axis)
+    m = fc.modifiers.new("FNGENERATOR")
+    m.function_type = "SIN"
+    m.amplitude = math.radians(deg) if path == "rotation_euler" else deg
+    m.phase_multiplier = 2 * math.pi / (period * 30.0)
+    m.phase_offset = phase
+    m.use_additive = True
+    return ob

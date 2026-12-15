@@ -183,7 +183,10 @@ def tree(coll, loc, height=6.0, seed=3, yaw=0):
             p_.use_smooth = True
         parts.append(puff)
     parts.append(G.box("tree_grate", (1.2, 1.2, 0.02), loc=(0, 0, 0.005), mat=iron, collection=coll))
-    return _group("tree", coll, loc, yaw, parts)
+    root = _group("tree", coll, loc, yaw, parts)
+    G.sway(root, 0.8, 4.5 + seed % 3, axis=0, phase=seed)
+    G.sway(root, 0.6, 5.7, axis=1, phase=seed * 0.7)
+    return root
 
 
 def planter(coll, loc, yaw=0, w=1.0):
@@ -198,6 +201,21 @@ def planter(coll, loc, yaw=0, w=1.0):
                      scale=(1, 1, 0.85), mat=leaf, collection=coll, segs=16, rings=8)
         parts.append(s)
     return _group("planter", coll, loc, yaw, parts)
+
+
+def tall_plant(coll, loc, yaw=0):
+    """Potted palm, ~1.9 m: tall enough to frame the edge of an eye-level shot as foreground."""
+    pot = M.paint("CS_PlantPot", "#8c4a30", rough=0.6)
+    stem = M.wood("CS_PlantStem", "#5b4630")
+    leaf = M.foliage("CS_Palm", "#4f7f3c")
+    parts = [G.cylinder("plant_pot", 0.2, 0.42, loc=(0, 0, 0.21), mat=pot, sides=20, r2=0.15, collection=coll),
+             G.cylinder("plant_stem", 0.025, 1.3, loc=(0, 0, 1.05), mat=stem, sides=8, collection=coll)]
+    for i, (z, r) in enumerate(((1.2, 0.3), (1.55, 0.34), (1.85, 0.26))):
+        parts.append(G.sphere("plant_leaf", r, loc=(0.06 * (-1) ** i, 0, z), scale=(1, 1, 0.6), mat=leaf,
+                              collection=coll, segs=16, rings=8))
+    root = _group("tall_plant", coll, loc, yaw, parts)
+    G.sway(root, 0.5, 5.0, axis=0, phase=loc[0])
+    return root
 
 
 def cafe_set(coll, loc, yaw=0):

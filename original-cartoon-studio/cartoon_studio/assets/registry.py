@@ -22,12 +22,13 @@ SHOT_SIZES = {  # name -> (default lens mm, vertical frame height in metres arou
 }
 ANGLES = {"eye_level": 0.0, "slightly_low": -8.0, "low": -18.0, "slightly_high": 8.0, "high": 20.0, "top_down": 60.0}
 MOVEMENTS = ("locked", "slow_push_in", "push_in", "pull_out", "pan_left", "pan_right",
-             "truck_left", "truck_right", "follow", "reveal_up", "orbit_left", "orbit_right")
+             "truck_left", "truck_right", "follow", "reveal_up", "orbit_left", "orbit_right",
+             "push_in_fast", "arc_left", "arc_right", "crane_up", "crane_down", "dolly_zoom")
 # cartoon_studio/characters/expressions.py
 EXPRESSIONS = ("neutral", "happy", "curious", "surprised", "worried", "angry", "sad",
                "determined", "skeptical", "shocked")
 # cartoon_studio/animation/performance.py
-ACTIONS = ("idle", "notice", "react_surprise", "point", "shrug", "wave", "think", "hands_on_hips")
+ACTIONS = ("idle", "notice", "react_surprise", "point", "shrug", "wave", "think", "hands_on_hips", "reach")
 
 
 def characters():

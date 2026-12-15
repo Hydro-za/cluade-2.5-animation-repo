@@ -6,6 +6,9 @@ Measured on the cloud dev box (4-core Xeon, no GPU, Blender 5.3.1): a simple
 so every profile uses Cycles there. On a machine with a GPU, set engine per profile.
 """
 PROFILES = {
+    # Motion check: quarter resolution, very low samples; judge timing and acting, not looks.
+    "animatic": {"engine": "CYCLES", "scale": 25, "samples": 6, "denoise": True,
+                 "motion_blur": False, "label": "ANIMATIC (quarter-res, motion only)"},
     # Fast blocking/animation review: half resolution, low samples, denoised.
     "preview": {"engine": "CYCLES", "scale": 50, "samples": 16, "denoise": True,
                 "motion_blur": False, "label": "PREVIEW (half-res, not final)"},
