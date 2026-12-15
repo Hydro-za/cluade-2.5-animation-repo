@@ -78,6 +78,7 @@ Style: Sub,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00261C1B,&H64000000,-1,0,0,0,10
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [f"Dialogue: 0,{_ts(a)},{_ts(b)},Sub,,0,0,0,,{t}" for a, b, t in subtitle_chunks(words)]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(head + "\n".join(lines) + "\n")
     return out
 
