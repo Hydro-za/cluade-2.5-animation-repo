@@ -5,7 +5,7 @@
   "head": "#f4f1ea",
   "limbs": "#1b161e",
   "hair": {"style": "crop", "color": "#3a2a20"},
-  "top": {"style": "longsleeve", "color": "#3f7a52"},
+  "top": {"style": "shirt", "color": "#3f7a52", "pattern": "stripes", "stripe": "#356846", "stripe_width": 0.03},
   "bottom": {"style": "trousers", "color": "#b39a72"},
   "shoes": {"color": "#4a3628", "sole": "#2a2220"},
   "accessories": ["glasses", "watch"]

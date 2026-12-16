@@ -98,6 +98,7 @@ def build_top(name, spec, rig, coll, body="average"):
     mb = G.MeshBuilder()
     _shell(mb, B.torso(body), 0, cap_start=True, cap_end=True, wobble=_folds(0.012, 5, 9, seed=1), sides=28)
     covered = {"torso"}
+    cuffs = []
     ls = B.limb_scale(body)
     for side in (1, -1):
         a = B.arm(side, body)
@@ -110,15 +111,10 @@ def build_top(name, spec, rig, coll, body="average"):
             covered |= {"upper_arm_a", "upper_arm_b", "forearm"}
             wob = _folds(0.04, 3, 20, bunch_at=_arc_to(a, 3), bunch=0.08, seed=3 + side)
         _shell(mb, sl, 0, cap_start=True, wobble=wob)
-        if style not in ("tee", "shirt"):  # rib cuff
-            n = sl["nodes"]
-            cuff = {"nodes": [dict(n[-1], p=tuple(Vector(n[-1]["p"]).lerp(Vector(n[-2]["p"]), 0.3)),
-                                   r=(n[-1]["r"][0] + 0.004, n[-1]["r"][1] + 0.004)),
-                              dict(n[-1], r=(n[-1]["r"][0] + 0.003, n[-1]["r"][1] + 0.003))],
-                    "bones": [sl["bones"][-1]], "front": (0, -1, 0)}
-            _shell(mb, cuff, 1, per_seg=2)
+        cuffs.append(_end_band(f"{name}_cuff", sl, 0.035 if style in ("tee", "shirt") else 0.03,
+                               trim if style not in ("tee", "shirt") else mat, rig, coll))
     ob = _cloth_object(mb, f"{name}_top", [mat, trim], rig, coll, thickness=0.004)
-    extras = []
+    extras = cuffs
     if style == "hoodie":
         extras += _hoodie_extras(name, mat, trim, rig, coll, body)
     if style == "shirt":
@@ -140,13 +136,33 @@ def _front_y(body, z):
     return -nodes[-1]["r"][1]
 
 
-def _front_panel(name, body, zmin, zmax, keep, mat, rig, coll, ease=0.006, bones=("pelvis", "spine", "chest")):
+def _end_band(name, chain, length, mat, rig, coll, extra=0.005):
+    """Hem / cuff: a short proud band at the open end of a sleeve or trouser leg, built as its own
+    piece so it gets its own ink line (reads as a sewn edge, like a drawn garment)."""
+    n = chain["nodes"]
+    a, b = Vector(n[-2]["p"]), Vector(n[-1]["p"])
+    r = (n[-1]["r"][0] + extra, n[-1]["r"][1] + extra)
+    band = {"nodes": [dict(n[-1], p=tuple(b + (a - b).normalized() * length), r=r), dict(n[-1], r=r)],
+            "bones": [chain["bones"][-1]], "front": chain["front"]}
+    mb = G.MeshBuilder()
+    _shell(mb, band, 0, per_seg=2)
+    return _cloth_object(mb, name, [mat], rig, coll, thickness=0.003)
+
+
+def _torso_band(name, body, z0, z1, mat, rig, coll, ease=0.009):
+    """A full ring around the torso (hem, waistband, belt) with its own ink line."""
+    return _front_panel(name, body, z0, z1, lambda x, z: True, mat, rig, coll, ease=ease, front_only=False)
+
+
+def _front_panel(name, body, zmin, zmax, keep, mat, rig, coll, ease=0.006, bones=("pelvis", "spine", "chest"),
+                 front_only=True):
     """A garment panel lying on the torso front: faces of an eased torso copy where keep(x, z)."""
     t = B.torso(body, ease=ease)
     pn = [n for n in t["nodes"] if zmin - 0.13 <= n["p"][2] <= zmax + 0.13]
     v, f, w, _ = G.loft(pn, sides=240, per_seg=28, front=(0, -1, 0), bones=list(bones)[:len(pn) - 1] or ["spine"],  # dense: filtered edges stay smooth
                         blend=0.05, cap_start=False, cap_end=False)
-    f = [q for q in f if all(v[i][1] < -0.03 and zmin <= v[i][2] <= zmax and keep(v[i][0], v[i][2]) for i in q)]
+    f = [q for q in f if all((not front_only or v[i][1] < -0.03) and zmin <= v[i][2] <= zmax and keep(v[i][0], v[i][2])
+                             for i in q)]
     mb = G.MeshBuilder()
     mb.add(v, f, w, 0)
     return _cloth_object(mb, name, [mat], rig, coll, thickness=0.003)
@@ -250,6 +266,7 @@ def build_bottom(name, spec, rig, coll, body="average"):
     mb = G.MeshBuilder()
     ls = B.limb_scale(body)
     covered = set()
+    hems = []
     if style == "skirt":
         rs, rf, _ = B.BODY_TYPES[body]
         nodes = [{"p": (0, 0, 0.76), "r": (rs[0] + 0.004, rf[0] + 0.004)},
@@ -273,8 +290,9 @@ def build_bottom(name, spec, rig, coll, body="average"):
                 covered |= {"thigh_a", "thigh_b", "shin"}
                 wob = _folds(0.03, 3, 14, bunch_at=_arc_to(leg, 4), bunch=0.05, seed=7 + side)
             _shell(mb, l2, 0, cap_start=True, wobble=wob)
+            hems.append(_end_band(f"{name}_hem", l2, 0.04 if style == "shorts" else 0.035, mat, rig, coll))
     ob = _cloth_object(mb, f"{name}_bottom", [mat], rig, coll, thickness=0.004)
-    return ob, covered, []
+    return ob, covered, hems
 
 
 def build_shoes(name, spec, rig, coll):
@@ -664,11 +682,14 @@ def build_character(char_id, data, coll_parent=None):
     hair_obs = build_hair(char_id, hair, rig, coll,
                           under_cap=any(h in str(data.get("accessories", [])) for h in hats))
     acc = build_accessories(char_id, data.get("accessories", []), rig, coll)
+    top_x += _waist(char_id, data, rig, coll, body_type)
+    _hips(top, bottom, data)
     _mask(body, cov_t | cov_b)
     _glove(body, M.paint(f"CS_Glove_{char_id}", data.get("gloves", data.get("head", "#f4f1ea")), rough=0.6))
     for ob, k in [(head, "head"), (body, "body"), (top, "top"), (bottom, "bottom")] + \
             [(o, "shoe") for o in shoes] + [(o, "hair") for o in hair_obs] + \
             [(o, "top") for o in top_x if "button" not in o.name and "string" not in o.name] + \
+            [(o, "bottom") for o in bot_x] + \
             [(o, "hair") for o in acc if o.name.split("_")[-1] in ("cap", "brim") or o.get("cs_outline")]:
         if ob is not None:
             G.outline(ob, OUTLINE[k], ink)
@@ -681,6 +702,43 @@ def build_character(char_id, data, coll_parent=None):
                 M.flatten(slot.material, flat)
     return {"rig": rig, "body": body, "head": head, "mouth": mouth, "collection": coll,
             "parts": [p for p in [top, bottom, *top_x, *bot_x, *shoes, *hair_obs, *acc] if p is not None]}
+
+
+def _hips(top, bottom, data):
+    """The torso capsule is the top: below the waist line, paint it in the legwear's cloth so
+    trousers and shorts read as one garment from waist to hem (not a shirt tail between the legs)."""
+    style = data.get("top", {}).get("style", "tee")
+    if top is None or bottom is None or style in ("suit", "uniform"):
+        return
+    waist = 0.675 if style in ("tee", "hoodie") else 0.715  # just under the hem band / belt
+    top.data.materials.append(bottom.data.materials[0])
+    k = len(top.data.materials) - 1
+    vs = top.data.vertices
+    for poly in top.data.polygons:
+        if sum(vs[i].co.z for i in poly.vertices) / len(poly.vertices) < waist:
+            poly.material_index = k
+
+
+def _waist(char_id, data, rig, coll, body):
+    """Where top meets bottom: a belt with a buckle over tucked tops, a rib hem on tees and hoodies.
+    Suits and uniforms bring their own."""
+    top, bottom = data.get("top", {}), data.get("bottom", {})
+    style = top.get("style", "tee")
+    if style in ("suit", "uniform") or not top:
+        return []
+    if style in ("tee", "hoodie"):
+        mat = M.fabric(f"CS_TopTrim_{char_id}", top.get("trim", top.get("color", "teal")), weave=900)
+        return [_torso_band(f"{char_id}_hemband", body, 0.665, 0.705, mat, rig, coll)]
+    if bottom.get("style", "trousers") in ("skirt", "none"):
+        return []
+    belt = M.paint(f"CS_Belt_{char_id}", data.get("belt", "#3a2a20"), rough=0.45, var=0.02)
+    out = [_torso_band(f"{char_id}_belt", body, 0.700, 0.738, belt, rig, coll, ease=0.010)]
+    z = 0.719
+    b = G.box(f"{char_id}_buckle", (0.034, 0.008, 0.030), loc=(0, _front_y(body, z) - 0.014, z),
+              mat=M.metal("CS_Brass", "#c9a54a", rough=0.3), bevel_w=0.004, collection=coll)
+    b["cs_outline"] = "hair"
+    G.parent_keep(b, rig, "pelvis")
+    return out + [b]
 
 
 def _glove(body, mat):
