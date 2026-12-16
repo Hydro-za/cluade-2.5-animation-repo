@@ -1,0 +1,24 @@
+{
+ "description": "Passenger: teal tee, grey jeans, curly hair.",
+ "body": "average",
+ "height": 0.98,
+ "head": "#f4f1ea",
+ "limbs": "#1b161e",
+ "hair": {
+  "style": "curly",
+  "color": "#2b1d16"
+ },
+ "top": {
+  "style": "tee",
+  "color": "#2a9d8f"
+ },
+ "bottom": {
+  "style": "jeans",
+  "color": "#5b6474"
+ },
+ "shoes": {
+  "color": "#2a2a30",
+  "sole": "#eee"
+ },
+ "accessories": []
+}

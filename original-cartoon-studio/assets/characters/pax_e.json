@@ -1,0 +1,24 @@
+{
+ "description": "Passenger: coral tee, bun.",
+ "body": "slim",
+ "height": 0.94,
+ "head": "#f4f1ea",
+ "limbs": "#1b161e",
+ "hair": {
+  "style": "bun",
+  "color": "#1c1512"
+ },
+ "top": {
+  "style": "tee",
+  "color": "#ef7a5a"
+ },
+ "bottom": {
+  "style": "jeans",
+  "color": "#34507a"
+ },
+ "shoes": {
+  "color": "#2a2a30",
+  "sole": "#eee"
+ },
+ "accessories": []
+}

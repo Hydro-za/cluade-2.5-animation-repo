@@ -639,6 +639,7 @@ def _ring_mesh(rx, rz, r, n=24, m=6):
 
 
 # ----------------------------------------------------------------- assembly
+FLAT = 0.72  # cartoon flat shading share (owner: the painted 2D-in-3D look); 0 = fully lit
 OUTLINE = {"head": 0.011, "body": 0.008, "top": 0.008, "bottom": 0.007, "shoe": 0.006, "hair": 0.008}
 
 
@@ -670,6 +671,11 @@ def build_character(char_id, data, coll_parent=None):
             G.outline(ob, OUTLINE[k], ink)
     E.apply(rig, "neutral")
     rig.scale = (data.get("height", 1.0),) * 3  # height varies by uniform scale; one skeleton for all
+    flat = data.get("flat", FLAT)
+    if flat:
+        for ob in coll.all_objects:
+            for slot in getattr(ob, "material_slots", ()):
+                M.flatten(slot.material, flat)
     return {"rig": rig, "body": body, "head": head, "mouth": mouth, "collection": coll,
             "parts": [p for p in [top, bottom, *top_x, *bot_x, *shoes, *hair_obs, *acc] if p is not None]}
 

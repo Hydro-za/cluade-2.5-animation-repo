@@ -443,3 +443,27 @@ def ink_outline(name="CS_InkOutline", color="#241c26"):
     _link(nt, em.outputs[0], mix.inputs[2])
     _link(nt, mix.outputs[0], out.inputs["Surface"])
     return m
+
+
+def flatten(mat, k=0.7):
+    """Cartoon flat shading: blend the lit BSDF with an unlit copy of its own base colour, so a
+    surface reads as one clean colour with only a soft hint of form (the painted 2D-in-3D look).
+    k = share of the unlit colour. Ink, emissive and non-Principled materials are left alone."""
+    nt = mat.node_tree if mat and mat.use_nodes else None
+    p = nt and next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    out = nt and next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+    if not p or not out or mat.get("cs_flat") is not None or p.inputs["Emission Strength"].default_value > 0:
+        return mat
+    em = nt.nodes.new("ShaderNodeEmission")
+    base = p.inputs["Base Color"]
+    if base.is_linked:
+        nt.links.new(base.links[0].from_socket, em.inputs["Color"])
+    else:
+        em.inputs["Color"].default_value = base.default_value
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = k
+    nt.links.new(p.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    mat["cs_flat"] = k
+    return mat

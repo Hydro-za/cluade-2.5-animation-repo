@@ -1,0 +1,24 @@
+{
+ "description": "Passenger: lime hoodie, tuft hair.",
+ "body": "average",
+ "height": 0.92,
+ "head": "#f4f1ea",
+ "limbs": "#1b161e",
+ "hair": {
+  "style": "tuft",
+  "color": "#2a1d16"
+ },
+ "top": {
+  "style": "hoodie",
+  "color": "#8cc84b"
+ },
+ "bottom": {
+  "style": "shorts",
+  "color": "#3f4a5a"
+ },
+ "shoes": {
+  "color": "#2a2a30",
+  "sole": "#eee"
+ },
+ "accessories": []
+}

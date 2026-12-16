@@ -9,10 +9,12 @@
   "maya": "maya",
   "dad": "dad",
   "attendant": "attendant",
-  "p1": "crop_navy",
-  "p2": "curly_mustard",
-  "p3": "bun_teal",
-  "p4": "expert"
+  "pax_a": "pax_a",
+  "pax_b": "pax_b",
+  "pax_c": "pax_c",
+  "pax_d": "pax_d",
+  "pax_e": "pax_e",
+  "pax_f": "pax_f"
  },
  "shots": [
   {
@@ -24,11 +26,13 @@
    "characters": [
     "maya",
     "dad",
-    "p1",
-    "p2",
-    "p3",
-    "p4",
-    "attendant"
+    "attendant",
+    "pax_a",
+    "pax_b",
+    "pax_c",
+    "pax_d",
+    "pax_e",
+    "pax_f"
    ],
    "action": "idle",
    "emotion": "curious",
@@ -37,8 +41,8 @@
     "angle": "slightly_high",
     "movement": "locked",
     "subject": "maya",
-    "azimuth": 0,
-    "fstop": 2.2
+    "azimuth": -12,
+    "fstop": 4.0
    },
    "blocking": {
     "maya": {
@@ -54,18 +58,17 @@
       0.9,
       0.0
      ],
-     "facing": 0,
+     "facing": 10,
      "seat": 0.45
     },
-    "p1": {
+    "attendant": {
      "position": [
-      -0.9,
-      0.84
+      0.0,
+      2.4
      ],
-     "facing": 0,
-     "seat": 0.45
+     "facing": 0
     },
-    "p2": {
+    "pax_a": {
      "position": [
       0.42,
       0.84
@@ -73,28 +76,45 @@
      "facing": 0,
      "seat": 0.45
     },
-    "p3": {
+    "pax_b": {
      "position": [
       1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_c": {
+     "position": [
+      0.9,
       1.68
      ],
      "facing": 0,
      "seat": 0.45
     },
-    "p4": {
+    "pax_d": {
      "position": [
-      -1.38,
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_e": {
+     "position": [
+      -0.9,
       1.68
      ],
      "facing": 0,
      "seat": 0.45
     },
-    "attendant": {
+    "pax_f": {
      "position": [
-      0.0,
-      2.3
+      0.42,
+      2.52
      ],
-     "facing": -10
+     "facing": 0,
+     "seat": 0.45
     }
    },
    "performance": [
@@ -102,7 +122,7 @@
      "character": "maya",
      "frame": 0,
      "action": "idle",
-     "expression": "curious",
+     "expression": "happy",
      "look_at": "camera"
     },
     {
@@ -110,42 +130,6 @@
      "frame": 0,
      "action": "idle",
      "expression": "happy",
-     "look_at": "maya"
-    },
-    {
-     "character": "p1",
-     "frame": 0,
-     "action": "idle",
-     "expression": "neutral",
-     "look_at": [
-      0.0,
-      -1.5,
-      1.2
-     ]
-    },
-    {
-     "character": "p2",
-     "frame": 0,
-     "action": "idle",
-     "expression": "happy",
-     "look_at": "p1"
-    },
-    {
-     "character": "p3",
-     "frame": 0,
-     "action": "idle",
-     "expression": "neutral",
-     "look_at": [
-      1.7,
-      1.73,
-      1.0
-     ]
-    },
-    {
-     "character": "p4",
-     "frame": 0,
-     "action": "idle",
-     "expression": "neutral",
      "look_at": "camera"
     },
     {
@@ -153,7 +137,49 @@
      "frame": 0,
      "action": "idle",
      "expression": "happy",
-     "look_at": "p2"
+     "look_at": "camera"
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_c",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "attendant"
+    },
+    {
+     "character": "pax_e",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "attendant"
+    },
+    {
+     "character": "pax_f",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "maya"
     }
    ],
    "speech": [],

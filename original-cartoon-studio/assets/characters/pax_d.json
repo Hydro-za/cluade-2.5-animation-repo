@@ -1,0 +1,26 @@
+{
+ "description": "Passenger: older man, bald, grey moustache, navy shirt.",
+ "body": "round",
+ "height": 0.97,
+ "head": "#f4f1ea",
+ "limbs": "#1b161e",
+ "hair": {
+  "style": "bald",
+  "color": "#888"
+ },
+ "top": {
+  "style": "shirt",
+  "color": "#2f4a7a"
+ },
+ "bottom": {
+  "style": "trousers",
+  "color": "#7a6a55"
+ },
+ "shoes": {
+  "color": "#2a2a30",
+  "sole": "#eee"
+ },
+ "accessories": [
+  "moustache"
+ ]
+}

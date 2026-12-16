@@ -1,0 +1,26 @@
+{
+ "description": "Passenger: plum longsleeve, long hair, glasses.",
+ "body": "pear",
+ "height": 0.95,
+ "head": "#f4f1ea",
+ "limbs": "#1b161e",
+ "hair": {
+  "style": "long",
+  "color": "#6b3a22"
+ },
+ "top": {
+  "style": "longsleeve",
+  "color": "#7a3b6b"
+ },
+ "bottom": {
+  "style": "skirt",
+  "color": "#2f3a55"
+ },
+ "shoes": {
+  "color": "#2a2a30",
+  "sole": "#eee"
+ },
+ "accessories": [
+  "glasses"
+ ]
+}

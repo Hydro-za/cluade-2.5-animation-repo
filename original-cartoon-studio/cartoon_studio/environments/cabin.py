@@ -155,7 +155,7 @@ def _sky(coll, sun_dir):
             out[-1].visible_shadow = False
     # the low sun outside: window-shaped patches of warm light across seats and faces
     sun = bpy.data.lights.new("CS_CabinSun", "SUN")
-    sun.energy, sun.color, sun.angle = 7.0, (1.0, 0.78, 0.52), math.radians(0.8)
+    sun.energy, sun.color, sun.angle = 9.0, (1.0, 0.66, 0.36), math.radians(0.8)
     so = bpy.data.objects.new("CS_CabinSun", sun)
     coll.objects.link(so)
     so.rotation_euler = Vector(sun_dir).to_track_quat("Z", "Y").to_euler()
@@ -167,17 +167,17 @@ def cabin(coll, lighting="cabin_day", dressing=None):
     dressing = dressing or {}
     ys = [r * PITCH for r in range(ROWS)]
     wys = [r * PITCH for r in range(-3, ROWS)]  # windows run forward past the open front
-    seat_mat = M.fabric("CS_SeatFabric", dressing.get("seat_color", "#2f5f8a"), weave=520, sheen=0.4)
+    seat_mat = M.fabric("CS_SeatFabric", dressing.get("seat_color", "#1f6f7a"), weave=520, sheen=0.4)
     plastic = M.paint("CS_CabinPlastic", "#4a4d55", rough=0.5, var=0.03)
     cover = M.fabric("CS_HeadrestCover", "#eef0f2", weave=300)
-    wall = M.paint("CS_CabinWall", "#f4ecdc", rough=0.45, var=0.03, bevel=0.01)
+    wall = M.paint("CS_CabinWall", "#f6e6cf", rough=0.45, var=0.03, bevel=0.01)
     bezel_m = M.paint("CS_WindowBezel", "#fbf7ee", rough=0.3, var=0.01, coat=0.4)
     shade_m = M.paint("CS_WindowShade", "#e9e2d2", rough=0.6, var=0.02)
     trim = M.paint("CS_CabinTrim", "#e3d9c6", rough=0.4, var=0.02)
     bin_m = M.paint("CS_Bins", "#f6f5f1", rough=0.35, var=0.02, bevel=0.01)
     door = M.paint("CS_BinDoor", "#ecebe6", rough=0.3, var=0.01, coat=0.3)
     carpet = M.stripes("CS_AisleCarpet", "#5a6b96", "#4e5f88", width=0.06, axis="Y", rough=0.9)
-    floor = M.paint("CS_CabinFloor", "#6a6f86", rough=0.7)
+    floor = M.paint("CS_CabinFloor", "#6a6f86", rough=0.25, coat=0.6)
     ceil = M.paint("CS_CabinCeil", "#fbf5ea", rough=0.5, var=0.01)
 
     mb = G.MeshBuilder()
@@ -204,7 +204,7 @@ def cabin(coll, lighting="cabin_day", dressing=None):
     G.bevel(shell, 0.012, 2)
 
     # warm cove light strips along the ceiling edges + a cool centre strip
-    cove = M.emissive("CS_CoveLight", "#ffd9a8", 6.0)
+    cove = M.emissive("CS_CoveLight", "#ff9f5a", 9.0)  # amber sunset mood lighting
     strips = [G.box(f"cove_{s}", (0.03, y1 - y0, 0.02), loc=(s * 0.78, (y0 + y1) / 2, 2.05), mat=cove,
                     collection=coll) for s in (1, -1)]
     # reading-light dots + little seat-belt signs on the PSU strip
