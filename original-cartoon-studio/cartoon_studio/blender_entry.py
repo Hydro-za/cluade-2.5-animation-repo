@@ -45,6 +45,9 @@ def main():
     report["profile"] = prof
     for w in report["warnings"]:
         print("FRAMING WARNING:", w, flush=True)
+    if a.render and any(w.startswith("VIEW BLOCKED") for w in report["warnings"]):
+        print("SHOT REJECTED: fix the camera before a full render", flush=True)
+        sys.exit(3)
     sc = bpy.context.scene
     if a.save:
         bpy.ops.wm.save_as_mainfile(filepath=str(out / f"{a.shot}.blend"), compress=True)

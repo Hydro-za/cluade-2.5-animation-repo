@@ -71,7 +71,17 @@ def build(m, shot_id, profile):
     for p in manifests.prop_entries(spec):
         pos = Vector(p["position"]) if "position" in p else loc["props"][p["id"]]
         props[p["id"]] = D.story_prop(p["id"], prop_coll, pos, p.get("yaw", 0))
+        if "slide" in p:  # the object moves on its own track; a hand reaching for it rides along
+            sl = p["slide"]
+            ob = props[p["id"]]
+            for fr in range(sl["from"], sl["to"] + 1):  # keyed every frame: the hand tracks it exactly
+                ob.location = pos + Vector(sl["by"]) * G.smoothstep((fr - sl["from"]) / max(1, sl["to"] - sl["from"]))
+                ob.keyframe_insert("location", frame=fr + 1)
+            ob.location = pos
 
+    slides = {p["id"]: p["slide"] for p in manifests.prop_entries(spec) if "slide" in p}
+    for ob in props.values():
+        ob["cs_base"] = list(ob.location)  # props are unparented groups: location is world
     bpy.context.view_layer.update()
 
     perfs, cam_track = {}, []
@@ -91,7 +101,9 @@ def build(m, shot_id, profile):
                 drop = Vector((0, 0, B.KNEE.z - B.ANKLE.z + 0.06 - B.HIP.z))
             return ch["rig"].matrix_world @ (EYE_LOCAL + drop)
         if name in props:
-            return props[name].matrix_world.translation + Vector((0, 0, props[name].get("aim_z", 0.12)))
+            ob, sl = props[name], slides.get(name)
+            off = Vector(sl["by"]) * G.smoothstep((f - sl["from"]) / max(1, sl["to"] - sl["from"])) if sl else Vector()
+            return Vector(ob["cs_base"]) + off + Vector((0, 0, ob.get("aim_z", 0.12)))
         if name == "camera":
             return cam_track[min(f, len(cam_track) - 1)] if cam_track else sc.camera.matrix_world.translation
         raise KeyError(name)
@@ -157,6 +169,7 @@ def build(m, shot_id, profile):
     for fr in (1, max(1, n // 2), n):
         sc.frame_set(fr)
         report["warnings"] += CAM.check_framing(cam, {k: f() for k, f in pts.items()}, fr)
+        report["warnings"] += _sight_line(sc, cam, next(iter(pts.values()))(), cast, fr)
     sc.frame_set(1)
     apply_profile(sc, profile)
     return report
@@ -168,6 +181,29 @@ GRIP = {"default": ((0.0, 0.07, -0.03), (0, 0, 0)),
 # flat printed props are shown, not just carried: held at the fingertips, face turned to the lens
 # (lift above the fingertips m, display scale: small cards are cheated up so they read on a phone)
 CARDS = {"coupon": (0.07, 1.3), "stamp": (0.07, 1.7), "newspaper": (0.16, 0.7), "notebook": (0.08, 1.2)}
+
+
+def _sight_line(sc, cam, point, cast, fr):
+    """Camera sanity: a lens inside a wall or a set piece between lens and subject renders black or
+    blocked frames that a clean script run never reports. Ray-cast from the lens to the subject."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    o = cam.matrix_world.translation
+    d = point - o
+    own = {o for ch in cast.values() for o in ch["collection"].all_objects}  # actors may cross; sets may not
+    start, left = o.copy(), d.length
+    while left > 0.02:
+        hit, loc, _, _, ob, _ = sc.ray_cast(dg, start, d.normalized(), distance=left)
+        if not hit:
+            return []
+        if ob in own or not ob.visible_camera:
+            step = (loc - start).length + 0.01
+            start, left = start + d.normalized() * step, left - step
+            continue
+        if (loc - o).length < d.length - 0.2:
+            return [f"VIEW BLOCKED frame {fr}: {ob.name} sits between the lens and the subject "
+                    f"({(loc - o).length:.2f} m from the lens, subject at {d.length:.2f} m)"]
+        return []
+    return []
 
 
 def _bake_holds(spec, cast, props, n):

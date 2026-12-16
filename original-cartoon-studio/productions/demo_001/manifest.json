@@ -1,0 +1,730 @@
+{
+ "project": "demo_001",
+ "format": "shorts",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "title": "Studio demo: the window",
+ "audio": {},
+ "cast": {
+  "dad": "dad",
+  "pax_a": "pax_a",
+  "pax_b": "pax_b",
+  "pax_c": "pax_c",
+  "pax_d": "pax_d",
+  "pax_e": "pax_e",
+  "pax_f": "pax_f"
+ },
+ "shots": [
+  {
+   "id": "d01_aisle",
+   "start_frame": 0,
+   "end_frame": 120,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "dad",
+    "pax_a",
+    "pax_b",
+    "pax_c",
+    "pax_d",
+    "pax_e",
+    "pax_f"
+   ],
+   "props": [],
+   "narration_phrase": "",
+   "story_beat": "Dad strolls up the aisle; passengers glance up.",
+   "action": "idle",
+   "emotion": "curious",
+   "mouth_activity": "none",
+   "blocking": {
+    "dad": {
+     "position": [
+      0.0,
+      3.4
+     ],
+     "facing": 0
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_b": {
+     "position": [
+      1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_c": {
+     "position": [
+      0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_e": {
+     "position": [
+      -0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_f": {
+     "position": [
+      0.42,
+      2.52
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera",
+     "walk_to": [
+      0.0,
+      -0.9
+     ]
+    },
+    {
+     "character": "dad",
+     "frame": 40,
+     "look_at": "pax_b"
+    },
+    {
+     "character": "dad",
+     "frame": 72,
+     "look_at": "pax_d"
+    },
+    {
+     "character": "dad",
+     "frame": 100,
+     "look_at": "camera"
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_c",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_e",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_f",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "wide",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "target": [
+     0.0,
+     0.9,
+     0.95
+    ],
+    "azimuth": 0,
+    "fstop": 5.6
+   },
+   "subtitle": "",
+   "dressing": {
+    "hero_row": -1,
+    "shades": [
+     0.22,
+     0.6,
+     0.0,
+     0.0,
+     0.3,
+     0.5,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "d02_window",
+   "start_frame": 120,
+   "end_frame": 210,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "dad",
+    "pax_a",
+    "pax_b",
+    "pax_c",
+    "pax_d",
+    "pax_e",
+    "pax_f"
+   ],
+   "props": [],
+   "narration_phrase": "",
+   "story_beat": "He turns to the window, enjoys the view, then spots the tiny hole.",
+   "action": "idle",
+   "emotion": "curious",
+   "mouth_activity": "none",
+   "blocking": {
+    "dad": {
+     "position": [
+      0.0,
+      -0.9
+     ],
+     "facing": 0
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_b": {
+     "position": [
+      1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_c": {
+     "position": [
+      0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_e": {
+     "position": [
+      -0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_f": {
+     "position": [
+      0.42,
+      2.52
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      1.7,
+      -0.98,
+      1.2
+     ],
+     "walk_to": [
+      1.22,
+      -0.98
+     ],
+     "facing": 90
+    },
+    {
+     "character": "dad",
+     "frame": 52,
+     "look_at": [
+      3.7,
+      -0.48,
+      1.0
+     ]
+    },
+    {
+     "character": "dad",
+     "frame": 70,
+     "action": "notice",
+     "expression": "surprised",
+     "look_at": [
+      1.73,
+      -0.98,
+      0.9500000000000001
+     ],
+     "accent": true
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_c",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_e",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_f",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "dad",
+    "facing": 90,
+    "azimuth": -85,
+    "fstop": 2.8
+   },
+   "subtitle": "",
+   "dressing": {
+    "hero_row": -1,
+    "shades": [
+     0.22,
+     0.6,
+     0.0,
+     0.0,
+     0.3,
+     0.5,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "d03_take",
+   "start_frame": 210,
+   "end_frame": 264,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "dad",
+    "pax_a",
+    "pax_b",
+    "pax_c",
+    "pax_d",
+    "pax_e",
+    "pax_f"
+   ],
+   "props": [],
+   "narration_phrase": "",
+   "story_beat": "He peers at the hole, then does a take to camera.",
+   "action": "idle",
+   "emotion": "curious",
+   "mouth_activity": "none",
+   "blocking": {
+    "dad": {
+     "position": [
+      1.22,
+      -0.98
+     ],
+     "facing": 90
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_b": {
+     "position": [
+      1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_c": {
+     "position": [
+      0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_e": {
+     "position": [
+      -0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_f": {
+     "position": [
+      0.42,
+      2.52
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": [
+      1.73,
+      -0.98,
+      0.9500000000000001
+     ]
+    },
+    {
+     "character": "dad",
+     "frame": 12,
+     "action": "react_surprise",
+     "expression": "shocked",
+     "look_at": "camera",
+     "accent": true
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_c",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_e",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_f",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "slightly_low",
+    "movement": "slow_push_in",
+    "subject": "dad",
+    "facing": 90,
+    "azimuth": -78,
+    "lateral": -0.12,
+    "fstop": 2.8
+   },
+   "subtitle": "",
+   "dressing": {
+    "hero_row": -1,
+    "shades": [
+     0.22,
+     0.6,
+     0.0,
+     0.0,
+     0.3,
+     0.5,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "d04_shade",
+   "start_frame": 264,
+   "end_frame": 369,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "dad",
+    "pax_a",
+    "pax_b",
+    "pax_c",
+    "pax_d",
+    "pax_e",
+    "pax_f"
+   ],
+   "props": [
+    {
+     "id": "window_shade",
+     "position": [
+      1.688,
+      -0.98,
+      1.27
+     ],
+     "slide": {
+      "from": 28,
+      "to": 60,
+      "by": [
+       0,
+       0,
+       -0.3
+      ]
+     }
+    }
+   ],
+   "narration_phrase": "",
+   "story_beat": "He grabs the shade tab and pulls it down; problem solved.",
+   "action": "idle",
+   "emotion": "curious",
+   "mouth_activity": "none",
+   "blocking": {
+    "dad": {
+     "position": [
+      1.22,
+      -0.98
+     ],
+     "facing": 90
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_b": {
+     "position": [
+      1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_c": {
+     "position": [
+      0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_e": {
+     "position": [
+      -0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_f": {
+     "position": [
+      0.42,
+      2.52
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "worried",
+     "look_at": "window_shade"
+    },
+    {
+     "character": "dad",
+     "frame": 10,
+     "action": "reach",
+     "point_at": "window_shade",
+     "look_at": "window_shade"
+    },
+    {
+     "character": "dad",
+     "frame": 76,
+     "action": "hands_on_hips",
+     "expression": "happy",
+     "look_at": "camera",
+     "accent": true
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_c",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_e",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "dad"
+    },
+    {
+     "character": "pax_f",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "dad"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "slightly_low",
+    "movement": "slow_push_in",
+    "subject": "dad",
+    "facing": 90,
+    "azimuth": -140,
+    "fstop": 2.8
+   },
+   "subtitle": "",
+   "dressing": {
+    "hero_row": -1,
+    "shades": [
+     0.22,
+     0.6,
+     0.0,
+     0.0,
+     0.3,
+     0.5,
+     0.25
+    ]
+   }
+  }
+ ]
+}

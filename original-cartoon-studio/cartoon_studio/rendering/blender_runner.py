@@ -35,7 +35,13 @@ def run_blender(args, log_path):
     with open(log_path, "a") as log:
         log.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} {' '.join(cmd)}\n")
         log.flush()
+        start = log.tell()
         p = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT)
+    with open(log_path) as log:  # surface build warnings: a clean exit is not a good shot
+        log.seek(start)
+        for line in log:
+            if "FRAMING WARNING" in line or "SHOT REJECTED" in line:
+                print(" ", line.strip(), flush=True)
     return p.returncode
 
 

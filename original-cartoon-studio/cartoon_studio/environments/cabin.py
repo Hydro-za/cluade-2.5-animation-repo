@@ -190,6 +190,40 @@ def _bins(mb, side, y0, y1):
     mb.add(*G.box_geo(xa, xb, y0, y1, 1.62, 1.66), None, 4)
 
 
+def _front_galley(coll, y0, wall, trim, metal):
+    """Forward bulkhead with a curtained doorway into a lit galley: closes the cabin's open end,
+    so shots looking forward see a place, not a void."""
+    mb = G.MeshBuilder()
+    dw, dh = 0.42, 1.95
+    mb.add(*G.box_geo(-WALL, -dw, y0 - 0.08, y0, 0, CEIL), None, 0)          # bulkhead either side of the door
+    mb.add(*G.box_geo(dw, WALL, y0 - 0.08, y0, 0, CEIL), None, 0)
+    mb.add(*G.box_geo(-dw, dw, y0 - 0.08, y0, dh, CEIL), None, 0)            # door header
+    mb.add(*G.box_geo(-dw - 0.03, dw + 0.03, y0 - 0.005, y0 + 0.01, dh, dh + 0.04), None, 1)  # header trim
+    gy = y0 - 1.3                                                              # galley box
+    mb.add(*G.box_geo(-1.1, 1.1, gy - 0.05, gy, 0, CEIL), None, 0)
+    mb.add(*G.box_geo(-1.15, -1.1, gy, y0 - 0.08, 0, CEIL), None, 0)
+    mb.add(*G.box_geo(1.1, 1.15, gy, y0 - 0.08, 0, CEIL), None, 0)
+    mb.add(*G.box_geo(-1.15, 1.15, gy, y0 - 0.08, CEIL, CEIL + 0.05), None, 0)
+    for k in range(4):                                                         # galley carts and lockers
+        mb.add(*G.box_geo(-1.05 + k * 0.52, -0.57 + k * 0.52, gy, gy + 0.42, 0.05, 1.0), None, 2)
+        mb.add(*G.box_geo(-1.05 + k * 0.52, -0.57 + k * 0.52, gy, gy + 0.32, 1.35, 1.95), None, 2)
+        mb.add(*G.box_geo(-0.83 + k * 0.52, -0.79 + k * 0.52, gy + 0.42, gy + 0.44, 0.45, 0.85), None, 1)  # handles
+    ob = mb.object("cabin_galley", [wall, trim, metal], coll, smooth=False)
+    G.bevel(ob, 0.01, 2)
+    G.outline(ob, 0.006, M.ink_outline("CS_InkOutline"))
+    navy = M.fabric("CS_GalleyCurtain", "#27407a", weave=420, sheen=0.3)
+    out = [ob]
+    for k in range(7):  # pleated curtain, drawn to one side of the doorway
+        x = -dw + 0.02 + k * 0.055
+        out.append(G.box("galley_curtain", (0.05, 0.03, dh - 0.06), loc=(x, y0 + 0.02 + 0.012 * (k % 2), dh / 2 + 0.01),
+                         mat=navy, collection=coll))
+    glow = M.emissive("CS_GalleyLight", "#ffe2b8", 4.0)
+    out.append(G.box("galley_light", (1.6, 0.25, 0.02), loc=(0, gy + 0.6, CEIL - 0.02), mat=glow, collection=coll))
+    sign = M.emissive("CS_ExitSign", "#39d16b", 2.5)  # wordless green exit light over the door
+    out.append(G.box("exit_sign", (0.26, 0.03, 0.09), loc=(0, y0 + 0.02, dh + 0.12), mat=sign, collection=coll))
+    return out
+
+
 def _sky(coll, sun_dir):
     """Backdrop beyond each window wall: emissive gradient sky + a lumpy cloud deck below."""
     out = []
@@ -246,6 +280,8 @@ def cabin(coll, lighting="cabin_day", dressing=None):
     carpet = M.stripes("CS_AisleCarpet", "#3f6fa8", "#38639a", width=0.06, axis="Y", rough=0.9)
     floor = M.paint("CS_CabinFloor", "#b8a593", rough=0.22, coat=0.7)
     ceil = M.paint("CS_CabinCeil", "#fbf5ea", rough=0.5, var=0.01)
+    cp = ceil.node_tree.nodes["Principled BSDF"]  # indirect up-lighting: real cabin ceilings glow softly
+    cp.inputs["Emission Color"].default_value, cp.inputs["Emission Strength"].default_value = M.rgba("#fff1dc"), 0.35
 
     mb = G.MeshBuilder()
     for y in ys:
@@ -278,6 +314,17 @@ def cabin(coll, lighting="cabin_day", dressing=None):
     cove = M.emissive("CS_CoveLight", "#ffb36e", 5.0)  # amber sunset mood lighting
     strips = [G.box(f"cove_{s}", (0.03, y1 - y0, 0.02), loc=(s * 0.78, (y0 + y1) / 2, 2.05), mat=cove,
                     collection=coll) for s in (1, -1)]
+    # ceiling wash: soft panels down the aisle so walkers stay lit anywhere in the cabin
+    for k in range(6):
+        wl = bpy.data.lights.new("CS_CabinWash", "AREA")
+        wl.shape, wl.size, wl.size_y = "RECTANGLE", 0.5, 1.2
+        wl.energy, wl.color = 30.0, (1.0, 0.9, 0.78)
+        wl.cycles.is_caustics_light = False
+        wo = bpy.data.objects.new("CS_CabinWash", wl)
+        coll.objects.link(wo)
+        wo.location = (0, y0 + 0.9 + k * 1.3, CEIL - 0.06)
+        wo.visible_camera = False
+        strips.append(wo)
     # reading-light dots + little seat-belt signs on the PSU strip
     dot = M.emissive("CS_PSUDot", "#fff6e0", 1.5)
     for y in ys:
@@ -299,15 +346,15 @@ def cabin(coll, lighting="cabin_day", dressing=None):
                                                                                                     (s < 0) * 3) % 7])
     sky = _sky(coll, sun_dir=(0.93, -0.25, 0.27))
 
-    hx, hy = WALL, WIN_DY
+    hx, hy = WALL, dressing.get("hero_row", 0) * PITCH + WIN_DY  # the window with the breather hole
     panes = [p for p in panes if not (p.name.startswith("cabin_pane") and abs(p.location.y - hy) < 1e-4
                                        and p.location.x > 0)] + hero_window(coll, hx, hy, WIN_Z)
-    built = [seats, shell] + strips + panes + sky
+    built = [seats, shell] + strips + panes + sky + _front_galley(coll, y0, wall, trim, plastic)
     marks = {
         "R0W": Vector((SEAT_X[2], 0.0, 0)), "R0M": Vector((SEAT_X[1], 0.0, 0)), "R0A": Vector((SEAT_X[0], 0.0, 0)),
         "aisle": Vector((0.0, -0.45, 0)), "A": Vector((SEAT_X[2], 0.0, 0)), "B": Vector((SEAT_X[1], 0.0, 0)),
         "C": Vector((0.0, -0.45, 0)), "far": Vector((0.0, 4.0, 0)),
-        "window": Vector((WALL, WIN_DY, WIN_Z)),
+        "window": Vector((WALL, hy, WIN_Z)),
     }
     marks["hole"] = Vector((hx + 0.03, hy, WIN_Z + HOLE_DZ))
     return {"objects": built, "marks": marks, "props": {}}

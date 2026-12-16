@@ -97,12 +97,12 @@ def setup(preset_name, cam_pos, subject_pos, coll, interior=False):
     objs.append(so)
     if interior:  # the roof blocks the sun: a small hard key inside throws the cartoon cast shadows
         sp = bpy.data.lights.new("CS_KeyIn", "SPOT")
-        sp.energy, sp.color, sp.shadow_soft_size = P.get("key_in", 300.0), P["sun_color"], 0.04
+        sp.energy, sp.color, sp.shadow_soft_size = P.get("key_in", 300.0), P["sun_color"], 0.12
         sp.spot_size, sp.spot_blend = math.radians(75), 0.35
         sp.cycles.is_caustics_light = False
         ko = _obj("CS_KeyIn", sp, coll)
         flat = Vector((src.x, src.y, 0)).normalized()
-        ko.location = subject_pos + flat * 1.5 + Vector((0, 0, min(0.7, 2.0 - subject_pos.z)))
+        ko.location = subject_pos + flat * 0.9 + Vector((0, 0, max(0.3, 2.05 - subject_pos.z)))  # high: shadows fall to the floor
         _aim(ko, subject_pos - Vector((0, 0, 0.35)))
         ko.visible_camera = False
         objs.append(ko)

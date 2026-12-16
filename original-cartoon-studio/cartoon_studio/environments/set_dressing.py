@@ -336,9 +336,18 @@ def story_prop(kind, coll, loc, yaw=0):
         page = M.paint("CS_NotebookPage", "#f1ead8", rough=0.8)
         parts = [G.box("nb_cover", (0.09, 0.14, 0.008), loc=(0, 0, 0.004), mat=cover, collection=coll),
                  G.box("nb_page", (0.084, 0.134, 0.002), loc=(0, 0, 0.009), mat=page, collection=coll)]
+    elif kind == "window_shade":
+        # airliner window shade on a +X wall: origin at the pull tab; the panel rides up inside the
+        # wall recess, so pulling the tab down (a 'slide' in the manifest) closes the window
+        shade = M.paint("CS_WindowShade", "#e9e2d2", rough=0.6, var=0.02)
+        tab = M.paint("CS_ShadeTab", "#8d8a84", rough=0.4)
+        parts = [G.box("shade_panel", (0.008, 0.26, 0.40), loc=(0.035, 0, 0.20), mat=shade, collection=coll),
+                 G.box("shade_lip", (0.03, 0.26, 0.012), loc=(0.02, 0, 0.0), mat=shade, collection=coll),
+                 G.box("shade_tab", (0.035, 0.07, 0.02), loc=(0.0, 0, -0.004), mat=tab, bevel_w=0.004,
+                       collection=coll)]
     else:
         raise KeyError(f"unknown prop {kind}")
     root = _group(kind, coll, loc, yaw, parts)
     # where cameras aim: flat paper props are framed on themselves, standing props a little above
-    root["aim_z"] = 0.0 if kind in ("coupon", "stamp", "newspaper", "notebook", "coins") else 0.12
+    root["aim_z"] = 0.0 if kind in ("coupon", "stamp", "newspaper", "notebook", "coins", "window_shade") else 0.12
     return root

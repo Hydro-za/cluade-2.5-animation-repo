@@ -13,7 +13,7 @@ LOCATIONS = ("street_corner", "ponzi_office", "newsroom", "airliner_cabin", "sky
 LIGHTING = ("golden_hour_exterior", "overcast_day_exterior", "night_street", "interior_warm", "cabin_day")
 # Built by cartoon_studio/environments/set_dressing.py (story props a shot can place)
 PROPS = ("mystery_box", "smartphone", "coffee_cup", "envelope", "coupon", "stamp", "cash_stack", "coins",
-         "newspaper", "notebook")
+         "newspaper", "notebook", "window_shade")
 # cartoon_studio/camera/vertical.py
 SHOT_SIZES = {  # name -> (default lens mm, vertical frame height in metres around the subject)
     "establishing": (18, 9.0), "wide": (24, 4.2), "medium_wide": (32, 2.4),

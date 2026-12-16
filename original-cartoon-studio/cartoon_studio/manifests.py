@@ -130,6 +130,9 @@ def validate(m, base=None):
         for p in prop_entries(s):
             if p.get("id") not in registry.PROPS:
                 e.append(f"{where}: unknown prop {p.get('id')!r}")
+            sl = p.get("slide")
+            if sl is not None and not (len(sl.get("by", [])) == 3 and 0 <= sl.get("from", -1) < sl.get("to", -1)):
+                e.append(f"{where}: prop {p.get('id')!r} slide needs by [x, y, z] and 0 <= from < to")
             prop_ids.append(p.get("id"))
         cam = s["camera"]
         if cam.get("size") not in registry.SHOT_SIZES:
