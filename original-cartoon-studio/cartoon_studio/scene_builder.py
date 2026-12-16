@@ -195,7 +195,7 @@ def _sight_line(sc, cam, point, cast, fr):
         hit, loc, _, _, ob, _ = sc.ray_cast(dg, start, d.normalized(), distance=left)
         if not hit:
             return []
-        if ob in own or not ob.visible_camera:
+        if ob in own or not ob.visible_camera or ob.get("cs_see_through"):
             step = (loc - start).length + 0.01
             start, left = start + d.normalized() * step, left - step
             continue

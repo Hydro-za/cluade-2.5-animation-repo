@@ -125,6 +125,7 @@ def airliner(coll, loc=(0, 0, 0)):
     fv = [(x, -0.035, z) for x, _, z in fin] + [(x, 0.035, z) for x, _, z in fin]
     mb.add(fv, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], None, 1)
     body = mb.object("plane_body", [white, grey], coll, smooth=True)
+    body["cs_see_through"] = True  # the airliner is the subject of these shots, not a blocker
     G.bevel(body, 0.01, 2)
     parts = [body]
     for s in (1, -1):  # engines under the wings
@@ -201,6 +202,7 @@ def window_layers(coll, lighting="golden_hour_exterior", dressing=None):
         pane.rotation_euler = (math.radians(90), 0, 0)
         pane.location = (0, y, PANE_Z)
         pane.visible_shadow = False
+        pane["cs_see_through"] = True  # glass: the sight-line check looks through it
         # coloured rim (a ring: rounded rect with a hole), glowing when highlighted
         rim_col = "#ffd23f" if name == hi else RIM[name]
         rim_m = M.emissive(f"CS_LayerRim_{name}", rim_col, 1.6 if name == hi else 0.7)
@@ -212,6 +214,7 @@ def window_layers(coll, lighting="golden_hour_exterior", dressing=None):
         rim.data.materials.append(rim_m)
         coll.objects.link(rim)
         rim.rotation_euler, rim.location = pane.rotation_euler, pane.location
+        rim["cs_see_through"] = True  # part of the diagram being framed
         rim.visible_shadow = False
         built += [pane, rim]
         if name == "middle":  # the breather hole, diagram-sized
