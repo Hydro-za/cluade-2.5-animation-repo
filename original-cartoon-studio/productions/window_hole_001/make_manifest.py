@@ -81,7 +81,7 @@ shot("s01_firstflight", B[0], B[1], C, CL, ALL, "On her first flight, seven-year
 shot("s02_hole", B[1], B[2], C, CL, ["maya"], "A hole. In the window.",
      "Close on the window: a tiny hole in the middle pane.",
      {"size": "close_up", "angle": "eye_level", "movement": "push_in_fast", "target": HOLE, "facing": -90,
-      "azimuth": 30, "fstop": 2.8},
+      "azimuth": 48, "fstop": 2.8},
      blocking=seated(["maya"]),
      perf=[P("maya", 0, action="idle", expression="surprised", look_at=HOLE)])
 shot("s03_grab", B[2], B[3], C, CL, ["maya", "dad", "pax_a", "pax_d"], "She grabbed her dad.",

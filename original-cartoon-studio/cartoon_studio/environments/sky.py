@@ -242,4 +242,8 @@ def window_layers(coll, lighting="golden_hour_exterior", dressing=None):
     for name, y in PANE_Y.items():
         marks[f"pane_{name}"] = Vector((0, y, PANE_Z))
     marks["hole"] = Vector((0, PANE_Y["middle"], PANE_Z - PANE_H / 2 + 0.16))
+    ink_o = M.ink_outline("CS_InkOutline")
+    for ob in built:  # diagram drawn in the cast's ink
+        if ob.name.startswith(("layer_rim", "arrow")):
+            G.outline(ob, 0.010, ink_o)
     return {"objects": built, "marks": marks, "props": {}}
