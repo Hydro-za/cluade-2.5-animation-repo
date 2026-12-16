@@ -460,9 +460,15 @@ def flatten(mat, k=0.7):
         nt.links.new(base.links[0].from_socket, em.inputs["Color"])
     else:
         em.inputs["Color"].default_value = base.default_value
+    toon = nt.nodes.new("ShaderNodeBsdfToon")  # hard light/shadow edge = drawn cel shadow
+    toon.component, toon.inputs["Size"].default_value, toon.inputs["Smooth"].default_value = "DIFFUSE", 0.6, 0.04
+    if base.is_linked:
+        nt.links.new(base.links[0].from_socket, toon.inputs["Color"])
+    else:
+        toon.inputs["Color"].default_value = base.default_value
     mix = nt.nodes.new("ShaderNodeMixShader")
     mix.inputs["Fac"].default_value = k
-    nt.links.new(p.outputs[0], mix.inputs[1])
+    nt.links.new(toon.outputs[0], mix.inputs[1])
     nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
     mat["cs_flat"] = k

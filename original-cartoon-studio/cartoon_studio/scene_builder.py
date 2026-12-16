@@ -134,7 +134,8 @@ def build(m, shot_id, profile):
 
     # lights designed around the camera and subject
     sc.frame_set(1)
-    L.setup(spec["lighting"], cam.matrix_world.translation, eye, G.collection("LIGHTS"))
+    L.setup(spec["lighting"], cam.matrix_world.translation, eye, G.collection("LIGHTS"),
+            interior=spec["location"] in INTERIORS)
 
     # depth layers and life around the action
     interior = spec["location"] in INTERIORS

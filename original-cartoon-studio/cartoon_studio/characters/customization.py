@@ -362,6 +362,12 @@ def build_hair(name, spec, rig, coll, under_cap=False):
             crown = max(0.0, el - edge)
             vtx.co *= lift + (0.012 if style == "slick" else 0.03) * min(1.0, crown * 1.4) + rng.uniform(-0.004, 0.004) * (style != "slick")
     bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    for vtx in bm.verts:  # snap the stair-stepped cut onto the curve: a clean drawn hairline
+        if vtx.is_boundary:
+            d = vtx.co.normalized()
+            az = math.atan2(d.x, -d.y)
+            e = _hairline(az) + {"bun": 0.04, "crop": 0.07, "slick": 0.12}.get(style, 0.0)
+            vtx.co = Vector((math.sin(az) * math.cos(e), -math.cos(az) * math.cos(e), math.sin(e))) * vtx.co.length
     bm.to_mesh(me)
     bm.free()
     sol = cap.modifiers.new("Thickness", "SOLIDIFY")
@@ -659,7 +665,7 @@ def _ring_mesh(rx, rz, r, n=24, m=6):
 
 
 # ----------------------------------------------------------------- assembly
-FLAT = 0.9  # cartoon flat shading share (owner: the painted 2D-in-3D look); 0 = fully lit
+FLAT = 0.72  # cartoon flat shading share (owner: the painted 2D-in-3D look); 0 = fully lit
 OUTLINE = {"head": 0.016, "body": 0.011, "top": 0.012, "bottom": 0.011, "shoe": 0.009, "hair": 0.012}  # bold even ink
 
 

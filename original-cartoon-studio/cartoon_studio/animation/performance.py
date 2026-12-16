@@ -237,7 +237,7 @@ GESTURES = {
               "head": (-3, 0, 0)},
     "beat": {("R", "hand"): (0.06, -0.10, 0.20), ("R", "hand_rot"): (-25, 0, -10), ("R", "curl"): 0.3,
              "head": (4, 0, 2)},
-    "chest": {("R", "hand"): (0.14, -0.10, 0.30), ("R", "hand_rot"): (-80, 0, -70), ("R", "curl"): 0.1,
+    "chest": {("R", "hand"): (0.12, -0.13, 0.21), ("R", "hand_rot"): (-80, 0, -70), ("R", "curl"): 0.1,
               "head": (-2, 0, -3)},
 }
 GESTURE_CYCLE = ("present", "palms", "beat", "chest", "present", "beat")
@@ -464,7 +464,7 @@ class Performer:
                 sh = dict(self.rng.choice(shapes[:-1]))
                 amp = self.rng.uniform(0.6, 1.0)
                 keys.append((f, {k: v * amp for k, v in sh.items()}))
-                step = self.rng.randint(3, 5)
+                step = self.rng.randint(4, 6)
                 f += step
                 since_gap += step
             keys.append((b, {}))
@@ -517,7 +517,7 @@ class Performer:
         p["look"] = self._look(f)
         head_look = self._look(f - 4)
         yaw, pitch = head_look
-        p["head_rot"] += Vector((-pitch * 0.45, 0, yaw * 0.45))
+        p["head_rot"] += Vector((-pitch * 0.6, 0, yaw * 0.6))
         p["neck_rot"] += Vector((-pitch * 0.25, 0, yaw * 0.25))
         p["chest_rot"] += Vector((0, 0, yaw * 0.15))
         p["pelvis_rot"] += Vector((0, 0, yaw * 0.08))
@@ -592,7 +592,7 @@ class Performer:
         for fs, sx_, sy_ in self.saccades:  # 2-frame dart, then hold
             if fs <= f:
                 u = _ss((f - fs) / 2.0)
-                dx, dy = dx + (sx_ - dx) * u, dy + (sy_ - dy) * u
+                dx, dy = dx + (0.3 * sx_ - dx) * u, dy + (0.3 * sy_ - dy) * u
         acc = self._accent_face(f)
         for k in ("brow_raise_L", "brow_raise_R"):
             vals[k] += 0.6 * acc
@@ -634,7 +634,7 @@ def _seated(p, seat):
         w = max(0.0, 1.0 - (p[f"hand_{s}"] - HAND_REST[s]).length / 0.2)
         p[f"hand_{s}"] = p[f"hand_{s}"] + (lap - HAND_REST[s]) * w
         p[f"pole_{s}"] = p[f"pole_{s}"].lerp(Vector((0.22 * sx, 0.25, SH.z - 0.3)), w)
-        p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-85, 0, 10 * sx)), w)  # fingers along the thigh
+        p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-85, -90 * sx, 10 * sx)), w)  # fingers along the thigh
         p[f"curl_{s}"] += (0.8 - p[f"curl_{s}"]) * w
     return p
 

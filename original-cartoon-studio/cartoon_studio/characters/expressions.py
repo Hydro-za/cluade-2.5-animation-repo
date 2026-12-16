@@ -91,8 +91,8 @@ def build_head(name, rig, skin_mat, brow_color, coll):
         coll.objects.link(piv)
         piv.location = B.HEAD_C
         G.parent_keep(piv, rig, "head")
-        _drive(piv, "rotation_euler", 2, rig, "x*0.42", {"x": "look_x"})  # +x = character's left
-        _drive(piv, "rotation_euler", 0, rig, "-y*0.30", {"y": "look_y"})  # +y = up
+        _drive(piv, "rotation_euler", 2, rig, "x*0.16", {"x": "look_x"})  # +x = character's left
+        _drive(piv, "rotation_euler", 0, rig, "-y*0.12", {"y": "look_y"})  # +y = up
         eye = G.sphere(f"{name}_eye.{s}", 1.0, mat=eye_mat, collection=coll, segs=24, rings=12)
         eye.matrix_world = _frame_at(side * EYE_AZ, EYE_EL) @ Matrix.Diagonal((*EYE_SIZE, 1))
         G.parent_keep(eye, piv)
