@@ -1,0 +1,1521 @@
+{
+ "project": "window_hole_001",
+ "format": "shorts",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "title": "The tiny hole in airplane windows",
+ "audio": {
+  "source": "audio/narration.wav",
+  "timing_source": "timing.json"
+ },
+ "caption_keywords": [
+  "hole",
+  "hole.",
+  "three",
+  "shield",
+  "outer",
+  "backup",
+  "middle",
+  "half",
+  "tonne",
+  "ton",
+  "safe",
+  "moisture",
+  "fog"
+ ],
+ "cast": {
+  "maya": "maya",
+  "dad": "dad",
+  "attendant": "attendant",
+  "pax_a": "pax_a",
+  "pax_b": "pax_b",
+  "pax_c": "pax_c",
+  "pax_d": "pax_d",
+  "pax_e": "pax_e",
+  "pax_f": "pax_f"
+ },
+ "shots": [
+  {
+   "id": "s01_firstflight",
+   "start_frame": 0,
+   "end_frame": 79,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya",
+    "dad",
+    "pax_a",
+    "pax_b",
+    "pax_c",
+    "pax_d",
+    "pax_e",
+    "pax_f"
+   ],
+   "props": [],
+   "narration_phrase": "On her first flight, seven-year-old Maya saw it.",
+   "story_beat": "Hook: Maya and her dad at the window; her eyes lock on something in the glass.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 10,
+     "seat": 0.45
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_b": {
+     "position": [
+      1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_c": {
+     "position": [
+      0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_e": {
+     "position": [
+      -0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_f": {
+     "position": [
+      0.42,
+      2.52
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "maya",
+     "word": "saw",
+     "action": "notice",
+     "expression": "surprised",
+     "look_at": [
+      1.73,
+      -0.14,
+      0.95
+     ],
+     "accent": true
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "dad",
+     "word": "Maya",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "pax_c",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": [
+      0.0,
+      -2.0,
+      1.2
+     ]
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      -0.9,
+      1.68,
+      1.15
+     ]
+    },
+    {
+     "character": "pax_e",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      -0.42,
+      0.84,
+      1.15
+     ]
+    },
+    {
+     "character": "pax_f",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": [
+      1.7,
+      2.4,
+      1.0
+     ]
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_high",
+    "movement": "slow_push_in",
+    "subject": "maya",
+    "azimuth": -12,
+    "fstop": 4.0
+   },
+   "subtitle": "On her first flight, seven-year-old Maya saw it."
+  },
+  {
+   "id": "s02_hole",
+   "start_frame": 79,
+   "end_frame": 128,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya"
+   ],
+   "props": [],
+   "narration_phrase": "A hole. In the window.",
+   "story_beat": "Close on the window: a tiny hole in the middle pane.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "surprised",
+     "look_at": [
+      1.73,
+      -0.14,
+      0.95
+     ]
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "close_up",
+    "angle": "eye_level",
+    "movement": "push_in_fast",
+    "target": [
+     1.73,
+     -0.14,
+     0.95
+    ],
+    "facing": -90,
+    "azimuth": 30,
+    "fstop": 2.8
+   },
+   "subtitle": "A hole. In the window."
+  },
+  {
+   "id": "s03_grab",
+   "start_frame": 128,
+   "end_frame": 161,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya",
+    "dad",
+    "pax_a",
+    "pax_d"
+   ],
+   "props": [],
+   "narration_phrase": "She grabbed her dad.",
+   "story_beat": "Maya grabs her dad's arm without taking her eyes off the hole.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 10,
+     "seat": 0.45
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "reach",
+     "expression": "worried",
+     "look_at": [
+      1.73,
+      -0.14,
+      0.95
+     ],
+     "point_at": [
+      1.08,
+      -0.02,
+      0.8
+     ]
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      0.5,
+      -1.5,
+      1.2
+     ]
+    },
+    {
+     "character": "dad",
+     "frame": 12,
+     "action": "react_surprise",
+     "expression": "surprised",
+     "look_at": "maya",
+     "accent": true
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      -0.9,
+      1.68,
+      1.15
+     ]
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "eye_level",
+    "movement": "push_in",
+    "subject": "maya",
+    "azimuth": -38,
+    "lateral": -0.2,
+    "fstop": 3.5
+   },
+   "subtitle": "She grabbed her dad."
+  },
+  {
+   "id": "s04_broken",
+   "start_frame": 161,
+   "end_frame": 201,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya",
+    "dad"
+   ],
+   "props": [],
+   "narration_phrase": "\"The plane is broken!\"",
+   "story_beat": "Close-up: Maya, wide-eyed, tells her dad the plane is broken.",
+   "action": "idle",
+   "emotion": "shocked",
+   "mouth_activity": "speech",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 10,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "react_surprise",
+     "expression": "shocked",
+     "look_at": "dad",
+     "accent": true
+    },
+    {
+     "character": "maya",
+     "frame": 24,
+     "action": "point",
+     "point_at": [
+      1.73,
+      -0.14,
+      0.95
+     ],
+     "look_at": "dad"
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "surprised",
+     "look_at": "maya"
+    }
+   ],
+   "speech": [
+    {
+     "character": "maya",
+     "start": 2,
+     "end": 37
+    }
+   ],
+   "camera": {
+    "size": "medium_close",
+    "angle": "eye_level",
+    "movement": "locked",
+    "subject": "maya",
+    "azimuth": -55,
+    "punch_in": 6,
+    "fstop": 2.8
+   },
+   "subtitle": "\"The plane is broken!\""
+  },
+  {
+   "id": "s05_attendant",
+   "start_frame": 201,
+   "end_frame": 269,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya",
+    "dad",
+    "pax_a",
+    "pax_b",
+    "pax_c",
+    "pax_d",
+    "pax_e",
+    "pax_f",
+    "attendant"
+   ],
+   "props": [],
+   "narration_phrase": "A flight attendant knelt beside her and smiled.",
+   "story_beat": "The flight attendant comes down the aisle towards them, smiling.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 10,
+     "seat": 0.45
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_b": {
+     "position": [
+      1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_c": {
+     "position": [
+      0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_e": {
+     "position": [
+      -0.9,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_f": {
+     "position": [
+      0.42,
+      2.52
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "attendant": {
+     "position": [
+      0.0,
+      2.15
+     ],
+     "facing": 0
+    }
+   },
+   "performance": [
+    {
+     "character": "attendant",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "maya",
+     "walk_to": [
+      0.12,
+      0.08000000000000002
+     ],
+     "speed": 1.15
+    },
+    {
+     "character": "attendant",
+     "word": "smiled.",
+     "action": "wave",
+     "expression": "happy",
+     "look_at": "maya",
+     "accent": true
+    },
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "worried",
+     "look_at": "attendant"
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "attendant"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "camera"
+    },
+    {
+     "character": "pax_c",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": [
+      0.0,
+      -2.0,
+      1.2
+     ]
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      -0.9,
+      1.68,
+      1.15
+     ]
+    },
+    {
+     "character": "pax_e",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      -0.42,
+      0.84,
+      1.15
+     ]
+    },
+    {
+     "character": "pax_f",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": [
+      1.7,
+      2.4,
+      1.0
+     ]
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "attendant"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_high",
+    "movement": "follow",
+    "subject": "attendant",
+    "azimuth": 0,
+    "fstop": 5.6
+   },
+   "subtitle": "A flight attendant knelt beside her and smiled.",
+   "transition_in": "dissolve"
+  },
+  {
+   "id": "s06_safe",
+   "start_frame": 269,
+   "end_frame": 319,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "attendant",
+    "maya",
+    "dad"
+   ],
+   "props": [],
+   "narration_phrase": "\"That hole keeps us safe.\"",
+   "story_beat": "Down on one knee, the attendant points to the hole and reassures Maya.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 10,
+     "seat": 0.45
+    },
+    "attendant": {
+     "position": [
+      0.12,
+      -0.42
+     ],
+     "facing": 75,
+     "kneel": true
+    }
+   },
+   "performance": [
+    {
+     "character": "attendant",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "maya"
+    },
+    {
+     "character": "attendant",
+     "frame": 16,
+     "action": "point",
+     "point_at": [
+      1.73,
+      -0.14,
+      0.95
+     ],
+     "look_at": "maya"
+    },
+    {
+     "character": "attendant",
+     "word": "safe.",
+     "expression": "happy",
+     "accent": true
+    },
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "worried",
+     "look_at": "attendant"
+    },
+    {
+     "character": "maya",
+     "word": "safe.",
+     "expression": "curious"
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "attendant"
+    }
+   ],
+   "speech": [
+    {
+     "character": "attendant",
+     "start": 2,
+     "end": 48
+    }
+   ],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "attendant",
+    "azimuth": -75,
+    "lateral": 0.45,
+    "fstop": 4.0
+   },
+   "subtitle": "\"That hole keeps us safe.\""
+  },
+  {
+   "id": "s07_three",
+   "start_frame": 319,
+   "end_frame": 385,
+   "location": "window_layers",
+   "lighting": "golden_hour_exterior",
+   "characters": [],
+   "props": [],
+   "narration_phrase": "Every airliner window is three windows.",
+   "story_beat": "The window comes apart in the sky: three panes, one behind the other.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "wide",
+    "angle": "eye_level",
+    "movement": "arc_left",
+    "target": [
+     0,
+     0.5,
+     1.3
+    ],
+    "azimuth": 45,
+    "fstop": 11
+   },
+   "subtitle": "Every airliner window is three windows.",
+   "transition_in": "dissolve"
+  },
+  {
+   "id": "s08_inner",
+   "start_frame": 385,
+   "end_frame": 432,
+   "location": "window_layers",
+   "lighting": "golden_hour_exterior",
+   "characters": [],
+   "props": [],
+   "narration_phrase": "The inside one is just a shield,",
+   "story_beat": "The inner pane lights up.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_low",
+    "movement": "push_in",
+    "target": [
+     0,
+     0.0,
+     1.3
+    ],
+    "azimuth": 28,
+    "fstop": 11
+   },
+   "subtitle": "The inside one is just a shield,",
+   "dressing": {
+    "highlight": "inner"
+   }
+  },
+  {
+   "id": "s08b_scratch",
+   "start_frame": 432,
+   "end_frame": 498,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya",
+    "dad",
+    "pax_a"
+   ],
+   "props": [],
+   "narration_phrase": "so passengers can't scratch the important ones.",
+   "story_beat": "Maya taps the inner pane with a fingertip; it's the one passengers can touch.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 10,
+     "seat": 0.45
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": [
+      1.69,
+      -0.14,
+      1.05
+     ]
+    },
+    {
+     "character": "maya",
+     "frame": 8,
+     "action": "reach",
+     "point_at": [
+      1.69,
+      -0.14,
+      1.05
+     ],
+     "look_at": [
+      1.69,
+      -0.14,
+      1.05
+     ]
+    },
+    {
+     "character": "maya",
+     "word": "scratch",
+     "expression": "happy",
+     "look_at": "camera",
+     "accent": true
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "maya"
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium_close",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "maya",
+    "azimuth": 4,
+    "lateral": 0.22,
+    "fstop": 2.8
+   },
+   "subtitle": "so passengers can't scratch the important ones.",
+   "transition_in": "whip"
+  },
+  {
+   "id": "s09_outer",
+   "start_frame": 498,
+   "end_frame": 550,
+   "location": "window_layers",
+   "lighting": "golden_hour_exterior",
+   "characters": [],
+   "props": [],
+   "narration_phrase": "The outer pane does the real work.",
+   "story_beat": "The outer pane glows: the one that really holds.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_low",
+    "movement": "slow_push_in",
+    "target": [
+     0,
+     1.0,
+     1.3
+    ],
+    "azimuth": -35,
+    "fstop": 11
+   },
+   "subtitle": "The outer pane does the real work.",
+   "dressing": {
+    "highlight": "outer"
+   },
+   "transition_in": "whip"
+  },
+  {
+   "id": "s10_up",
+   "start_frame": 550,
+   "end_frame": 585,
+   "location": "sky_exterior",
+   "lighting": "golden_hour_exterior",
+   "characters": [],
+   "props": [],
+   "narration_phrase": "Up here,",
+   "story_beat": "Outside: the airliner cruising high above a sunset cloud sea.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "establishing",
+    "frame_h": 7.0,
+    "angle": "slightly_low",
+    "movement": "truck_left",
+    "target": [
+     -0.6,
+     0.0,
+     1.0
+    ],
+    "azimuth": -50,
+    "fstop": 16
+   },
+   "subtitle": "Up here,",
+   "transition_in": "dissolve"
+  },
+  {
+   "id": "s10b_force",
+   "start_frame": 585,
+   "end_frame": 678,
+   "location": "window_layers",
+   "lighting": "golden_hour_exterior",
+   "characters": [],
+   "props": [],
+   "narration_phrase": "the cabin air pushes out on every window with about half a tonne of force.",
+   "story_beat": "Arrows of cabin air shove at the panes; a punch-in on 'half a tonne'.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "wide",
+    "angle": "eye_level",
+    "movement": "orbit_right",
+    "target": [
+     0,
+     0.5,
+     1.3
+    ],
+    "azimuth": 55,
+    "punch_in": 46,
+    "fstop": 11
+   },
+   "subtitle": "the cabin air pushes out on every window with about half a tonne of force.",
+   "dressing": {
+    "highlight": "outer",
+    "push": true
+   },
+   "transition_in": "dissolve"
+  },
+  {
+   "id": "s11_backup",
+   "start_frame": 678,
+   "end_frame": 766,
+   "location": "window_layers",
+   "lighting": "golden_hour_exterior",
+   "characters": [],
+   "props": [],
+   "narration_phrase": "The middle pane is the backup, and it has the hole.",
+   "story_beat": "Push in on the middle pane until the little hole fills the frame.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "eye_level",
+    "movement": "push_in",
+    "target": [
+     0,
+     0.5,
+     0.81
+    ],
+    "azimuth": 25,
+    "fstop": 11
+   },
+   "subtitle": "The middle pane is the backup, and it has the hole.",
+   "dressing": {
+    "highlight": "middle"
+   }
+  },
+  {
+   "id": "s12_through",
+   "start_frame": 766,
+   "end_frame": 856,
+   "location": "window_layers",
+   "lighting": "golden_hour_exterior",
+   "characters": [],
+   "props": [],
+   "narration_phrase": "Air slips through, so the outer pane carries all that pressure,",
+   "story_beat": "Air slips through the hole: the outer pane takes the whole push.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {},
+   "performance": [],
+   "speech": [],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_high",
+    "movement": "arc_right",
+    "target": [
+     0,
+     0.5,
+     1.0
+    ],
+    "azimuth": -40,
+    "fstop": 11
+   },
+   "subtitle": "Air slips through, so the outer pane carries all that pressure,",
+   "dressing": {
+    "highlight": "outer",
+    "push": true,
+    "leak": true
+   }
+  },
+  {
+   "id": "s13_spare",
+   "start_frame": 856,
+   "end_frame": 961,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "attendant",
+    "maya",
+    "dad",
+    "pax_a",
+    "pax_d"
+   ],
+   "props": [],
+   "narration_phrase": "while the spare waits, untouched, in case the outer one ever cracks.",
+   "story_beat": "The attendant explains; Maya listens, then nods, reassured. Dad smiles.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 10,
+     "seat": 0.45
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_d": {
+     "position": [
+      -0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "attendant": {
+     "position": [
+      0.12,
+      -0.42
+     ],
+     "facing": 75,
+     "kneel": true
+    }
+   },
+   "performance": [
+    {
+     "character": "attendant",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "maya"
+    },
+    {
+     "character": "attendant",
+     "frame": 20,
+     "action": "shrug",
+     "look_at": "maya"
+    },
+    {
+     "character": "attendant",
+     "word": "cracks.",
+     "action": "point",
+     "point_at": [
+      1.73,
+      -0.14,
+      0.95
+     ],
+     "look_at": "maya",
+     "accent": true
+    },
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "attendant"
+    },
+    {
+     "character": "maya",
+     "word": "untouched,",
+     "action": "think",
+     "expression": "curious"
+    },
+    {
+     "character": "maya",
+     "word": "cracks.",
+     "action": "idle",
+     "expression": "happy",
+     "accent": true
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "attendant"
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "attendant"
+    },
+    {
+     "character": "pax_d",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "attendant"
+    }
+   ],
+   "speech": [
+    {
+     "character": "attendant",
+     "start": 4,
+     "end": 100
+    }
+   ],
+   "camera": {
+    "size": "medium_wide",
+    "angle": "eye_level",
+    "movement": "slow_push_in",
+    "subject": "maya",
+    "azimuth": -55,
+    "lateral": -0.35,
+    "fstop": 4.0
+   },
+   "subtitle": "while the spare waits, untouched, in case the outer one ever cracks.",
+   "transition_in": "dissolve"
+  },
+  {
+   "id": "s14_onemore",
+   "start_frame": 961,
+   "end_frame": 1009,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "attendant",
+    "maya"
+   ],
+   "props": [],
+   "narration_phrase": "The hole has one more job.",
+   "story_beat": "Close on the attendant, one finger up: there's more.",
+   "action": "idle",
+   "emotion": "happy",
+   "mouth_activity": "speech",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "attendant": {
+     "position": [
+      0.12,
+      -0.42
+     ],
+     "facing": 75,
+     "kneel": true
+    }
+   },
+   "performance": [
+    {
+     "character": "attendant",
+     "frame": 0,
+     "action": "point",
+     "point_at": [
+      0.4,
+      -0.55,
+      1.45
+     ],
+     "expression": "happy",
+     "look_at": "maya",
+     "accent": true
+    },
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "attendant"
+    }
+   ],
+   "speech": [
+    {
+     "character": "attendant",
+     "start": 2,
+     "end": 40
+    }
+   ],
+   "camera": {
+    "size": "medium_close",
+    "angle": "slightly_low",
+    "movement": "push_in_fast",
+    "subject": "attendant",
+    "azimuth": -30,
+    "fstop": 2.8
+   },
+   "subtitle": "The hole has one more job."
+  },
+  {
+   "id": "s15_fog",
+   "start_frame": 1009,
+   "end_frame": 1114,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya"
+   ],
+   "props": [],
+   "narration_phrase": "It lets moisture escape, so your window doesn't fog up or frost over.",
+   "story_beat": "The window again, crystal clear: sunset clouds sliding by outside.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      3.0,
+      -0.6,
+      0.9
+     ]
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "close_up",
+    "angle": "slightly_high",
+    "movement": "slow_push_in",
+    "target": [
+     1.73,
+     -0.14,
+     1.05
+    ],
+    "facing": -90,
+    "azimuth": 50,
+    "fstop": 2.8
+   },
+   "subtitle": "It lets moisture escape, so your window doesn't fog up or frost over.",
+   "transition_in": "dissolve"
+  },
+  {
+   "id": "s16_wave",
+   "start_frame": 1114,
+   "end_frame": 1193,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya",
+    "dad",
+    "pax_a",
+    "pax_b"
+   ],
+   "props": [],
+   "narration_phrase": "Maya pressed her nose to the glass, and waved at the clouds.",
+   "story_beat": "Maya turns to the window, nose to the glass, and waves at the clouds. Dad smiles.",
+   "action": "idle",
+   "emotion": "neutral",
+   "mouth_activity": "none",
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 30,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 25,
+     "seat": 0.45
+    },
+    "pax_a": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "pax_b": {
+     "position": [
+      1.38,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      3.0,
+      -0.3,
+      1.0
+     ]
+    },
+    {
+     "character": "maya",
+     "word": "waved",
+     "action": "wave",
+     "expression": "happy",
+     "look_at": [
+      3.0,
+      -0.3,
+      1.0
+     ],
+     "accent": true
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_a",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "maya"
+    },
+    {
+     "character": "pax_b",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": [
+      3.0,
+      0.6,
+      1.0
+     ]
+    }
+   ],
+   "speech": [],
+   "camera": {
+    "size": "medium",
+    "angle": "eye_level",
+    "movement": "pull_out",
+    "subject": "maya",
+    "azimuth": 4,
+    "lateral": 0.18,
+    "facing": 0,
+    "fstop": 3.5
+   },
+   "subtitle": "Maya pressed her nose to the glass, and waved at the clouds."
+  }
+ ]
+}

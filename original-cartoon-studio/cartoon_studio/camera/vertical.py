@@ -73,6 +73,9 @@ def build(name, coll, spec, subject_eye, subject_facing_deg, n_frames, follow=No
     coll.objects.link(cam)
     bpy.context.scene.camera = cam
     lens, h, dist = frame_params(spec["size"], spec.get("lens"))
+    if "frame_h" in spec:  # explicit frame height in metres (big subjects: a whole airliner)
+        h = spec["frame_h"]
+        dist = h * lens / SENSOR_H
     cd.lens = lens
     cd.clip_start, cd.clip_end = 0.05, 400
     pitch = math.radians(ANGLES[spec["angle"]])  # +: camera above looking down

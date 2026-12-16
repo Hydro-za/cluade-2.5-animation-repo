@@ -109,6 +109,71 @@ def _bezel(name, coll, loc, side, mat, shade_mat, shade=0.22):
     return out
 
 
+def _toon_glass(name, tint="#cfe9ff", alpha=0.12):
+    """Readable cartoon glass: mostly see-through with a tinted sheen and a glossy coat, no
+    refraction (real glass at grazing angles turns black with caustics off)."""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(n)
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.08
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = M.rgba(tint)
+    em.inputs["Strength"].default_value = 0.6
+    add = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(gl.outputs[0], add.inputs[0])
+    nt.links.new(em.outputs[0], add.inputs[1])
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = alpha
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(add.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def _rounded_pane(name, coll, loc, w, h, r, thick, mat, side=1):
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions, cu.fill_mode, cu.extrude = "2D", "BOTH", thick / 2
+    _rounded_rect(cu.splines.new("POLY"), w, h, r)
+    ob = bpy.data.objects.new(name, cu)
+    ob.data.materials.append(mat)
+    coll.objects.link(ob)
+    ob.rotation_euler = (math.radians(90), 0, math.radians(90 if side > 0 else -90))
+    ob.location = loc
+    ob.visible_shadow = False
+    return ob
+
+
+HOLE_DZ = -0.13  # the breather hole sits near the bottom of the middle pane
+
+
+def hero_window(coll, x, y, z):
+    """The story window: scratch pane flush in the bezel, the middle (fail-safe) pane with its tiny
+    breather hole, the outer pane at the skin. Cartoon-scaled hole (real: ~2-3 mm)."""
+    w, h = WIN_W - 0.08, WIN_H - 0.1
+    out = [_rounded_pane("pane_inner", coll, (x - 0.006, y, z), w, h, 0.1, 0.004,
+                         _toon_glass("CS_PaneInner", "#eaf4ff", 0.10)),
+           _rounded_pane("pane_middle", coll, (x + 0.03, y, z), w, h, 0.1, 0.006,
+                         _toon_glass("CS_PaneMiddle", "#bfe3ff", 0.16)),
+           _rounded_pane("pane_outer", coll, (x + 0.07, y, z), w, h, 0.1, 0.01,
+                         _toon_glass("CS_PaneOuter", "#a8d8ff", 0.14))]
+    rim = M.paint("CS_HoleRim", "#1d232c", rough=0.4)
+    out.append(G.cylinder("breather_hole", 0.0075, 0.008, loc=(x + 0.03, y, z + HOLE_DZ), mat=rim, sides=24,
+                          rot=(0, math.radians(90), 0), collection=coll))
+    out.append(G.cylinder("breather_hole_in", 0.0045, 0.009, loc=(x + 0.03, y, z + HOLE_DZ),
+                          mat=_toon_glass("CS_HoleAir", "#ffffff", 0.0), sides=24,
+                          rot=(0, math.radians(90), 0), collection=coll))
+    return out
+
+
 def _bins(mb, side, y0, y1):
     s = 1 if side > 0 else -1
     xa, xb = sorted((s * 0.86, s * 1.66))
@@ -224,10 +289,13 @@ def cabin(coll, lighting="cabin_day", dressing=None):
             panes[-1].visible_shadow = False  # caustics are off: glass would block the sun
             panes[-1].visible_camera = False  # grazing views of the thin pane read as black bars
             panes += _bezel("cabin_bezel", coll, (s * (WALL - 0.002), y + WIN_DY, WIN_Z), s, bezel_m, shade_m,
-                            shade=dressing.get("shades", [0.22, 0.6, 0.15, 0.35, 0.0, 0.5, 0.25])[(wys.index(y) +
+                            shade=dressing.get("shades", [0.22, 0.6, 0.15, 0.0, 0.3, 0.5, 0.25])[(wys.index(y) +
                                                                                                     (s < 0) * 3) % 7])
     sky = _sky(coll, sun_dir=(0.93, -0.25, 0.27))
 
+    hx, hy = WALL, WIN_DY
+    panes = [p for p in panes if not (p.name.startswith("cabin_pane") and abs(p.location.y - hy) < 1e-4
+                                       and p.location.x > 0)] + hero_window(coll, hx, hy, WIN_Z)
     built = [seats, shell] + strips + panes + sky
     marks = {
         "R0W": Vector((SEAT_X[2], 0.0, 0)), "R0M": Vector((SEAT_X[1], 0.0, 0)), "R0A": Vector((SEAT_X[0], 0.0, 0)),
@@ -235,4 +303,5 @@ def cabin(coll, lighting="cabin_day", dressing=None):
         "C": Vector((0.0, -0.45, 0)), "far": Vector((0.0, 4.0, 0)),
         "window": Vector((WALL, WIN_DY, WIN_Z)),
     }
+    marks["hole"] = Vector((hx + 0.03, hy, WIN_Z + HOLE_DZ))
     return {"objects": built, "marks": marks, "props": {}}

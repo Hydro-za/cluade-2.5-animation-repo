@@ -84,8 +84,11 @@ def build(m, shot_id, profile):
             return perfs[name].matrix(f) @ EYE_LOCAL
         if name in cast:
             ch = cast[name]
-            seat = perfs[name].seat if name in perfs else None
+            pf = perfs.get(name)
+            seat = pf.seat if pf else None
             drop = Vector((0, 0, seat - B.HIP.z)) if seat else Vector()
+            if pf and pf.kneel:
+                drop = Vector((0, 0, B.KNEE.z - B.ANKLE.z + 0.06 - B.HIP.z))
             return ch["rig"].matrix_world @ (EYE_LOCAL + drop)
         if name in props:
             return props[name].matrix_world.translation + Vector((0, 0, props[name].get("aim_z", 0.12)))
@@ -105,15 +108,20 @@ def build(m, shot_id, profile):
         holds = [h for h in spec.get("holds", []) if h["character"] == cid]
         perf = PF.Performer(rig, cid, beats, speech, n, lambda w, inv=inv: inv @ Vector(w), world_of,
                             seed=zlib.crc32(cid.encode()), holds=holds,
-                            seat=spec.get("blocking", {}).get(cid, {}).get("seat"))
+                            seat=spec.get("blocking", {}).get(cid, {}).get("seat"),
+                            kneel=spec.get("blocking", {}).get(cid, {}).get("kneel", False))
         perfs[cid] = perf
     # camera on the subject
     cam_spec = spec["camera"]
-    subj = cam_spec.get("subject") or spec["characters"][0]
-    if subj in cast:
+    subj = cam_spec.get("subject") or (spec["characters"] or [None])[0]
+    if "target" in cam_spec:  # a fixed world point (set details, exteriors with no cast)
+        subj, eye = None, Vector(cam_spec["target"])
+        facing = 0.0
+    elif subj in cast:
         eye, facing = world_of(subj), cast[subj]["facing"]
     else:
         eye, facing = world_of(subj), 0.0
+    facing = float(cam_spec.get("facing", facing))  # camera placed around this direction instead
     follow = None
     if subj in perfs and perfs[subj].segs:
         follow = lambda fr, pf=perfs[subj]: pf.matrix(fr) @ EYE_LOCAL  # noqa: E731
@@ -143,7 +151,8 @@ def build(m, shot_id, profile):
     _bake_holds(spec, cast, props, n)
 
     # framing check at start / middle / end: only the camera subject must hold the safe area
-    pts = {f"{subj}.{'face' if subj in cast else 'centre'}": (lambda: world_of(subj))}
+    pts = {f"{subj}.{'face' if subj in cast else 'centre'}": (lambda: world_of(subj))} if subj else \
+        {"target.centre": (lambda: eye)}
     for fr in (1, max(1, n // 2), n):
         sc.frame_set(fr)
         report["warnings"] += CAM.check_framing(cam, {k: f() for k, f in pts.items()}, fr)
@@ -250,12 +259,15 @@ def _dust(eye, cam_pos):
         G.sway(mote, rng.uniform(0.03, 0.06), rng.uniform(6, 11), axis=0, phase=k * 1.7, path="location")
 
 
+LOC_HAZE = {"sky_exterior": 0.0, "window_layers": 0.0}  # the sky dome and cloud deck carry their own depth
+
+
 def _haze(sc, spec, cam_pos, eye, interior):
     """Atmospheric depth: the mist pass blends distance into the lighting's haze colour (shot 'haze'
     overrides strength; 0 turns it off). Starts just behind the subject so faces stay clean.
     Then the shot grade (_grade) finishes the picture."""
     col, k = HAZE.get(spec["lighting"], ((0.8, 0.8, 0.8), 0.15))
-    k = spec.get("haze", k)
+    k = spec.get("haze", LOC_HAZE.get(spec["location"], k))
     ng = bpy.data.node_groups.new("CS_Post", "CompositorNodeTree")
     sc.compositing_node_group = ng
     N, Ln = ng.nodes, ng.links
@@ -292,7 +304,7 @@ def _grade(ng, img, over):
     if g["bloom"] > 0:
         gl = N.new("CompositorNodeGlare")
         gl.inputs["Type"].default_value = "Bloom"
-        gl.inputs["Threshold"].default_value = 0.85
+        gl.inputs["Threshold"].default_value = 1.6
         gl.inputs["Strength"].default_value = g["bloom"]
         gl.inputs["Size"].default_value = 0.6
         Ln.new(img, gl.inputs["Image"])

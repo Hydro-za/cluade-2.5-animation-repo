@@ -234,7 +234,7 @@ ACTIONS = {"idle": act_idle, "reach": act_reach, "notice": act_notice, "react_su
 
 # ------------------------------------------------------------------ performer
 class Performer:
-    def __init__(self, rig, char_id, beats, speech, n_frames, to_local, resolve_target, seed=0, holds=(), seat=None):
+    def __init__(self, rig, char_id, beats, speech, n_frames, to_local, resolve_target, seed=0, holds=(), seat=None, kneel=False):
         """beats: [{'frame', 'action'?, 'expression'?, 'look_at'?, 'walk_to'?}] (shot-relative)
         to_local(world Vector) -> character-space Vector (unused once the rig walks: the root
         transform is then known per frame); resolve_target(name) -> world Vector"""
@@ -244,6 +244,7 @@ class Performer:
         self.base_pos, self.base_yaw = rig.location.copy(), rig.rotation_euler.z
         self.scale = rig.scale.copy()
         self.seat = seat / self.scale.z if seat else None  # seat height in character space
+        self.kneel = kneel
         self.segs = self._segments(beats)
         self._f = 0
         self.to_local = lambda w: self.matrix(self._f).inverted() @ Vector(w)
@@ -463,6 +464,8 @@ class Performer:
         p = self._life(f, p)
         if self.seat:
             p = _seated(p, self.seat)
+        elif self.kneel:
+            p = _kneeling(p)
         for side, a, b in self.holds:
             if a <= f < b:
                 p[f"curl_{side}"] = 0.8
@@ -584,6 +587,17 @@ def _seated(p, seat):
     return p
 
 
+def _kneeling(p):
+    """Down on one knee (the right): left foot planted forward with the thigh level, right knee on
+    the floor under the hip and its shin lying back along the floor."""
+    shin = BM.KNEE.z - BM.ANKLE.z
+    p["pelvis_off"] += Vector((0, 0.02, shin + 0.06 - BM.HIP.z))
+    p["foot_L"] = p["foot_L"] + Vector((0, -0.30, 0))
+    p["foot_R"] = p["foot_R"] + Vector((0, 0.30, -0.02))
+    p["spine_rot"] += Vector((6, 0, 0))  # lean in towards whoever they kneel for
+    return p
+
+
 def _soft_reach(p):
     """Soft IK: wrist targets near full extension ease in asymptotically instead of locking the
     elbow straight (that lock is what reads as a snap / pop)."""
@@ -627,7 +641,7 @@ def bake(perf, frame_offset=1):
             rig.location, rig.rotation_euler.z = pos, yaw
             rig.keyframe_insert("location", frame=fr)
             rig.keyframe_insert("rotation_euler", index=2, frame=fr)
-        if perf.segs or perf.seat:
+        if perf.segs or perf.seat or perf.kneel:
             for s in ("L", "R"):
                 ft = P[f"foot_ik.{s}"]
                 ft.location = _local_loc(ft, p[f"foot_{s}"])

@@ -139,6 +139,10 @@ def validate(m, base=None):
         if cam.get("movement") not in registry.MOVEMENTS:
             e.append(f"{where}: camera.movement {cam.get('movement')!r} not supported")
         subj = cam.get("subject")
+        if "target" in cam and len(cam["target"]) != 3:
+            e.append(f"{where}: camera.target needs [x, y, z]")
+        if "target" not in cam and subj is None and not chars:
+            e.append(f"{where}: a shot with no characters needs camera.target")
         if subj is not None and subj not in chars and subj not in prop_ids:
             e.append(f"{where}: camera.subject {subj!r} is not a character or prop in this shot")
         for c, blk in (s.get("blocking") or {}).items():
