@@ -72,6 +72,7 @@ def render(m, shot_id, profile, force=False):
         print(f"{shot_id}: up to date ({n} frames)")
         return d
     print(f"{shot_id}: rendering {n - have} of {n} frames ({profile})", flush=True)
+    rj.write_text(json.dumps({"shot": shot_id, "hash": h, "complete": False}))  # so a killed render resumes
     t = time.time()
     rc = run_blender(["--manifest", m["_path"], "--shot", shot_id, "--profile", profile, "--out", str(d),
                       "--render", "--save"], d / "render.log")

@@ -18,6 +18,10 @@ PROFILES = {
     # Delivery: full 1080x1920, 30 fps.
     "final": {"engine": "CYCLES", "scale": 100, "samples": 96, "denoise": True,
               "motion_blur": True, "label": "FINAL"},
+    # Delivery on the 4-core CPU box: full 1080x1920, fewer samples; the flat toon look
+    # denoises cleanly with OIDN. Motion blur off (doubles time, smears the ink lines).
+    "final_cpu": {"engine": "CYCLES", "scale": 100, "samples": 10, "denoise": True,
+                  "motion_blur": False, "label": "FINAL (CPU)"},
 }
 
 
