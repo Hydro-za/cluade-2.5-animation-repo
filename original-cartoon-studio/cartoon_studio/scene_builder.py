@@ -292,7 +292,7 @@ def _haze(sc, spec, cam_pos, eye, interior):
     Ln.new(_grade(ng, img, spec.get("grade", {})), out.inputs[0])
 
 
-GRADE = {"bloom": 0.35, "saturation": 1.14, "contrast": 6.0, "vignette": 0.22}
+GRADE = {"bloom": 0.35, "saturation": 1.22, "contrast": 10.0, "vignette": 0.22}
 
 
 def _grade(ng, img, over):

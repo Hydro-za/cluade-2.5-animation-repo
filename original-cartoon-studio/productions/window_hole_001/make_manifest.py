@@ -71,8 +71,8 @@ B = [fr(t) for t in cuts] + [END]
 
 shot("s01_firstflight", B[0], B[1], C, CL, ALL, "On her first flight, seven-year-old Maya saw it.",
      "Hook: Maya and her dad at the window; her eyes lock on something in the glass.",
-     {"size": "medium_wide", "angle": "slightly_high", "movement": "slow_push_in", "subject": "maya",
-      "azimuth": -12, "fstop": 4.0},
+     {"size": "medium_wide", "angle": "eye_level", "movement": "slow_push_in", "subject": "maya",
+      "azimuth": -48, "lateral": -0.25, "fstop": 2.8},
      blocking=seated(ALL, dad={"facing": 10}),
      perf=[P("maya", 0, action="idle", expression="happy", look_at="camera"),
            P("maya", word="saw", action="notice", expression="surprised", look_at=HOLE, accent=True),

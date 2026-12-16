@@ -592,7 +592,7 @@ def _seated(p, seat):
         p[f"hand_{s}"] = p[f"hand_{s}"] + (lap - HAND_REST[s]) * w
         p[f"pole_{s}"] = p[f"pole_{s}"].lerp(Vector((0.22 * sx, 0.25, SH.z - 0.3)), w)
         p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-85, 0, 10 * sx)), w)  # fingers along the thigh
-        p[f"curl_{s}"] += (0.45 - p[f"curl_{s}"]) * w
+        p[f"curl_{s}"] += (0.8 - p[f"curl_{s}"]) * w
     return p
 
 

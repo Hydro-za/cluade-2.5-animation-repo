@@ -45,7 +45,7 @@ PRESETS = {
     # airliner cabin by day: bright, airy fill; the cabin's own low sun through the windows
     "cabin_day": {
         "sun_elevation": 22, "key_az": -45, "sun_strength": 1.4, "sun_color": (1.0, 0.86, 0.7),
-        "sun_angle": 8.0, "sky_strength": 0.25, "sky_elevation": 25, "fill": 50, "fill_color": (1.0, 0.9, 0.8),
+        "sun_angle": 8.0, "sky_strength": 0.25, "sky_elevation": 25, "fill": 18, "fill_color": (1.0, 0.9, 0.8),
         "rim": 160, "rim_color": (1.0, 0.8, 0.58), "practicals": 0.8, "exposure": 0.55,
         "mist": (0.9, 0.9, 0.9, 0.0),
     },

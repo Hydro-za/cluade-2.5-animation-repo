@@ -641,8 +641,8 @@ def _ring_mesh(rx, rz, r, n=24, m=6):
 
 
 # ----------------------------------------------------------------- assembly
-FLAT = 0.72  # cartoon flat shading share (owner: the painted 2D-in-3D look); 0 = fully lit
-OUTLINE = {"head": 0.011, "body": 0.008, "top": 0.008, "bottom": 0.007, "shoe": 0.006, "hair": 0.008}
+FLAT = 0.9  # cartoon flat shading share (owner: the painted 2D-in-3D look); 0 = fully lit
+OUTLINE = {"head": 0.016, "body": 0.011, "top": 0.012, "bottom": 0.011, "shoe": 0.009, "hair": 0.012}  # bold even ink
 
 
 def build_character(char_id, data, coll_parent=None):
@@ -665,6 +665,7 @@ def build_character(char_id, data, coll_parent=None):
                           under_cap=any(h in str(data.get("accessories", [])) for h in hats))
     acc = build_accessories(char_id, data.get("accessories", []), rig, coll)
     _mask(body, cov_t | cov_b)
+    _glove(body, M.paint(f"CS_Glove_{char_id}", data.get("gloves", data.get("head", "#f4f1ea")), rough=0.6))
     for ob, k in [(head, "head"), (body, "body"), (top, "top"), (bottom, "bottom")] + \
             [(o, "shoe") for o in shoes] + [(o, "hair") for o in hair_obs] + \
             [(o, "top") for o in top_x if "button" not in o.name and "string" not in o.name] + \
@@ -680,6 +681,18 @@ def build_character(char_id, data, coll_parent=None):
                 M.flatten(slot.material, flat)
     return {"rig": rig, "body": body, "head": head, "mouth": mouth, "collection": coll,
             "parts": [p for p in [top, bottom, *top_x, *bot_x, *shoes, *hair_obs, *acc] if p is not None]}
+
+
+def _glove(body, mat):
+    """White cartoon hands on the ink stick limbs (reads clearly at any angle)."""
+    g = body.vertex_groups.get("region:hand")
+    if not g:
+        return
+    vs = {v.index for v in body.data.vertices if any(e.group == g.index for e in v.groups)}
+    body.data.materials.append(mat)
+    for poly in body.data.polygons:
+        if all(v in vs for v in poly.vertices):
+            poly.material_index = len(body.data.materials) - 1
 
 
 def _mask(body, regions):
