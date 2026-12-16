@@ -47,11 +47,12 @@ already written. After a code change, use `--force`.
 | preview | 540x960 (upscaled in assembly, and QA flags it) | 16 + OIDN | animation review, about 18 s/frame |
 | lookdev | 1080x1920 | 64 + OIDN | look approval stills |
 | final | 1080x1920 | 96 + OIDN, motion blur | delivery |
+| final_cpu | 1080x1920 | 10 + OIDN, no motion blur | delivery on the CPU box, about 1.3 min/frame |
 
 Cycles CPU beat EEVEE on software OpenGL here (27 s vs 35 s per 1080x1920 test frame), so every
 profile uses Cycles. On a GPU machine, set `engine` per profile.
 
 ## Status
 
-See the session report. Phases 0-1 are done. Phases 2, 3, 5, 6 and 7 have working first
+See `STUDIO_AUDIT.md` for systems and gaps. Phases 0-1 are done. Phases 2, 3, 5, 6 and 7 have working first
 versions. Phase 4 (story and audio timing) and Phase 8 (subtitles, repair loop) come next.
