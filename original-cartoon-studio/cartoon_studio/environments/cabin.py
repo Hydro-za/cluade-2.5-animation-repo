@@ -30,7 +30,7 @@ def _seat(mb, x, y):
     mb.add(*G.box_geo(x - w, x + w, y - 0.20, y + 0.2, SEAT_H - 0.11, SEAT_H), None, 0)        # cushion
     mb.add(*G.box_geo(x - w, x + w, y + 0.16, y + 0.30, SEAT_H - 0.05, 1.12), None, 0)         # back
     mb.add(*G.box_geo(x - w + 0.02, x + w - 0.02, y + 0.13, y + 0.17, 0.92, 1.1), None, 2)     # headrest cover
-    mb.add(*G.box_geo(x - w - 0.03, x - w, y - 0.18, y + 0.24, SEAT_H, SEAT_H + 0.18), None, 1)  # armrest
+    mb.add(*G.box_geo(x - w - 0.025, x - w, y - 0.12, y + 0.24, SEAT_H, SEAT_H + 0.13), None, 1)  # armrest (low: arms rest in laps)
     mb.add(*G.box_geo(x - w + 0.03, x + w - 0.03, y + 0.30, y + 0.33, 0.62, 1.0), None, 1)     # seatback shell
     for lx in (x - w + 0.05, x + w - 0.05):
         mb.add(*G.box_geo(lx - 0.015, lx + 0.015, y - 0.1, y + 0.1, 0, SEAT_H - 0.11), None, 1)

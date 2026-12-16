@@ -584,6 +584,15 @@ def _seated(p, seat):
         ankle_z = max(ANKLE_Z, seat - shin)
         p[f"foot_{s}"] = p[f"foot_{s}"] + Vector((0, -0.92 * thigh, ankle_z - ANKLE_Z))
     p["spine_rot"] += Vector((-4, 0, 0))  # settle back into the seat
+    # resting hands go to the lap and elbows tuck in, clear of the armrests; a hand that is
+    # gesturing (far from rest) keeps its pose
+    for s, sx in (("L", 1), ("R", -1)):
+        lap = Vector((0.11 * sx, -0.19, HIP_Z + 0.09))
+        w = max(0.0, 1.0 - (p[f"hand_{s}"] - HAND_REST[s]).length / 0.2)
+        p[f"hand_{s}"] = p[f"hand_{s}"] + (lap - HAND_REST[s]) * w
+        p[f"pole_{s}"] = p[f"pole_{s}"].lerp(Vector((0.22 * sx, 0.25, SH.z - 0.3)), w)
+        p[f"hand_rot_{s}"] = p[f"hand_rot_{s}"].lerp(Vector((-85, 0, 10 * sx)), w)  # fingers along the thigh
+        p[f"curl_{s}"] += (0.45 - p[f"curl_{s}"]) * w
     return p
 
 
