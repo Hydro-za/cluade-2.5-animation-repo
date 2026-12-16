@@ -83,7 +83,7 @@ def main():
     elif a.cmd == "qa":
         mp4 = out_mp4(m, a.profile)
         rep = checks.check(mp4, manifests.duration_frames(m), bool(m["audio"].get("source")),
-                           preview=a.profile != "final")
+                           preview=not a.profile.startswith("final"))
         md = checks.report_md(rep)
         mp4.with_suffix(".qa.md").write_text(md)
         mp4.with_suffix(".qa.json").write_text(json.dumps(rep, indent=2))
