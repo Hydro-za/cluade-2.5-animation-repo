@@ -262,8 +262,10 @@ def build_bottom(name, spec, rig, coll, body="average"):
         for side in (1, -1):
             leg = B.leg(side, body)
             if style == "shorts":
-                l2 = _ease(_cut(leg, 3, 0.2), 0.018 * ls, 0.018 * ls, grow=0.006)
-                covered |= {"thigh_a", "thigh_b"}
+                l2 = _ease(_cut(leg, 2, 0.6), 0.018 * ls, 0.018 * ls, grow=0.006)
+                # keep the stick thigh under the shorts: the leg stays one piece through the knee
+                # when it bends (masking thigh_b left the shin floating off the cuff when seated)
+                covered |= {"thigh_a"}
                 wob = _folds(0.03, 3, 18, seed=5 + side)
             else:
                 l2 = _ease(leg, 0.020 * ls, 0.020 * ls, grow=0.008)
