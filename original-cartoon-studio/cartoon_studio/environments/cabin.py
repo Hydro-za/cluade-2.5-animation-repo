@@ -32,6 +32,8 @@ def _seat(mb, x, y):
     mb.add(*G.box_geo(x - w + 0.02, x + w - 0.02, y + 0.13, y + 0.17, 0.92, 1.1), None, 2)     # headrest cover
     mb.add(*G.box_geo(x - w - 0.025, x - w, y - 0.12, y + 0.24, SEAT_H, SEAT_H + 0.13), None, 1)  # armrest (low: arms rest in laps)
     mb.add(*G.box_geo(x - w + 0.03, x + w - 0.03, y + 0.30, y + 0.33, 0.62, 1.0), None, 1)     # seatback shell
+    mb.add(*G.box_geo(x - 0.085, x + 0.085, y + 0.33, y + 0.338, 0.84, 0.97), None, 3)        # seatback screen
+    mb.add(*G.box_geo(x - w + 0.05, x + w - 0.05, y + 0.33, y + 0.36, 0.64, 0.75), None, 1)    # seat pocket
     for lx in (x - w + 0.05, x + w - 0.05):
         mb.add(*G.box_geo(lx - 0.015, lx + 0.015, y - 0.1, y + 0.1, 0, SEAT_H - 0.11), None, 1)
 
@@ -235,10 +237,10 @@ def cabin(coll, lighting="cabin_day", dressing=None):
     seat_mat = M.fabric("CS_SeatFabric", dressing.get("seat_color", "#1f6f7a"), weave=520, sheen=0.4)
     plastic = M.paint("CS_CabinPlastic", "#4a4d55", rough=0.5, var=0.03)
     cover = M.fabric("CS_HeadrestCover", "#eef0f2", weave=300)
-    wall = M.paint("CS_CabinWall", "#ecd2b0", rough=0.45, var=0.03, bevel=0.01)
+    wall = M.paint("CS_CabinWall", "#efdcc0", rough=0.45, var=0.03, bevel=0.01)
     bezel_m = M.paint("CS_WindowBezel", "#fbf7ee", rough=0.3, var=0.01, coat=0.4)
     shade_m = M.paint("CS_WindowShade", "#e9e2d2", rough=0.6, var=0.02)
-    trim = M.paint("CS_CabinTrim", "#e3d9c6", rough=0.4, var=0.02)
+    trim = M.paint("CS_CabinTrim", "#8c7b68", rough=0.4, var=0.02)
     bin_m = M.paint("CS_Bins", "#f6f5f1", rough=0.35, var=0.02, bevel=0.01)
     door = M.paint("CS_BinDoor", "#ecebe6", rough=0.3, var=0.01, coat=0.3)
     carpet = M.stripes("CS_AisleCarpet", "#3f6fa8", "#38639a", width=0.06, axis="Y", rough=0.9)
@@ -250,7 +252,8 @@ def cabin(coll, lighting="cabin_day", dressing=None):
         for sx in SEAT_X:
             for s in (1, -1):
                 _seat(mb, s * sx, y)
-    seats = mb.object("cabin_seats", [seat_mat, plastic, cover], coll, smooth=False)
+    screen = M.emissive("CS_SeatScreen", "#2f6fb0", 0.9)  # glowing moving-map blue: a cool note in the warm cabin
+    seats = mb.object("cabin_seats", [seat_mat, plastic, cover, screen], coll, smooth=False)
     G.bevel(seats, 0.025, 3)
 
     sh = G.MeshBuilder()
@@ -272,7 +275,7 @@ def cabin(coll, lighting="cabin_day", dressing=None):
     G.outline(shell, 0.006, ink)
 
     # warm cove light strips along the ceiling edges + a cool centre strip
-    cove = M.emissive("CS_CoveLight", "#ff9f5a", 5.0)  # amber sunset mood lighting
+    cove = M.emissive("CS_CoveLight", "#ffb36e", 5.0)  # amber sunset mood lighting
     strips = [G.box(f"cove_{s}", (0.03, y1 - y0, 0.02), loc=(s * 0.78, (y0 + y1) / 2, 2.05), mat=cove,
                     collection=coll) for s in (1, -1)]
     # reading-light dots + little seat-belt signs on the PSU strip

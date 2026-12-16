@@ -39,7 +39,7 @@ SPINE = ("pelvis", "spine", "chest", "neck", "head")
 FINGER_NAMES = ("index", "middle", "ring", "pinky", "thumb")
 STEP = 0.42        # one step, character space (m)
 ARM_REACH = (HAND_REST["L"] - Vector((SH.x, 0.0, SH.z))).length  # shoulder -> wrist, arm straight
-SMOOTH = 0.55      # per-frame follow factor of the upper-body pose filter (1 = raw)
+SMOOTH = 0.8       # per-frame follow factor of the upper-body pose filter (1 = raw)
 WALK_SPEED = 1.1   # m/s, world
 
 
@@ -227,6 +227,22 @@ def act_reach(t, dur, p, ctx, side=None):
     return p
 
 
+# talking gestures (right hand values; the left mirrors): offsets from the current stance
+GESTURES = {
+    "rest": {},
+    "present": {("R", "hand"): (0.04, -0.13, 0.15), ("R", "hand_rot"): (-40, 0, -30), ("R", "curl"): -0.2,
+                "head": (2, 0, -2)},
+    "palms": {("R", "hand"): (0.03, -0.12, 0.10), ("R", "hand_rot"): (-65, 0, -45), ("R", "curl"): -0.2,
+              ("L", "hand"): (0.03, -0.12, 0.10), ("L", "hand_rot"): (-65, 0, -45), ("L", "curl"): -0.2,
+              "head": (-3, 0, 0)},
+    "beat": {("R", "hand"): (0.06, -0.10, 0.20), ("R", "hand_rot"): (-25, 0, -10), ("R", "curl"): 0.3,
+             "head": (4, 0, 2)},
+    "chest": {("R", "hand"): (0.14, -0.10, 0.30), ("R", "hand_rot"): (-80, 0, -70), ("R", "curl"): 0.1,
+              "head": (-2, 0, -3)},
+}
+GESTURE_CYCLE = ("present", "palms", "beat", "chest", "present", "beat")
+
+
 ACTIONS = {"idle": act_idle, "reach": act_reach, "notice": act_notice, "react_surprise": act_react_surprise,
            "point": act_point, "shrug": act_shrug, "wave": act_wave, "think": act_think,
            "hands_on_hips": act_hands_on_hips}
@@ -379,17 +395,28 @@ class Performer:
                 p["chest_rot"] += Vector((-2 * k, 0, 3 * sg * k))
             else:
                 p["head_rot"] += Vector((5 * k, 0, 0))
-        talk = max([_env(f, a, a + 6) * (1 - _env(f, b - 4, b + 6)) for a, b in self.speech] or [0.0])
-        if talk > 0:
-            busy = {s for s in ("L", "R") if p[f"point_{s}"] > 0.05}
-            side = "L" if "R" in busy or "R" in [h[0] for h in self.holds] else "R"
-            sx = 1 if side == "L" else -1
-            beat = math.sin(2 * math.pi * 1.7 * f / FPS + self.phase)
-            if side not in busy:
-                p[f"hand_{side}"] += Vector((-0.03 * sx, -0.10, 0.12 + 0.035 * beat)) * talk
-                p[f"hand_rot_{side}"] += Vector((-35, 0, 25 * sx)) * talk
-                p[f"curl_{side}"] = p[f"curl_{side}"] * (1 - 0.6 * talk)
-            p["head_rot"] += Vector((2.5 * beat * talk, 0, 1.5 * math.sin(2 * math.pi * 0.6 * f / FPS) * talk))
+        if any(a - 8 <= f < b + 10 for a, b in self.speech):
+            busy = {s for s in ("L", "R") if p[f"point_{s}"] > 0.05} | {h[0] for h in self.holds if h[1] <= f < h[2]}
+            prev_g, cur_g, k = self._gesture_at(f)
+            for side, sx in (("R", -1), ("L", 1)):
+                if side in busy:
+                    continue
+                for key in ("hand", "hand_rot", "head", "curl"):
+                    a, b = GESTURES[prev_g].get((side, key)), GESTURES[cur_g].get((side, key))
+                    if a is None and b is None:
+                        continue
+                    z = 0.0 if key == "curl" else Vector((0, 0, 0))
+                    a = z if a is None else (Vector(a) * Vector((sx * -1, 1, 1)) if key == "hand" else a)
+                    b = z if b is None else (Vector(b) * Vector((sx * -1, 1, 1)) if key == "hand" else b)
+                    v = a + (b - a) * k if key == "curl" else Vector(a).lerp(Vector(b), k)
+                    if key == "hand":
+                        p[f"hand_{side}"] += v
+                    elif key == "hand_rot":
+                        p[f"hand_rot_{side}"] += Vector((v.x, v.y * -sx, v.z * -sx))
+                    elif key == "curl":
+                        p[f"curl_{side}"] += v
+            hp = Vector(GESTURES[prev_g].get("head", (0, 0, 0))).lerp(Vector(GESTURES[cur_g].get("head", (0, 0, 0))), k)
+            p["head_rot"] += hp
         for a in self.accents:
             hit = _overshoot(f / FPS, a / FPS, a / FPS + 0.25) * (1 - _env(f, a + 10, a + 22))
             if hit <= 0:
@@ -399,6 +426,26 @@ class Performer:
             p["pelvis_off"] += Vector((0, 0, -0.012 * hit))
             p["accent"] = max(p.get("accent", 0.0), hit)
         return p
+
+    def _gesture_at(self, f):
+        """Talking as pose-to-pose: a held gesture per phrase chunk (15-24 frames), changed with a
+        fast eased snap (overshoot, ~5 frames). Returns (previous, current, blend)."""
+        if not hasattr(self, "_gkeys"):
+            rng = random.Random(self.phase)
+            self._gkeys = []
+            for a, b in self.speech:
+                g, fr = "rest", a - 4
+                while fr < b - 6:
+                    g = rng.choice([x for x in GESTURE_CYCLE if x != g])
+                    self._gkeys.append((fr, g))
+                    fr += rng.randint(15, 24)
+                self._gkeys.append((b + 2, "rest"))
+            self._gkeys.sort()
+        prev, cur, start = "rest", "rest", -999
+        for fr, g in self._gkeys:
+            if fr <= f:
+                prev, cur, start = cur, g, fr
+        return prev, cur, _overshoot((f - start) / FPS, 0.0, 0.2)
 
     def _syllables(self):
         """Per speech range: (frame, viseme dict) keys every 3-5 frames, mouth shut at 'word gaps'."""
@@ -438,14 +485,10 @@ class Performer:
         # 1. idle life
         br = math.sin(2 * math.pi * 0.23 * t + self.phase)
         sway = math.sin(2 * math.pi * 0.11 * t + self.phase * 0.7)
-        p["chest_rot"] += Vector((1.2 * br, 0, 0))
-        p["shrug"] += 0.06 * (br + 1)
-        p["pelvis_off"] += Vector((0.012 * sway, 0, -0.004))
-        p["pelvis_rot"] += Vector((0, -1.5 * sway, 0))
-        p["spine_rot"] += Vector((0, 1.0 * sway, 0))
-        p["head_rot"] += Vector((0.8 * math.sin(2 * math.pi * 0.17 * t + 1.3), 0.9 * sway, 0))
-        for s, sx in (("L", 1), ("R", -1)):
-            p[f"hand_{s}"] += Vector((0.004 * br, 0.006 * sway, 0.003 * br))
+        p["chest_rot"] += Vector((0.8 * br, 0, 0))  # breath only: holds must read as holds
+        p["shrug"] += 0.04 * (br + 1)
+        p["pelvis_off"] += Vector((0.003 * sway, 0, -0.004))
+        p["head_rot"] += Vector((0, 0.3 * sway, 0))
         # 2. actions (crossfade from the previous one)
         (fa, act), prev = self._active(self.actions, f)
         tgt_name = self._active(self.points, f)[0][1] or self._active(self.looks, f)[0][1]

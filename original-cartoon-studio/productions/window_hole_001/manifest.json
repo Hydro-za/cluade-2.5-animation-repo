@@ -1267,9 +1267,8 @@
     "size": "medium_wide",
     "angle": "eye_level",
     "movement": "slow_push_in",
-    "subject": "maya",
-    "azimuth": -55,
-    "lateral": -0.35,
+    "subject": "attendant",
+    "azimuth": -40,
     "fstop": 4.0
    },
    "subtitle": "while the spare waits, untouched, in case the outer one ever cracks.",
