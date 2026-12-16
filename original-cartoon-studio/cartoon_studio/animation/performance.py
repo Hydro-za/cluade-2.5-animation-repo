@@ -234,7 +234,7 @@ ACTIONS = {"idle": act_idle, "reach": act_reach, "notice": act_notice, "react_su
 
 # ------------------------------------------------------------------ performer
 class Performer:
-    def __init__(self, rig, char_id, beats, speech, n_frames, to_local, resolve_target, seed=0, holds=()):
+    def __init__(self, rig, char_id, beats, speech, n_frames, to_local, resolve_target, seed=0, holds=(), seat=None):
         """beats: [{'frame', 'action'?, 'expression'?, 'look_at'?, 'walk_to'?}] (shot-relative)
         to_local(world Vector) -> character-space Vector (unused once the rig walks: the root
         transform is then known per frame); resolve_target(name) -> world Vector"""
@@ -243,6 +243,7 @@ class Performer:
         self.holds = [(h.get("hand", "R"), h.get("from", 0), h.get("to", n_frames)) for h in holds]
         self.base_pos, self.base_yaw = rig.location.copy(), rig.rotation_euler.z
         self.scale = rig.scale.copy()
+        self.seat = seat / self.scale.z if seat else None  # seat height in character space
         self.segs = self._segments(beats)
         self._f = 0
         self.to_local = lambda w: self.matrix(self._f).inverted() @ Vector(w)
@@ -460,6 +461,8 @@ class Performer:
             p = cur
         p = self._walk(f, p)
         p = self._life(f, p)
+        if self.seat:
+            p = _seated(p, self.seat)
         for side, a, b in self.holds:
             if a <= f < b:
                 p[f"curl_{side}"] = 0.8
@@ -568,6 +571,19 @@ def _local_loc(pb, offset):
     return _rest3(pb).inverted() @ Vector(offset)
 
 
+def _seated(p, seat):
+    """Sitting posture: pelvis down onto the seat, thighs forward, shins hanging. Short legs
+    (kids on adult seats) leave the feet dangling instead of reaching the floor."""
+    HIP_Z, ANKLE_Z = BM.HIP.z, BM.ANKLE.z
+    thigh, shin = HIP_Z - BM.KNEE.z, BM.KNEE.z - ANKLE_Z
+    p["pelvis_off"] += Vector((0, 0, seat - HIP_Z))
+    for s in ("L", "R"):
+        ankle_z = max(ANKLE_Z, seat - shin)
+        p[f"foot_{s}"] = p[f"foot_{s}"] + Vector((0, -0.92 * thigh, ankle_z - ANKLE_Z))
+    p["spine_rot"] += Vector((-4, 0, 0))  # settle back into the seat
+    return p
+
+
 def _soft_reach(p):
     """Soft IK: wrist targets near full extension ease in asymptotically instead of locking the
     elbow straight (that lock is what reads as a snap / pop)."""
@@ -611,6 +627,7 @@ def bake(perf, frame_offset=1):
             rig.location, rig.rotation_euler.z = pos, yaw
             rig.keyframe_insert("location", frame=fr)
             rig.keyframe_insert("rotation_euler", index=2, frame=fr)
+        if perf.segs or perf.seat:
             for s in ("L", "R"):
                 ft = P[f"foot_ik.{s}"]
                 ft.location = _local_loc(ft, p[f"foot_{s}"])

@@ -16,7 +16,7 @@ from .camera import vertical as CAM
 from .characters import base_model as B, customization as C
 from .environments import lighting as L, locations, materials as M, set_dressing as D
 
-EYE_LOCAL = Vector((0.0, -0.20, 1.485))  # eyes in character space (front of the head)
+EYE_LOCAL = Vector((0.0, -0.20, B.HEAD_C.z + 0.04))  # eyes in character space (front of the head)
 
 
 def reset():
@@ -84,7 +84,9 @@ def build(m, shot_id, profile):
             return perfs[name].matrix(f) @ EYE_LOCAL
         if name in cast:
             ch = cast[name]
-            return ch["rig"].matrix_world @ EYE_LOCAL
+            seat = perfs[name].seat if name in perfs else None
+            drop = Vector((0, 0, seat - B.HIP.z)) if seat else Vector()
+            return ch["rig"].matrix_world @ (EYE_LOCAL + drop)
         if name in props:
             return props[name].matrix_world.translation + Vector((0, 0, props[name].get("aim_z", 0.12)))
         if name == "camera":
@@ -102,7 +104,8 @@ def build(m, shot_id, profile):
         speech = [s for s in spec.get("speech", []) if s.get("character") == cid]
         holds = [h for h in spec.get("holds", []) if h["character"] == cid]
         perf = PF.Performer(rig, cid, beats, speech, n, lambda w, inv=inv: inv @ Vector(w), world_of,
-                            seed=zlib.crc32(cid.encode()), holds=holds)
+                            seed=zlib.crc32(cid.encode()), holds=holds,
+                            seat=spec.get("blocking", {}).get(cid, {}).get("seat"))
         perfs[cid] = perf
     # camera on the subject
     cam_spec = spec["camera"]
@@ -131,7 +134,8 @@ def build(m, shot_id, profile):
     for i, ex in enumerate(spec.get("extras", [])):
         perfs[f"extra{i}"] = _extra(i, ex, variants, cast_coll, world_of, n)
     if interior:
-        _dust(eye, cam.matrix_world.translation)
+        if spec["location"] != "airliner_cabin":  # clean pressurised air: motes read as specks
+            _dust(eye, cam.matrix_world.translation)
     _haze(sc, spec, cam.matrix_world.translation, eye, interior)
 
     for perf in perfs.values():
@@ -186,12 +190,13 @@ def _bake_holds(spec, cast, props, n):
     sc.frame_set(1)
 
 
-INTERIORS = ("ponzi_office", "newsroom")
+INTERIORS = ("ponzi_office", "newsroom", "airliner_cabin")
 FOREGROUND = {"tall_plant": D.tall_plant, "street_lamp": D.street_lamp, "tree": D.tree, "hydrant": D.hydrant,
               "bench": D.bench}
 FG_HALF_W = {"tall_plant": 0.32, "street_lamp": 0.12, "tree": 1.0, "hydrant": 0.15, "bench": 0.8}  # m
 HAZE = {"interior_warm": ((1.0, 0.86, 0.68), 0.10), "golden_hour_exterior": ((1.0, 0.84, 0.62), 0.22),
-        "overcast_day_exterior": ((0.82, 0.86, 0.92), 0.25), "night_street": ((0.10, 0.12, 0.2), 0.3)}
+        "overcast_day_exterior": ((0.82, 0.86, 0.92), 0.25), "night_street": ((0.10, 0.12, 0.2), 0.3),
+        "cabin_day": ((1.0, 0.95, 0.88), 0.05)}
 
 
 def _foreground(cam_spec, cam, eye, interior):
@@ -247,30 +252,89 @@ def _dust(eye, cam_pos):
 
 def _haze(sc, spec, cam_pos, eye, interior):
     """Atmospheric depth: the mist pass blends distance into the lighting's haze colour (shot 'haze'
-    overrides strength; 0 turns it off). Starts just behind the subject so faces stay clean."""
+    overrides strength; 0 turns it off). Starts just behind the subject so faces stay clean.
+    Then the shot grade (_grade) finishes the picture."""
     col, k = HAZE.get(spec["lighting"], ((0.8, 0.8, 0.8), 0.15))
     k = spec.get("haze", k)
-    if k <= 0:
-        return
-    if sc.world is None:
-        sc.world = bpy.data.worlds.new("World")
-    sc.view_layers[0].use_pass_mist = True
-    ms = sc.world.mist_settings
-    ms.start, ms.depth, ms.falloff = (cam_pos - eye).length + 0.5, 6.0 if interior else 30.0, "LINEAR"
-    ng = bpy.data.node_groups.new("CS_Haze", "CompositorNodeTree")
+    ng = bpy.data.node_groups.new("CS_Post", "CompositorNodeTree")
     sc.compositing_node_group = ng
     N, Ln = ng.nodes, ng.links
     rl, out = N.new("CompositorNodeRLayers"), N.new("NodeGroupOutput")
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    mul = N.new("ShaderNodeMath")
-    mul.operation, mul.inputs[1].default_value = "MULTIPLY", k
-    mix = N.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    Ln.new(rl.outputs["Mist"], mul.inputs[0])
-    Ln.new(mul.outputs[0], mix.inputs["Factor"])
-    Ln.new(rl.outputs["Image"], mix.inputs[6])
-    mix.inputs[7].default_value = (*col, 1.0)
-    Ln.new(mix.outputs[2], out.inputs[0])
+    img = rl.outputs["Image"]
+    if k > 0:
+        if sc.world is None:
+            sc.world = bpy.data.worlds.new("World")
+        sc.view_layers[0].use_pass_mist = True
+        ms = sc.world.mist_settings
+        ms.start, ms.depth, ms.falloff = (cam_pos - eye).length + 0.5, 6.0 if interior else 30.0, "LINEAR"
+        mul = N.new("ShaderNodeMath")
+        mul.operation, mul.inputs[1].default_value = "MULTIPLY", k
+        mix = N.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        Ln.new(rl.outputs["Mist"], mul.inputs[0])
+        Ln.new(mul.outputs[0], mix.inputs["Factor"])
+        Ln.new(img, mix.inputs[6])
+        mix.inputs[7].default_value = (*col, 1.0)
+        img = mix.outputs[2]
+    Ln.new(_grade(ng, img, spec.get("grade", {})), out.inputs[0])
+
+
+GRADE = {"bloom": 0.35, "saturation": 1.14, "contrast": 6.0, "vignette": 0.22}
+
+
+def _grade(ng, img, over):
+    """Finishing grade, the 'cartoon feature' polish: soft bloom on highlights, richer colour, a
+    touch of contrast and a gentle vignette that pulls the eye to the middle of the frame.
+    Shot 'grade' dict overrides any of GRADE's keys (0 turns that step off)."""
+    g = {**GRADE, **over}
+    N, Ln = ng.nodes, ng.links
+    if g["bloom"] > 0:
+        gl = N.new("CompositorNodeGlare")
+        gl.inputs["Type"].default_value = "Bloom"
+        gl.inputs["Threshold"].default_value = 0.85
+        gl.inputs["Strength"].default_value = g["bloom"]
+        gl.inputs["Size"].default_value = 0.6
+        Ln.new(img, gl.inputs["Image"])
+        img = gl.outputs["Image"]
+    if g["saturation"] != 1:
+        hs = N.new("CompositorNodeHueSat")
+        hs.inputs["Saturation"].default_value = g["saturation"]
+        Ln.new(img, hs.inputs["Image"])
+        img = hs.outputs["Image"]
+    if g["contrast"]:
+        bc = N.new("CompositorNodeBrightContrast")
+        bc.inputs["Contrast"].default_value = g["contrast"]
+        Ln.new(img, bc.inputs["Image"])
+        img = bc.outputs["Image"]
+    if g["vignette"] > 0:
+        el = N.new("CompositorNodeEllipseMask")
+        el.inputs["Size"].default_value = (1.25, 1.05)
+        bl = N.new("CompositorNodeBlur")
+        Ln.new(el.outputs["Mask"], bl.inputs[0])
+        _set_blur(bl, 0.18)
+        ramp = N.new("ShaderNodeMapRange")  # mask 1 in the middle -> no darkening there
+        ramp.inputs["To Min"].default_value, ramp.inputs["To Max"].default_value = g["vignette"], 0.0
+        Ln.new(bl.outputs[0], ramp.inputs["Value"])
+        mix = N.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        Ln.new(ramp.outputs[0], mix.inputs["Factor"])
+        Ln.new(img, mix.inputs[6])
+        mix.inputs[7].default_value = (0.02, 0.01, 0.03, 1.0)
+        img = mix.outputs[2]
+    return img
+
+
+def _set_blur(bl, frac):
+    """Relative-size blur across Blender versions (socket inputs in 5.x)."""
+    names = [s.name for s in bl.inputs]
+    if "Size" in names and bl.inputs["Size"].type == "VECTOR":
+        bl.inputs["Size"].default_value = (frac * 1080, frac * 1920)
+    elif "Size" in names:
+        bl.inputs["Size"].default_value = frac * 1500
+    else:
+        bl.use_relative = True
+        bl.factor_x = bl.factor_y = frac * 100
 
 
 def apply_profile(sc, prof):

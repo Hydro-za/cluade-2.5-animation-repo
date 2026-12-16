@@ -1,0 +1,12 @@
+{
+  "description": "Flight attendant: navy uniform with a red trim, navy skirt, neat bun. Generic, no airline livery.",
+  "body": "slim",
+  "height": 0.98,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {"style": "bun", "color": "#6a3a22", "tie": "#c8302c"},
+  "top": {"style": "uniform", "color": "#1f2f55", "trim": "#c8302c"},
+  "bottom": {"style": "skirt", "color": "#1f2f55"},
+  "shoes": {"color": "#1a1a22", "sole": "#111"},
+  "accessories": []
+}

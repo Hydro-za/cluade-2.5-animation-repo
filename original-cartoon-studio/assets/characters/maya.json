@@ -1,0 +1,12 @@
+{
+  "description": "Maya, 7: small, red-orange hoodie, denim shorts, yellow sneakers, long dark hair.",
+  "body": "slim",
+  "height": 0.72,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {"style": "long", "color": "#2a1a14"},
+  "top": {"style": "hoodie", "color": "#e8562f", "trim": "#c23e1e"},
+  "bottom": {"style": "shorts", "color": "#3f6aa0"},
+  "shoes": {"color": "#f2c230", "sole": "#f1eee6"},
+  "accessories": []
+}

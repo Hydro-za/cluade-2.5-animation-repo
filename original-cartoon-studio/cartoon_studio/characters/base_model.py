@@ -28,7 +28,7 @@ ANKLE = Vector((0.080, 0.015, 0.075))
 BALL = Vector((0.082, -0.065, 0.028))
 TOE_TIP = Vector((0.083, -0.125, 0.028))
 
-HEAD_C = Vector((0.0, 0.0, 1.445))  # ~4 cm of neck shows between shirt and head
+HEAD_C = Vector((0.0, 0.0, 1.41))  # short neck: ~1 cm shows between collar and head (owner note)
 HEAD_R = 0.24
 HEAD_SQUASH = (1.0, 1.0, 1.0)  # a perfect sphere: the one rule of the design
 NECK_R = 0.045
@@ -153,8 +153,8 @@ def bone_defs():
         "pelvis": ((0, 0, 0.70), (0, 0, 0.82), "root", True, None),
         "spine": ((0, 0, 0.82), (0, 0, 0.94), "pelvis", True, None),
         "chest": ((0, 0, 0.94), (0, 0, 1.08), "spine", True, None),
-        "neck": ((0, 0, 1.08), (0, 0, 1.21), "chest", True, None),
-        "head": ((0, 0, 1.21), (0, 0, HEAD_C.z + HEAD_R), "neck", True, None),
+        "neck": ((0, 0, 1.08), (0, 0, 1.18), "chest", True, None),
+        "head": ((0, 0, 1.18), (0, 0, HEAD_C.z + HEAD_R), "neck", True, None),
     }
     for side in (1, -1):
         s = "L" if side > 0 else "R"

@@ -8,9 +8,9 @@ import json
 from ..config import ASSETS
 
 # Built by cartoon_studio/environments/locations.py
-LOCATIONS = ("street_corner", "ponzi_office", "newsroom")
+LOCATIONS = ("street_corner", "ponzi_office", "newsroom", "airliner_cabin")
 # Built by cartoon_studio/environments/lighting.py
-LIGHTING = ("golden_hour_exterior", "overcast_day_exterior", "night_street", "interior_warm")
+LIGHTING = ("golden_hour_exterior", "overcast_day_exterior", "night_street", "interior_warm", "cabin_day")
 # Built by cartoon_studio/environments/set_dressing.py (story props a shot can place)
 PROPS = ("mystery_box", "smartphone", "coffee_cup", "envelope", "coupon", "stamp", "cash_stack", "coins",
          "newspaper", "notebook")

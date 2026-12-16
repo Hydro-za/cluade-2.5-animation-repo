@@ -1,0 +1,12 @@
+{
+  "description": "Maya's dad: broad, green flannel-style shirt, khaki trousers, glasses, short hair.",
+  "body": "broad",
+  "height": 1.0,
+  "head": "#f4f1ea",
+  "limbs": "#1b161e",
+  "hair": {"style": "crop", "color": "#3a2a20"},
+  "top": {"style": "longsleeve", "color": "#3f7a52"},
+  "bottom": {"style": "trousers", "color": "#b39a72"},
+  "shoes": {"color": "#4a3628", "sole": "#2a2220"},
+  "accessories": ["glasses", "watch"]
+}

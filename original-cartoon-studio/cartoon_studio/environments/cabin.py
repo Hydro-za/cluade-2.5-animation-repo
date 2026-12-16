@@ -1,0 +1,238 @@
+"""Airliner cabin (bpy): a generic narrow-body economy cabin, no airline livery.
+
+Axis: the fuselage runs along +Y (rows go away from the camera); seats face -Y, so a seated
+character with facing 0 looks at a camera standing in the open front (-Y). Window wall at
+x=+WALL (windows on the right of frame), a second window wall at x=-WALL. Floor z=0.
+Rows at y = 0, PITCH, 2*PITCH, ... ; seat centres x = +-0.36 (aisle), +-0.84, +-1.32 (window).
+Outside: bright sky and a cloud deck below the window line; a low warm sun from +X throws
+window patches across the seats.
+Marks: window/middle/aisle seats of row 0 on the right (R0W, R0M, R0A), aisle spot 'aisle'.
+"""
+import math
+import random
+
+import bpy
+from mathutils import Vector
+
+from .. import geometry as G
+from . import materials as M
+
+PITCH, ROWS, WALL, CEIL = 0.84, 7, 1.70, 2.2
+SEAT_X = (0.42, 0.9, 1.38)
+SEAT_H = 0.45
+WIN_Z, WIN_W, WIN_H = 1.08, 0.36, 0.50   # wall opening; the bezel rounds it to an airliner window
+WIN_DY = -0.14  # windows sit a little ahead of each row: window light reaches the faces
+
+
+def _seat(mb, x, y):
+    """One seat (occupant faces -Y): cushion, reclined back with headrest, armrest, legs."""
+    w = 0.21
+    mb.add(*G.box_geo(x - w, x + w, y - 0.20, y + 0.2, SEAT_H - 0.11, SEAT_H), None, 0)        # cushion
+    mb.add(*G.box_geo(x - w, x + w, y + 0.16, y + 0.30, SEAT_H - 0.05, 1.12), None, 0)         # back
+    mb.add(*G.box_geo(x - w + 0.02, x + w - 0.02, y + 0.13, y + 0.17, 0.92, 1.1), None, 2)     # headrest cover
+    mb.add(*G.box_geo(x - w - 0.03, x - w, y - 0.18, y + 0.24, SEAT_H, SEAT_H + 0.18), None, 1)  # armrest
+    mb.add(*G.box_geo(x - w + 0.03, x + w - 0.03, y + 0.30, y + 0.33, 0.62, 1.0), None, 1)     # seatback shell
+    for lx in (x - w + 0.05, x + w - 0.05):
+        mb.add(*G.box_geo(lx - 0.015, lx + 0.015, y - 0.1, y + 0.1, 0, SEAT_H - 0.11), None, 1)
+
+
+def _wall(mb, side, ys):
+    """Side wall with a window opening per row; panels lean in above the windows (cove)."""
+    s = 1 if side > 0 else -1
+    x0, x1 = sorted((s * WALL, s * (WALL + 0.08)))
+    y0, y1 = -3.0, ys[-1] + PITCH
+    z0w, z1w = WIN_Z - WIN_H / 2 + 0.04, WIN_Z + WIN_H / 2 - 0.04  # hidden behind the bezel hole
+    mb.add(*G.box_geo(x0, x1, y0, y1, 0, z0w), None, 3)
+    mb.add(*G.box_geo(x0, x1, y0, y1, z1w, 1.6), None, 3)
+    edges = [y0] + [v for y in ys for v in (y + WIN_DY - WIN_W / 2 + 0.03, y + WIN_DY + WIN_W / 2 - 0.03)] + [y1]
+    for a, b in zip(edges[0::2], edges[1::2]):
+        mb.add(*G.box_geo(x0, x1, a, b, z0w, z1w), None, 3)
+    # cove panel leaning inwards up to the bins
+    mb.add(*G.box_geo(min(s * 1.62, s * WALL), max(s * 1.62, s * WALL), y0, y1, 1.6, 1.66), None, 3)
+
+
+def _rounded_rect(sp, w, h, r, n=6):
+    """Points of a rounded rectangle (centred, in the curve's XY plane) into a poly spline."""
+    pts = []
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180),
+                       (w / 2 - r, -h / 2 + r, 270)):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90 * k / n)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    sp.points.add(len(pts) - 1)
+    for p, (x, y) in zip(sp.points, pts):
+        p.co = (x, y, 0, 1)
+    sp.use_cyclic_u = True
+
+
+def _reveal_mat():
+    """The window tunnel: daylight bounces round it, so it glows softly instead of going black."""
+    m = M.paint("CS_WindowReveal", "#fbf3e4", rough=0.4, var=0.01)
+    p = m.node_tree.nodes["Principled BSDF"]
+    p.inputs["Emission Color"].default_value = M.rgba("#ffe6c4")
+    p.inputs["Emission Strength"].default_value = 0.8
+    return m
+
+
+def _bezel(name, coll, loc, side, mat, shade_mat, shade=0.22):
+    """Moulded window surround: a plate with a rounded-window hole (curve fill with a hole), a
+    deep inner reveal, and a pulled-up shade. Faces into the cabin."""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions, cu.fill_mode = "2D", "BOTH"
+    cu.extrude = 0.012
+    outer = cu.splines.new("POLY")
+    _rounded_rect(outer, WIN_W + 0.08, WIN_H + 0.1, 0.07)
+    inner = cu.splines.new("POLY")
+    _rounded_rect(inner, WIN_W - 0.08, WIN_H - 0.1, 0.1)
+    ob = bpy.data.objects.new(name, cu)
+    ob.data.materials.append(mat)
+    coll.objects.link(ob)
+    # curve plane XY -> wall plane YZ, facing the aisle
+    ob.rotation_euler = (math.radians(90), 0, math.radians(90 if side > 0 else -90))
+    ob.location = loc
+    # reveal tunnel: same rounded hole, extruded deep into the wall
+    rv = bpy.data.curves.new(name + "_reveal", "CURVE")
+    rv.dimensions, rv.fill_mode, rv.extrude = "2D", "NONE", 0.06
+    _rounded_rect(rv.splines.new("POLY"), WIN_W - 0.08, WIN_H - 0.1, 0.1)
+    ro = bpy.data.objects.new(name + "_reveal", rv)
+    ro.data.materials.append(_reveal_mat())
+    coll.objects.link(ro)
+    ro.rotation_euler = ob.rotation_euler
+    ro.location = Vector(loc) + Vector((side * 0.05, 0, 0))
+    out = [ob, ro]
+    if shade > 0:  # the shade slides down from the top of the opening
+        hh = (WIN_H - 0.1) * shade
+        sh = G.box(name + "_shade", (0.008, WIN_W - 0.1, hh),
+                   loc=Vector(loc) + Vector((side * 0.03, 0, (WIN_H - 0.1) / 2 - hh / 2 - 0.02)), mat=shade_mat,
+                   collection=coll)
+        out.append(sh)
+    return out
+
+
+def _bins(mb, side, y0, y1):
+    s = 1 if side > 0 else -1
+    xa, xb = sorted((s * 0.86, s * 1.66))
+    mb.add(*G.box_geo(xa, xb, y0, y1, 1.66, 2.02), None, 5)              # bin body
+    xl = s * 0.86
+    mb.add(*G.box_geo(min(xl, xl - 0.02 * s), max(xl, xl - 0.02 * s), y0, y1, 1.70, 1.98), None, 6)  # door
+    for k in range(int((y1 - y0) / 1.26) + 1):                           # door seams + latch
+        yy = y0 + k * 1.26
+        mb.add(*G.box_geo(min(xl, xl - 0.03 * s), max(xl, xl - 0.03 * s), yy, yy + 0.012, 1.70, 1.98), None, 4)
+        mb.add(*G.box_geo(min(xl, xl - 0.035 * s), max(xl, xl - 0.035 * s), yy + 0.55, yy + 0.71, 1.92, 1.95), None, 4)
+    # passenger service unit strip under the bins: reading lights + vents
+    mb.add(*G.box_geo(xa, xb, y0, y1, 1.62, 1.66), None, 4)
+
+
+def _sky(coll, sun_dir):
+    """Backdrop beyond each window wall: emissive gradient sky + a lumpy cloud deck below."""
+    out = []
+    sky = M.emissive("CS_CabinSky", "#9fd0ff", 2.2)
+    nt = sky.node_tree
+    p = nt.nodes["Principled BSDF"]
+    tex, ramp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeValToRGB")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tex.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    ramp.color_ramp.elements[0].color = M.rgba("#ffc07a")  # late-afternoon horizon
+    ramp.color_ramp.elements[1].color = M.rgba("#4f86d6")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.40, 0.56
+    nt.links.new(ramp.outputs["Color"], p.inputs["Emission Color"])
+    cloud = M.paint("CS_Cloud", "#ffffff", rough=1.0, spec=0.0, var=0.0)
+    cp = cloud.node_tree.nodes["Principled BSDF"]
+    cp.inputs["Subsurface Weight"].default_value = 0.0
+    cp.inputs["Emission Color"].default_value = M.rgba("#ffd2a8")
+    cp.inputs["Emission Strength"].default_value = 0.35
+    rng = random.Random(7)
+    for s in (1, -1):
+        out.append(G.box(f"cabin_sky_{s}", (0.2, 120, 60), loc=(s * 40, 6, 6), mat=sky, collection=coll))
+        out[-1].visible_shadow = False
+        for i in range(60):
+            x = s * rng.uniform(6, 36)
+            y = rng.uniform(-30, 40)
+            r = rng.uniform(1.2, 3.4) * (abs(x) / 18)
+            out.append(G.sphere("cloud", r, loc=(x, y, -0.8 - rng.uniform(0, 1.2) * abs(x) / 15),
+                                scale=(1.4, 1.6, 0.55), mat=cloud, collection=coll, segs=16, rings=8))
+            out[-1].visible_shadow = False
+    # the low sun outside: window-shaped patches of warm light across seats and faces
+    sun = bpy.data.lights.new("CS_CabinSun", "SUN")
+    sun.energy, sun.color, sun.angle = 7.0, (1.0, 0.78, 0.52), math.radians(0.8)
+    so = bpy.data.objects.new("CS_CabinSun", sun)
+    coll.objects.link(so)
+    so.rotation_euler = Vector(sun_dir).to_track_quat("Z", "Y").to_euler()
+    out.append(so)
+    return out
+
+
+def cabin(coll, lighting="cabin_day", dressing=None):
+    dressing = dressing or {}
+    ys = [r * PITCH for r in range(ROWS)]
+    wys = [r * PITCH for r in range(-3, ROWS)]  # windows run forward past the open front
+    seat_mat = M.fabric("CS_SeatFabric", dressing.get("seat_color", "#2f5f8a"), weave=520, sheen=0.4)
+    plastic = M.paint("CS_CabinPlastic", "#4a4d55", rough=0.5, var=0.03)
+    cover = M.fabric("CS_HeadrestCover", "#eef0f2", weave=300)
+    wall = M.paint("CS_CabinWall", "#f4ecdc", rough=0.45, var=0.03, bevel=0.01)
+    bezel_m = M.paint("CS_WindowBezel", "#fbf7ee", rough=0.3, var=0.01, coat=0.4)
+    shade_m = M.paint("CS_WindowShade", "#e9e2d2", rough=0.6, var=0.02)
+    trim = M.paint("CS_CabinTrim", "#e3d9c6", rough=0.4, var=0.02)
+    bin_m = M.paint("CS_Bins", "#f6f5f1", rough=0.35, var=0.02, bevel=0.01)
+    door = M.paint("CS_BinDoor", "#ecebe6", rough=0.3, var=0.01, coat=0.3)
+    carpet = M.stripes("CS_AisleCarpet", "#5a6b96", "#4e5f88", width=0.06, axis="Y", rough=0.9)
+    floor = M.paint("CS_CabinFloor", "#6a6f86", rough=0.7)
+    ceil = M.paint("CS_CabinCeil", "#fbf5ea", rough=0.5, var=0.01)
+
+    mb = G.MeshBuilder()
+    for y in ys:
+        for sx in SEAT_X:
+            for s in (1, -1):
+                _seat(mb, s * sx, y)
+    seats = mb.object("cabin_seats", [seat_mat, plastic, cover], coll, smooth=False)
+    G.bevel(seats, 0.025, 3)
+
+    sh = G.MeshBuilder()
+    for s in (1, -1):
+        _wall(sh, s, wys)
+        _bins(sh, s, -3.0, ys[-1] + PITCH)
+    y0, y1 = -3.0, ys[-1] + PITCH
+    sh.add(*G.box_geo(-WALL, WALL, y0 - 4, y1, -0.05, 0.0), None, 7)          # floor (runs under the camera)
+    sh.add(*G.box_geo(-0.26, 0.26, y0 - 4, y1, 0.0, 0.006), None, 8)          # aisle runner
+    sh.add(*G.box_geo(-0.86, 0.86, y0, y1, CEIL, CEIL + 0.05), None, 9)       # ceiling
+    sh.add(*G.box_geo(-0.86, -0.80, y0, y1, 2.02, CEIL), None, 3)             # ceiling side drops
+    sh.add(*G.box_geo(0.80, 0.86, y0, y1, 2.02, CEIL), None, 3)
+    sh.add(*G.box_geo(-WALL, WALL, y1, y1 + 0.1, 0, CEIL + 0.05), None, 3)    # bulkhead at the back
+    shell = sh.object("cabin_shell", [None, None, None, wall, trim, bin_m, door, floor, carpet, ceil], coll,
+                      smooth=False)
+    G.bevel(shell, 0.012, 2)
+
+    # warm cove light strips along the ceiling edges + a cool centre strip
+    cove = M.emissive("CS_CoveLight", "#ffd9a8", 6.0)
+    strips = [G.box(f"cove_{s}", (0.03, y1 - y0, 0.02), loc=(s * 0.78, (y0 + y1) / 2, 2.05), mat=cove,
+                    collection=coll) for s in (1, -1)]
+    # reading-light dots + little seat-belt signs on the PSU strip
+    dot = M.emissive("CS_PSUDot", "#fff6e0", 1.5)
+    for y in ys:
+        for s in (1, -1):
+            for sx in SEAT_X:
+                strips.append(G.cylinder("psu_light", 0.018, 0.01, loc=(s * sx, y - 0.1, 1.615), mat=dot,
+                                         sides=10, collection=coll))
+    # glass: outer pane flush with the skin (sky shows through it)
+    glass = M.clear_glass("CS_CabinGlass", "#eef6ff")
+    panes = []
+    for y in wys:
+        for s in (1, -1):
+            panes.append(G.box("cabin_pane", (0.01, WIN_W, WIN_H), loc=(s * (WALL + 0.06), y + WIN_DY, WIN_Z),
+                               mat=glass, collection=coll))
+            panes[-1].visible_shadow = False  # caustics are off: glass would block the sun
+            panes[-1].visible_camera = False  # grazing views of the thin pane read as black bars
+            panes += _bezel("cabin_bezel", coll, (s * (WALL - 0.002), y + WIN_DY, WIN_Z), s, bezel_m, shade_m,
+                            shade=dressing.get("shades", [0.22, 0.6, 0.15, 0.35, 0.0, 0.5, 0.25])[(wys.index(y) +
+                                                                                                    (s < 0) * 3) % 7])
+    sky = _sky(coll, sun_dir=(0.93, -0.25, 0.27))
+
+    built = [seats, shell] + strips + panes + sky
+    marks = {
+        "R0W": Vector((SEAT_X[2], 0.0, 0)), "R0M": Vector((SEAT_X[1], 0.0, 0)), "R0A": Vector((SEAT_X[0], 0.0, 0)),
+        "aisle": Vector((0.0, -0.45, 0)), "A": Vector((SEAT_X[2], 0.0, 0)), "B": Vector((SEAT_X[1], 0.0, 0)),
+        "C": Vector((0.0, -0.45, 0)), "far": Vector((0.0, 4.0, 0)),
+        "window": Vector((WALL, WIN_DY, WIN_Z)),
+    }
+    return {"objects": built, "marks": marks, "props": {}}

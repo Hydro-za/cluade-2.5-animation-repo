@@ -1,0 +1,164 @@
+{
+ "project": "window_hole_lookdev",
+ "format": "shorts",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "title": "Cabin look-dev",
+ "cast": {
+  "maya": "maya",
+  "dad": "dad",
+  "attendant": "attendant",
+  "p1": "crop_navy",
+  "p2": "curly_mustard",
+  "p3": "bun_teal",
+  "p4": "expert"
+ },
+ "shots": [
+  {
+   "id": "ld1",
+   "start_frame": 0,
+   "end_frame": 30,
+   "location": "airliner_cabin",
+   "lighting": "cabin_day",
+   "characters": [
+    "maya",
+    "dad",
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "attendant"
+   ],
+   "action": "idle",
+   "emotion": "curious",
+   "camera": {
+    "size": "medium_wide",
+    "angle": "slightly_high",
+    "movement": "locked",
+    "subject": "maya",
+    "azimuth": 0,
+    "fstop": 2.2
+   },
+   "blocking": {
+    "maya": {
+     "position": [
+      1.38,
+      -0.07
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "dad": {
+     "position": [
+      0.9,
+      0.0
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "p1": {
+     "position": [
+      -0.9,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "p2": {
+     "position": [
+      0.42,
+      0.84
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "p3": {
+     "position": [
+      1.38,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "p4": {
+     "position": [
+      -1.38,
+      1.68
+     ],
+     "facing": 0,
+     "seat": 0.45
+    },
+    "attendant": {
+     "position": [
+      0.0,
+      2.3
+     ],
+     "facing": -10
+    }
+   },
+   "performance": [
+    {
+     "character": "maya",
+     "frame": 0,
+     "action": "idle",
+     "expression": "curious",
+     "look_at": "camera"
+    },
+    {
+     "character": "dad",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "maya"
+    },
+    {
+     "character": "p1",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": [
+      0.0,
+      -1.5,
+      1.2
+     ]
+    },
+    {
+     "character": "p2",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "p1"
+    },
+    {
+     "character": "p3",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": [
+      1.7,
+      1.73,
+      1.0
+     ]
+    },
+    {
+     "character": "p4",
+     "frame": 0,
+     "action": "idle",
+     "expression": "neutral",
+     "look_at": "camera"
+    },
+    {
+     "character": "attendant",
+     "frame": 0,
+     "action": "idle",
+     "expression": "happy",
+     "look_at": "p2"
+    }
+   ],
+   "speech": [],
+   "narration_phrase": "",
+   "subtitle": ""
+  }
+ ]
+}

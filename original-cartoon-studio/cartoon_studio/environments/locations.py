@@ -379,9 +379,11 @@ def street_corner(coll, lighting="golden_hour_exterior", dressing=None):
 
 
 from . import interiors  # noqa: E402
+from .cabin import cabin  # noqa: E402
 
 BUILDERS = {
     "street_corner": street_corner,
     "ponzi_office": lambda coll, lighting, dressing=None: interiors.office(coll, lighting, dressing, "ponzi_office"),
+    "airliner_cabin": cabin,
     "newsroom": lambda coll, lighting, dressing=None: interiors.office(coll, lighting, dressing, "newsroom"),
 }

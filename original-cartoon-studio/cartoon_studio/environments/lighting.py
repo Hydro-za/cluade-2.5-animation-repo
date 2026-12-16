@@ -42,6 +42,13 @@ PRESETS = {
         "rim": 160, "rim_color": (1.0, 0.84, 0.62), "practicals": 0.8, "exposure": 0.2,
         "mist": (0.6, 0.5, 0.4, 0.0),
     },
+    # airliner cabin by day: bright, airy fill; the cabin's own low sun through the windows
+    "cabin_day": {
+        "sun_elevation": 22, "key_az": -45, "sun_strength": 1.4, "sun_color": (1.0, 0.86, 0.7),
+        "sun_angle": 8.0, "sky_strength": 0.25, "sky_elevation": 25, "fill": 50, "fill_color": (1.0, 0.9, 0.8),
+        "rim": 160, "rim_color": (1.0, 0.8, 0.58), "practicals": 0.8, "exposure": 0.55,
+        "mist": (0.9, 0.9, 0.9, 0.0),
+    },
 }
 
 

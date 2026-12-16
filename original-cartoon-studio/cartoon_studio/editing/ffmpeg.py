@@ -59,10 +59,21 @@ def subtitle_chunks(words, max_words=5):
     return out
 
 
-def write_ass(timing_json, out, font="Inter Display", size=84, band=0.80):
-    """Simple burned-in subtitles: white bold, dark outline, centred at `band` of frame height
-    (inside the 70-86% subtitle band, clear of faces framed in the upper two thirds)."""
+def _caption(text, keywords):
+    """Upper-case caption; keywords (lower-case, punctuation ignored) turn yellow."""
+    out = []
+    for w in text.split():
+        bare = re.sub(r"[^\w'-]", "", w).lower()
+        out.append(r"{\c&H2BD3FF&}" + w.upper() + r"{\c&HFFFFFF&}" if bare in keywords else w.upper())
+    return " ".join(out)
+
+
+def write_ass(timing_json, out, font="Inter Display", size=92, band=0.80, keywords=()):
+    """Burned-in captions: bold upper-case white with a thick dark outline, keywords in yellow,
+    each chunk popping in (105% -> 100% over 120 ms). Centred at `band` of frame height (inside the
+    70-86% subtitle band, clear of faces framed in the upper two thirds)."""
     words = json.loads(Path(timing_json).read_text())["words"]
+    keywords = {k.lower() for k in keywords}
     margin = int(config.HEIGHT * (1 - band))
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -72,12 +83,14 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00261C1B,&H64000000,-1,0,0,0,100,100,0,0,1,6,2,2,90,90,{margin},1
+Style: Sub,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00140E10,&H96000000,-1,0,0,0,100,100,1,0,1,8,4,2,80,80,{margin},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    lines = [f"Dialogue: 0,{_ts(a)},{_ts(b)},Sub,,0,0,0,,{t}" for a, b, t in subtitle_chunks(words)]
+    pop = r"{\fscx105\fscy105\t(0,120,\fscx100\fscy100)}"
+    lines = [f"Dialogue: 0,{_ts(a)},{_ts(b)},Sub,,0,0,0,,{pop}{_caption(t, keywords)}"
+             for a, b, t in subtitle_chunks(words)]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(head + "\n".join(lines) + "\n")
     return out

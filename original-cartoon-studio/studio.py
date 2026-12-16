@@ -75,7 +75,8 @@ def main():
         audio = a.audio or ((Path(m["_path"]).parent / m["audio"]["source"]) if m["audio"].get("source") else None)
         timing = m["audio"].get("timing_source")
         tpath = Path(m["_path"]).parent / timing if timing and timing.endswith(".json") else None
-        subs = ffmpeg.write_ass(tpath, out_mp4(m, a.profile).with_suffix(".ass")) if tpath and tpath.exists() else None
+        subs = ffmpeg.write_ass(tpath, out_mp4(m, a.profile).with_suffix(".ass"),
+                                         keywords=m.get("caption_keywords", ())) if tpath and tpath.exists() else None
         print(ffmpeg.assemble(dirs, out_mp4(m, a.profile), audio, subs=subs,
                               transitions=[s.get("transition_in", "cut") for s in m["shots"]],
                               lengths=[s["end_frame"] - s["start_frame"] for s in m["shots"]]))
