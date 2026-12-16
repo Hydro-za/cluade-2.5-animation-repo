@@ -38,7 +38,7 @@ is still missing compared with the reference quality bar.
 - Camera placement is manual (azimuth and lateral per shot). There is no automatic search for an
   unblocked angle. The sight-line check only reports.
 - Walks are procedural. There are no weight shifts on turns and no anticipation before a start.
-- Rendering is CPU Cycles: about 1.3 min per 1080x1920 frame at 10 samples. A GPU would allow the
+- Rendering is CPU Cycles: about 1.1 min per 1080x1920 frame at 6 samples. A GPU would allow the
   96-sample `final` profile with motion blur.
 - Compared with the reference short, our cutting is slower (2.8 s average shot there), and there
   are no 2D-style inserts (diagrams with arrows, thought bubbles) except the window diagram.

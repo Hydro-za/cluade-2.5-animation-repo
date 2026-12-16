@@ -20,7 +20,8 @@ PROFILES = {
               "motion_blur": True, "label": "FINAL"},
     # Delivery on the 4-core CPU box: full 1080x1920, fewer samples; the flat toon look
     # denoises cleanly with OIDN. Motion blur off (doubles time, smears the ink lines).
-    "final_cpu": {"engine": "CYCLES", "scale": 100, "samples": 10, "denoise": True,
+    # Bounces (max, diffuse, glossy, transmission) trimmed: ~20% faster, slightly deeper shadows.
+    "final_cpu": {"engine": "CYCLES", "scale": 100, "samples": 6, "denoise": True, "bounces": (4, 2, 1, 4),
                   "motion_blur": False, "label": "FINAL (CPU)"},
 }
 

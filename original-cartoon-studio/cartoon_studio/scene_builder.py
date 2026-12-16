@@ -395,8 +395,8 @@ def apply_profile(sc, prof):
         sc.cycles.use_adaptive_sampling = True
         sc.cycles.use_denoising = prof["denoise"]
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
-        sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.glossy_bounces = 6, 3, 3
-        sc.cycles.transmission_bounces = 6
+        (sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.glossy_bounces,
+         sc.cycles.transmission_bounces) = prof.get("bounces", (6, 3, 3, 6))
         sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
         sc.cycles.blur_glossy = 1.0
         sc.render.use_persistent_data = True
