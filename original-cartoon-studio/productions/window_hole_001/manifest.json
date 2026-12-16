@@ -218,11 +218,12 @@
    "speech": [],
    "camera": {
     "size": "medium_wide",
-    "angle": "slightly_high",
+    "angle": "eye_level",
     "movement": "slow_push_in",
     "subject": "maya",
-    "azimuth": -12,
-    "fstop": 4.0
+    "azimuth": -48,
+    "lateral": -0.25,
+    "fstop": 2.8
    },
    "subtitle": "On her first flight, seven-year-old Maya saw it."
   },
