@@ -129,7 +129,7 @@ def transition_graph(labels, lengths, transitions):
         t = transitions[i] or "cut"
         if t in ("dissolve", "whip"):
             k = TRANSITIONS[t]
-            parts.append(f"[{cur}]tpad=stop={k}:stop_mode=clone[p{i}]")
+            parts.append(f"[{cur}]tpad=stop={k}:stop_mode=clone,settb=1/{fps}[p{i}]")  # concat can reset tb; xfade needs both inputs equal
             parts.append(f"[p{i}][{lab[i]}]xfade=transition={'fade' if t == 'dissolve' else 'hblur'}:"
                          f"duration={k / fps:.4f}:offset={cur_len / fps:.4f}[x{i}]")
         else:
